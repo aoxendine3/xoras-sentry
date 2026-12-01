@@ -30,6 +30,36 @@ const SCHEMA = fs.existsSync(SCHEMA_PATH) ? JSON.parse(fs.readFileSync(SCHEMA_PA
 const SECRET_PATTERNS = getSecretPatterns();
 
 /**
+ * Statically resolve a string expression (literals, template literals, string concatenation).
+ */
+function resolveStaticString(node) {
+    if (!node) return null;
+    if (node.type === 'Literal' && typeof node.value === 'string') {
+        return node.value;
+    }
+    if (node.type === 'TemplateLiteral') {
+        let result = '';
+        for (let i = 0; i < node.quasis.length; i++) {
+            result += (node.quasis[i].value.cooked !== undefined ? node.quasis[i].value.cooked : node.quasis[i].value.raw);
+            if (i < node.expressions.length) {
+                const exprVal = resolveStaticString(node.expressions[i]);
+                if (exprVal === null) return null;
+                result += exprVal;
+            }
+        }
+        return result;
+    }
+    if (node.type === 'BinaryExpression' && node.operator === '+') {
+        const left = resolveStaticString(node.left);
+        const right = resolveStaticString(node.right);
+        if (left !== null && right !== null) {
+            return left + right;
+        }
+    }
+    return null;
+}
+
+/**
  * Check if code contains 'use client' directive
  */
 function checkUseClient(content, ast) {
@@ -134,14 +164,12 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns = SEC
                 }
             }
         },
-        // Handles process.env.KEY and process.env['KEY']
+        // Handles process.env.KEY, process.env['KEY'], process.env[`${'STRIPE'}_KEY`], and process.env['A' + 'B']
         MemberExpression(node) {
             if (node.object.type === 'MemberExpression' && node.object.object.name === 'process' && node.object.property.name === 'env') {
                 let varName = null;
                 if (node.computed) {
-                    if (node.property.type === 'Literal' && typeof node.property.value === 'string') {
-                        varName = node.property.value;
-                    }
+                    varName = resolveStaticString(node.property);
                 } else {
                     if (node.property.type === 'Identifier') {
                         varName = node.property.name;
@@ -162,6 +190,14 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns = SEC
                             trace: `Client component ('use client') exposed server environment variable: process.env.${varName}. Must be prefixed with NEXT_PUBLIC_.`
                         });
                     }
+                } else if (node.computed && isClientComponent) {
+                    // Critical flag: dynamic unresolvable process.env access inside client component
+                    hardcodedSecrets.push({
+                        file: relativePath,
+                        type: 'DYNAMIC_COMPUTED_CLIENT_LEAK',
+                        line: lineNum,
+                        trace: `Client component ('use client') contains dynamic computed process.env access which may expose server secrets at runtime.`
+                    });
                 }
             }
         },

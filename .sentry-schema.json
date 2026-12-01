@@ -1,7 +1,7 @@
 {
   "schemas": {
     "STRIPE_SECRET_KEY": {
-      "prefix": "sk_test_",
+      "prefix": "sk_live_",
       "minLength": 32,
       "description": "Stripe Live Secret Key (Production Only)"
     },

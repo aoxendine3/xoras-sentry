@@ -1,35 +1,34 @@
 const core = require('@actions/core');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const path = require('path');
 const OIDCSigner = require('./lib/oidc_signer');
 
 /**
- * XORAS Governance Action (L5 Production)
- * Purpose: Automated CI release integrity with OIDC attestation.
+ * XORAS Governance Action
+ * Automated CI release integrity with optional OIDC attestation.
  */
-
 async function run() {
     try {
-        console.log("🔒 XORAS: Initiating Institutional Release Governance...");
+        console.log('XORAS: Initiating Release Integrity Check...');
 
-        // 1. OIDC Identity Acquisition
         const oidc = new OIDCSigner();
         const token = await oidc.acquireToken();
 
-        // 2. Execute Hardened Local Audit
-        console.log("🔍 XORAS: Executing Deterministic Scoped-Audit...");
+        console.log('XORAS: Executing Scoped-Audit...');
         const auditScript = path.join(__dirname, '../../scripts/local_audit.cjs');
-        
-        try {
-            const oidcFlag = token ? `--oidc-token=${token}` : '';
-            execSync(`node ${auditScript} ${oidcFlag}`, { stdio: 'inherit' });
-            console.log("✅ XORAS: Integrity Audit Passed.");
-        } catch (error) {
-            core.setFailed("❌ XORAS: Release Integrity Violation Detected.");
+        const args = [auditScript];
+        if (token) {
+            args.push(`--oidc-token=${token}`);
         }
 
+        try {
+            execFileSync(process.execPath, args, { stdio: 'inherit' });
+            console.log('XORAS: Integrity Audit Passed.');
+        } catch (_error) {
+            core.setFailed('XORAS: Release Integrity Violation Detected.');
+        }
     } catch (error) {
-        core.setFailed(`❌ XORAS: Institutional Failure - ${error.message}`);
+        core.setFailed(`XORAS: Execution Failure - ${error.message}`);
     }
 }
 

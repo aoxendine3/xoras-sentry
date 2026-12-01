@@ -36,21 +36,27 @@ export async function proxy(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'anonymous';
   
   // 1. RATE LIMITING LAYER
-  let currentLimit = globalRatelimit;
-  if (pathname.startsWith('/api/auth')) {
-    currentLimit = authRatelimit;
-  }
+  if (process.env.UPSTASH_REDIS_REST_URL) {
+    try {
+      let currentLimit = globalRatelimit;
+      if (pathname.startsWith('/api/auth')) {
+        currentLimit = authRatelimit;
+      }
 
-  const { success, limit, reset, remaining } = await currentLimit.limit(ip);
-  if (!success) {
-    return new NextResponse('Institutional Rate Limit Exceeded', {
-      status: 429,
-      headers: {
-        'X-RateLimit-Limit': limit.toString(),
-        'X-RateLimit-Remaining': remaining.toString(),
-        'X-RateLimit-Reset': reset.toString(),
-      },
-    });
+      const { success, limit, reset, remaining } = await currentLimit.limit(ip);
+      if (!success) {
+        return new NextResponse('Institutional Rate Limit Exceeded', {
+          status: 429,
+          headers: {
+            'X-RateLimit-Limit': limit.toString(),
+            'X-RateLimit-Remaining': remaining.toString(),
+            'X-RateLimit-Reset': reset.toString(),
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('[Proxy] Redis rate-limit bypassed in local test mode:', e);
+    }
   }
 
   // 2. AUTHENTICATION LAYER

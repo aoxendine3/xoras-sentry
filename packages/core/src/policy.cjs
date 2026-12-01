@@ -61,7 +61,7 @@ function classify(key) {
 function getSecretPatterns() {
     const defaultPatterns = [
         { name: 'AWS', regex: /AKIA[a-zA-Z0-9]{16}/ },
-        { name: 'Stripe', regex: /sk_test_[a-zA-Z0-9]{24,}/ },
+        { name: 'Stripe', regex: /(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[a-zA-Z0-9]{24,}/ },
         { name: 'OpenAI', regex: /sk-[a-zA-Z0-9]{20,}/ },
         { name: 'Google', regex: /AIza[a-zA-Z0-9_-]{35}/ },
         { name: 'Qwen', regex: /sk-[a-f0-9]{32}/ },

@@ -156,7 +156,7 @@ function runAudit() {
     };
 
     const signedReport = signer.sign(report);
-    fs.writeFileSync('AUDIT_RESOLUTION.jWS', signedReport);
+    fs.writeFileSync('AUDIT_RESOLUTION.jws', signedReport);
     console.log(`\n✅ Audit Complete. Signed resolution recorded in AUDIT_RESOLUTION.jws`);
 
     if (report.status === 'FAILED') {
@@ -183,7 +183,8 @@ function getChangedFiles() {
         if (staged.length > 0) return staged;
         return execSync('git diff --name-only HEAD~1 HEAD').toString().trim().split('\n').filter(f => f);
     } catch (e) {
-        return [];
+        if (process.env.XORAS_ALLOW_EMPTY_DIFF === '1') return [];
+        throw new Error(`FAIL-CLOSED: Unable to compute git diff (${e.message})`);
     }
 }
 

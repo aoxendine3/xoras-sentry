@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { scanSource, SECRET_PATTERNS } = require('xoras-sentry');
-const { generateHtmlReport } = require('../../ui/src/reporter.cjs');
-const { runJanitor } = require('../../core/src/janitor.cjs');
-const { auditHistory } = require('../../core/src/history.cjs');
+const { generateHtmlReport } = require('../lib/reporter.cjs');
+const { runJanitor } = require('../lib/janitor.cjs');
+const { auditHistory } = require('../lib/history.cjs');
 
 const colors = {
     reset: "\x1b[0m",

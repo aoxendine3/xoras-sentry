@@ -1,0 +1,11 @@
+{
+  "name": "@xorasprime/secret-sentry",
+  "version": "1.0.0",
+  "description": "Pre-commit AST secret scanner for Next.js and Node. Secret Sentry by XORAS.",
+  "bin": { "secret-sentry": "bin/secret-sentry.cjs" },
+  "files": ["bin/", "README.md", "LICENSE"],
+  "keywords": ["secret-sentry", "secrets", "secret-scanner", "ast", "nextjs", "pre-commit", "xoras"],
+  "author": "Anthony Oxendine",
+  "license": "MIT",
+  "dependencies": { "xoras-sentry-cli": "^1.2.3" }
+}

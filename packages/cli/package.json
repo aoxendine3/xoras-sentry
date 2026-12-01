@@ -1,13 +1,15 @@
 {
   "name": "xoras-sentry-cli",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "CLI Wrapper for XORAS Sentry",
   "bin": {
     "xoras-sentry": "bin/cli.cjs"
   },
   "files": [
     "bin/",
-    "README.md"
+    "lib/",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "audit": "node bin/cli.cjs ."
@@ -20,6 +22,6 @@
   "author": "Anthony Oxendine",
   "license": "MIT",
   "dependencies": {
-    "xoras-sentry": "^1.2.0"
+    "xoras-sentry": "^1.2.2"
   }
 }

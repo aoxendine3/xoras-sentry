@@ -1,5 +1,5 @@
 name: 'XORAS Sentry Guard'
-description: 'Professional environment variable auditing and structural secret detection.'
+description: 'Environment variable auditing and AST secret detection.'
 inputs:
   target_path:
     description: 'The directory to scan'
@@ -14,5 +14,8 @@ runs:
   using: 'composite'
   steps:
     - name: Run XORAS Scan
-      run: npx xoras-sentry-cli ${{ inputs.target_path }}
+      env:
+        TARGET_PATH: ${{ inputs.target_path }}
+        FAIL_ON_SECRETS: ${{ inputs.fail_on_secrets }}
+      run: npx xoras-sentry-cli "$TARGET_PATH"
       shell: bash
