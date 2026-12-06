@@ -15,3 +15,10 @@ yarn-error.log*
 *.sqlite
 *.jws
 scratch/
+.env.*
+!.env.example
+client_secret*.json
+*client_secret*.json
+*.pem
+*.key
+*credentials*.json
