@@ -1,12 +1,13 @@
 {
   "name": "xoras-sentry",
-  "version": "1.2.2",
+  "version": "1.2.4",
   "description": "High-Precision Structural Secret Scanner (Core Library)",
   "main": "src/scanner.cjs",
   "files": [
-    "src/",
+    "src/*.cjs",
     ".sentry-schema.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "keywords": [
     "security",
@@ -18,11 +19,12 @@
   ],
   "author": "Anthony Oxendine",
   "license": "MIT",
-  "gypfile": true,
   "dependencies": {
     "acorn": "^8.16.0",
     "acorn-walk": "^8.3.5",
-    "esbuild": "^0.28.0",
-    "node-addon-api": "^8.0.0"
+    "esbuild": "^0.28.0"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

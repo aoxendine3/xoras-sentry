@@ -232,6 +232,60 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns = SEC
     return true;
 }
 
+const CODE_EXT = /\.(tsx|jsx|js|ts|mjs|cjs)$/i;
+const TEXT_EXT = /\.(json|ya?ml|toml|ini|cfg|conf|properties|py|rb|go|java|kt|php|cs|rs|swift|sh|bash|zsh|ps1|tf|tfvars|hcl|sql|xml|gradle|txt)$/i;
+const TEXT_NAMES = /^(\.env(\..+)?|\.npmrc|\.pypirc|\.netrc|\.dockercfg|Dockerfile|docker-compose\.ya?ml|credentials|config)$/i;
+const LOCKFILES = /^(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|composer\.lock|Cargo\.lock|poetry\.lock|go\.sum)$/i;
+
+function isCodeFile(file) { return CODE_EXT.test(file); }
+
+function isScannable(file) {
+    const base = path.basename(file);
+    if (LOCKFILES.test(base) || /\.min\.js$/i.test(base)) return false;
+    return CODE_EXT.test(base) || TEXT_EXT.test(base) || TEXT_NAMES.test(base);
+}
+
+/**
+ * Line-by-line pattern scan for non-JavaScript files (.env, JSON, YAML, Python, etc.)
+ * and the fallback for code files the parser cannot read.
+ */
+function textAudit(content, relativePath, hardcodedSecrets, patterns = SECRET_PATTERNS) {
+    const lines = content.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.length > 4000) continue; // minified blobs
+        for (const pattern of patterns) {
+            if (pattern.name === 'Generic' && !TEXT_NAMES.test(path.basename(relativePath)) && !/\.(json|ya?ml|toml|ini|cfg|conf|properties|tfvars)$/i.test(relativePath)) {
+                // The generic key=value rule is only trusted in config files.
+                continue;
+            }
+            if (pattern.regex.test(line)) {
+                hardcodedSecrets.push({
+                    file: relativePath,
+                    type: pattern.name,
+                    line: i + 1,
+                    trace: `Pattern match (${pattern.name}) in ${path.basename(relativePath)} line ${i + 1}`
+                });
+            }
+        }
+    }
+}
+
+/**
+ * One finding per file, line and type.
+ */
+function dedupeFindings(findings) {
+    const seen = new Set();
+    const specific = new Set(findings.filter(f => f.type !== 'Generic').map(f => `${f.file}\u0000${f.line}`));
+    return findings.filter(f => {
+        if (f.type === 'Generic' && specific.has(`${f.file}\u0000${f.line}`)) return false;
+        const k = `${f.file}\u0000${f.line}\u0000${f.type}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+    });
+}
+
 /**
  * Scan a single file or a collection of explicit files directly.
  */
@@ -244,9 +298,20 @@ async function scanFile(fullPath, workspaceRoot, vars, hardcodedSecrets, pattern
     const content = fs.readFileSync(fullPath, 'utf8');
     const relativePath = path.relative(workspaceRoot, fullPath);
 
-    deepAudit(content, vars, hardcodedSecrets, relativePath, patterns);
+    if (isCodeFile(fullPath)) {
+        try {
+            deepAudit(content, vars, hardcodedSecrets, relativePath, patterns);
+        } catch (err) {
+            // A file the parser cannot read is still scanned line by line, so one
+            // broken file can neither crash the run nor hide a secret.
+            textAudit(content, relativePath, hardcodedSecrets, patterns);
+            counters.parseFallbacks = (counters.parseFallbacks || 0) + 1;
+        }
+        scanMalware(content, relativePath, hardcodedSecrets);
+    } else {
+        textAudit(content, relativePath, hardcodedSecrets, patterns);
+    }
     auditEntropy(content, relativePath, hardcodedSecrets);
-    scanMalware(content, relativePath, hardcodedSecrets);
 
     const complianceViolations = auditComplianceZone(content, relativePath);
     for (let j = 0; j < complianceViolations.length; j++) {
@@ -298,13 +363,19 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
                 if (personalFolders.includes(file) && depth === 0 && !fullPath.includes('GitHub')) {
                     continue;
                 }
-                const standardIgnore = ['node_modules', 'dist', 'build', '.next', '.git', '.cache', 'coverage', 'sandbox', 'infra', 'tests', 'out'];
+                const standardIgnore = ['node_modules', 'dist', 'build', '.next', '.git', '.cache', 'coverage', 'out'];
                 if (standardIgnore.includes(file) && depth > 0) continue;
                 await scanSource(fullPath, vars, hardcodedSecrets, depth + 1, workspaceRoot, counters);
-            } else if (file.match(/\.(tsx|jsx|js|ts|mjs|cjs)$/)) {
+            } else if (isScannable(file)) {
                 await scanFile(fullPath, workspaceRoot, vars, hardcodedSecrets, patterns, counters);
             }
         }
+    }
+
+    if (root === null) {
+        const unique = dedupeFindings(hardcodedSecrets);
+        hardcodedSecrets.length = 0;
+        hardcodedSecrets.push(...unique);
     }
 
     const schemaViolations = [];
@@ -334,4 +405,4 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
     return { vars, hardcodedSecrets, schemaViolations, hallucinations };
 }
 
-module.exports = { scanSource, SECRET_PATTERNS, deepAudit };
+module.exports = { scanSource, SECRET_PATTERNS, deepAudit, textAudit, isScannable };

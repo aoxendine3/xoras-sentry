@@ -7,7 +7,9 @@ const path = require('path');
 function loadConfig() {
     const configPath = path.join(process.cwd(), '.sentryrc');
     const defaultConfig = {
-        ignore: ['node_modules', 'dist', 'build', '.next', '.git', '.cache', 'coverage', 'sandbox', 'infra', 'tests', 'out'],
+        // Test folders are scanned on purpose: a real key in a fixture is still a leaked key.
+        // Add them to .sentry-ignore to skip them.
+        ignore: ['node_modules', 'dist', 'build', '.next', '.git', '.cache', 'coverage', 'out'],
         thresholds: {
             maxFileSize: 2097152, // 2MB
             maxScanTime: 200,     // 200ms
@@ -62,7 +64,12 @@ function getSecretPatterns() {
     const defaultPatterns = [
         { name: 'AWS', regex: /AKIA[a-zA-Z0-9]{16}/ },
         { name: 'Stripe', regex: /(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[a-zA-Z0-9]{24,}/ },
-        { name: 'OpenAI', regex: /sk-[a-zA-Z0-9]{20,}/ },
+        { name: 'OpenAI', regex: /sk-(?:proj-|svcacct-|admin-)?[a-zA-Z0-9_-]{20,}/ },
+        { name: 'Anthropic', regex: /sk-ant-[a-zA-Z0-9_-]{20,}/ },
+        { name: 'GitHub', regex: /(?:ghp|gho|ghu|ghs|ghr)_[a-zA-Z0-9]{36}|github_pat_[a-zA-Z0-9_]{40,}/ },
+        { name: 'Slack', regex: /xox[abposr]-[a-zA-Z0-9-]{10,}/ },
+        { name: 'PrivateKey', regex: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----/ },
+        { name: 'DatabaseURL', regex: /(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|amqps?):\/\/[^\s:@'"\/]+:[^\s@'"\/]{3,}@[^\s'"]+/ },
         { name: 'Google', regex: /AIza[a-zA-Z0-9_-]{35}/ },
         { name: 'Qwen', regex: /sk-[a-f0-9]{32}/ },
         { name: 'DeepSeek', regex: /sk-[a-z0-9]{32}/ },

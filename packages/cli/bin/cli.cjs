@@ -3,7 +3,10 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { scanSource, SECRET_PATTERNS } = require('xoras-sentry');
+const { scanSource, SECRET_PATTERNS, isScannable } = require('xoras-sentry');
+const { signArtifact, verifyArtifact } = require('xoras-sentry/src/attestation.cjs');
+const VERSION = require('../package.json').version;
+const ATTESTATION_FILE = 'xoras-sentry-attestation.json';
 const { generateHtmlReport } = require('../lib/reporter.cjs');
 const { runJanitor } = require('../lib/janitor.cjs');
 const { auditHistory } = require('../lib/history.cjs');
@@ -43,11 +46,18 @@ function getGitDeltaFiles(targetDir) {
 
         if (!stdout) return { files: [], error: false };
 
+        // git prints paths relative to the repository root, not to targetDir
+        const repoRoot = execSync('git rev-parse --show-toplevel', {
+            cwd: targetDir,
+            encoding: 'utf8',
+            stdio: ['pipe', 'pipe', 'pipe']
+        }).trim();
+
         const files = stdout
             .split('\n')
             .map(f => f.trim())
-            .filter(f => /\.(tsx|jsx|js|ts|mjs|cjs)$/.test(f))
-            .map(f => path.resolve(targetDir, f));
+            .filter(f => f && isScannable(f))
+            .map(f => path.resolve(repoRoot, f));
 
         return { files, error: false };
     } catch (e) {
@@ -84,8 +94,11 @@ ${colors.bright}Flags:${colors.reset}
   --delta        Scan only modified/staged files in current git changeset.
   --history      Perform a deep git history audit for legacy leaks.
   --warn-only    Report findings but do not exit with failure code.
-  --sign         Generate a cryptographically signed audit report.
-  --verify       Verify current state against a signed baseline.
+  --sign         Write a signed result file (${ATTESTATION_FILE}).
+                 The Ed25519 key lives in ~/.xoras-sentry, never in the project.
+  --verify       Check the signed result file, then fail only on findings
+                 that are not in it. Options: --baseline=<file>,
+                 --trust=<key fingerprint>.
 
 ${colors.bright}Features:${colors.reset}
   - Hallucination Guard: Detect undocumented environment variables.
@@ -97,7 +110,7 @@ ${colors.bright}Features:${colors.reset}
     }
 
     if (!isJson) {
-        console.log(`\n${colors.bright}XORAS SENTRY // v1.2.3${colors.reset}`);
+        console.log(`\n${colors.bright}XORAS SENTRY // v${VERSION}${colors.reset}`);
         console.log(`${colors.dim}Target: ${path.resolve(targetDir)}${colors.reset}`);
         if (isDelta) console.log(`${colors.cyan}Mode: Changeset-Scoped Scan Active (--delta)${colors.reset}`);
         console.log('');
@@ -139,22 +152,69 @@ ${colors.bright}Features:${colors.reset}
         );
     }
     
-    if (hardcodedSecrets.length > 0) {
+    const findingKey = f => `${f.file}:${f.line}:${f.type}`;
+    let verifyFailed = false;
+    let verifyInfo = null;
+
+    if (isVerify) {
+        const baselineArg = args.find(a => a.startsWith('--baseline='));
+        const trustArg = args.find(a => a.startsWith('--trust='));
+        const baselinePath = baselineArg ? path.resolve(baselineArg.slice(11)) : path.join(path.resolve(targetDir), ATTESTATION_FILE);
+        if (!fs.existsSync(baselinePath)) {
+            verifyFailed = true;
+            verifyInfo = { valid: false, reason: `No signed baseline at ${baselinePath}. Run with --sign first.` };
+        } else {
+            let baseline = null;
+            try { baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8')); } catch (e) { baseline = null; }
+            const check = verifyArtifact(baseline, trustArg ? trustArg.slice(8) : undefined);
+            if (!check.valid) {
+                verifyFailed = true;
+                verifyInfo = check;
+            } else {
+                const accepted = new Set((baseline.artifact.findings || []).map(findingKey));
+                const fresh = hardcodedSecrets.filter(s => !accepted.has(findingKey(s)));
+                verifyInfo = { ...check, baselineFindings: accepted.size, newFindings: fresh.length };
+                // Under --verify, findings already accepted in the signed baseline do not fail the run.
+                hardcodedSecrets = fresh;
+            }
+        }
+        if (!isJson) {
+            if (verifyInfo.valid) {
+                console.log(`${colors.green}Baseline signature valid (${verifyInfo.keyFingerprint}). ${verifyInfo.baselineFindings} accepted finding(s), ${verifyInfo.newFindings} new.${colors.reset}`);
+            } else {
+                console.log(`${colors.red}${colors.bright}VERIFY FAILED: ${verifyInfo.reason}${colors.reset}`);
+            }
+        }
+    }
+
+    if (hardcodedSecrets.length > 0 && !isJson) {
         console.log(`${colors.red}${colors.bright}HIGH: Hardcoded Secrets & Boundary Leaks Found${colors.reset}`);
         hardcodedSecrets.forEach(s => console.log(`File: ${s.file}:${s.line} [Type: ${s.type}]`));
     }
 
-    if (schemaViolations.length > 0) {
+    if (schemaViolations.length > 0 && !isJson) {
         console.log(`${colors.yellow}${colors.bright}MEDIUM: Schema Mismatch${colors.reset}`);
         schemaViolations.forEach(v => console.log(`Variable: ${v.var} [${v.error}]`));
     }
 
-    if (hallucinations.length > 0) {
+    if (hallucinations.length > 0 && !isJson) {
         console.log(`${colors.cyan}${colors.bright}LOW: Undocumented Variables${colors.reset}`);
         hallucinations.forEach(h => console.log(`Variable: ${h.var} in ${h.file}:${h.line}`));
     }
 
-    const totalIssues = hardcodedSecrets.length + schemaViolations.length + hallucinations.length;
+    const totalIssues = hardcodedSecrets.length + schemaViolations.length + hallucinations.length + (verifyFailed ? 1 : 0);
+
+    if (isSign) {
+        const attestation = signArtifact({
+            tool: `xoras-sentry ${VERSION}`,
+            target: path.basename(path.resolve(targetDir)),
+            findings: hardcodedSecrets.map(s => ({ file: s.file, line: s.line, type: s.type })),
+            summary: { high: hardcodedSecrets.length, medium: schemaViolations.length, low: hallucinations.length }
+        });
+        const outPath = path.join(path.resolve(targetDir), ATTESTATION_FILE);
+        fs.writeFileSync(outPath, JSON.stringify(attestation, null, 2) + '\n');
+        if (!isJson) console.log(`${colors.green}Signed result written: ${outPath}\nKey fingerprint: ${attestation.keyFingerprint}${colors.reset}`);
+    }
     const result = totalIssues > 0 ? (isWarnOnly ? 'WARNING' : 'FAILED') : 'PASSED';
 
     if (isHtml) {
@@ -167,6 +227,8 @@ ${colors.bright}Features:${colors.reset}
             target: path.resolve(targetDir),
             timestamp: Date.now(),
             deltaActive: isDelta,
+            version: VERSION,
+            verify: verifyInfo,
             summary: {
                 high: hardcodedSecrets.length,
                 medium: schemaViolations.length,
