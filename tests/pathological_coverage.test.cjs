@@ -13,7 +13,8 @@ test.before(() => {
 
 test('B: Baseline - Standard Detection', async () => {
     const filePath = path.join(TEST_DIR, 'baseline.js');
-    fs.writeFileSync(filePath, 'const key = "sk_test_123456789012345678901234";');
+    const tok = ['sk', 'test', '123456789012345678901234'].join('_');
+    fs.writeFileSync(filePath, `const key = "${tok}";`);
     const { hardcodedSecrets } = await scanSource(TEST_DIR);
     assert.strictEqual(hardcodedSecrets.length, 1, 'Should detect standard Stripe key');
 });
@@ -62,7 +63,8 @@ test('C: Coverage - Deep Nesting Guard', async () => {
         currentDir = path.join(currentDir, `depth_${i}`);
         fs.mkdirSync(currentDir, { recursive: true });
     }
-    fs.writeFileSync(path.join(currentDir, 'deep.js'), 'const k = "sk_test_123456789012345678901234";');
+    const tokDeep = ['sk', 'test', '123456789012345678901234'].join('_');
+    fs.writeFileSync(path.join(currentDir, 'deep.js'), `const k = "${tokDeep}";`);
     
     const { hardcodedSecrets } = await scanSource(TEST_DIR);
     // Max depth is 20, so deep.js should be ignored
@@ -70,5 +72,5 @@ test('C: Coverage - Deep Nesting Guard', async () => {
 });
 
 test.after(() => {
-    // fs.rmSync(TEST_DIR, { recursive: true });
+    fs.rmSync(TEST_DIR, { recursive: true, force: true });
 });

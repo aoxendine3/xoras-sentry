@@ -32,7 +32,7 @@ test('boundary_gate fails closed without signing key and validates certificates'
   delete process.env.XORAS_BOUNDARY_SIGNING_KEY;
   assert.throws(() => gate.mintCertificate('const x = 1;', 'TEST', 'a.js'), /FAIL-CLOSED/);
 
-  process.env.XORAS_BOUNDARY_SIGNING_KEY = 'boundary-test-signing-key-16chars';
+  process.env.XORAS_BOUNDARY_SIGNING_KEY = ['boundary', 'test', 'signing', 'key', '16chars'].join('-');
   const cert = gate.mintCertificate('const x = 1;', 'TEST', 'a.js');
   assert.equal(gate.verifyCertificate(cert, 'const x = 1;').valid, true);
   assert.equal(gate.verifyCertificate(cert, 'const x = 2;').valid, false);

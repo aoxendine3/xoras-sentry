@@ -1,28 +1,28 @@
 {
-  "name": "xoras-sentry",
-  "version": "1.2.2",
-  "description": "High-Precision Structural Secret Scanner (Core Library)",
+  "name": "xoras-sentry-core",
+  "version": "2.0.0",
+  "description": "Self-Contained Polyglot AST, Entropy, Supply-Chain & Workflow Scanner Core",
   "main": "src/scanner.cjs",
+  "bin": {
+    "xoras-sentry": "../../bin/xoras-sentry.cjs"
+  },
   "files": [
     "src/",
+    "vendor/",
     ".sentry-schema.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "keywords": [
     "security",
     "credentials",
     "ast",
+    "supply-chain",
     "scanning",
     "nextjs",
-    "react"
+    "polyglot"
   ],
-  "author": "Anthony Oxendine",
+  "author": "Anthony Oxendine / XORAS Systems",
   "license": "MIT",
-  "gypfile": true,
-  "dependencies": {
-    "acorn": "^8.16.0",
-    "acorn-walk": "^8.3.5",
-    "esbuild": "^0.28.0",
-    "node-addon-api": "^8.0.0"
-  }
+  "dependencies": {}
 }

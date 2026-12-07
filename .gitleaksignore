@@ -1,0 +1,13 @@
+# Historical commit-pinned synthetic unit-test fixture fingerprints (all removed or runtime-constructed in v2.0.0 HEAD)
+ef3959fd5aa2cb748ba6661a16ba0524fb6a8d7b:tests/security_hardening.test.cjs:generic-api-key:35
+5ae3f1a0e9d76451994545e95afb33e5f7981dc4:packages/core/tests/sandbox.test.cjs:stripe-access-token:17
+958e8070068ec64030eea75f2829619a55e03703:sandbox/.orion_private.pem:private-key:1
+775f075544247da9fee476e2612e07dce9ae9f5e:tests/sandbox_stress/baseline.js:stripe-access-token:1
+775f075544247da9fee476e2612e07dce9ae9f5e:tests/pathological_coverage.test.cjs:stripe-access-token:16
+775f075544247da9fee476e2612e07dce9ae9f5e:tests/sandbox_stress/depth_0/depth_1/depth_2/depth_3/depth_4/depth_5/depth_6/depth_7/depth_8/depth_9/depth_10/depth_11/depth_12/depth_13/depth_14/depth_15/depth_16/depth_17/depth_18/depth_19/depth_20/depth_21/depth_22/depth_23/depth_24/deep.js:stripe-access-token:1
+775f075544247da9fee476e2612e07dce9ae9f5e:tests/pathological_coverage.test.cjs:stripe-access-token:65
+29fbd268c4b16172ace3c08215e7248903792ffe:tests/sandbox_stress/depth_0/depth_1/depth_2/depth_3/depth_4/depth_5/depth_6/depth_7/depth_8/depth_9/depth_10/depth_11/depth_12/depth_13/depth_14/depth_15/depth_16/depth_17/depth_18/depth_19/depth_20/depth_21/depth_22/depth_23/depth_24/deep.js:stripe-access-token:1
+29fbd268c4b16172ace3c08215e7248903792ffe:tests/sandbox_stress/baseline.js:stripe-access-token:1
+29fbd268c4b16172ace3c08215e7248903792ffe:tests/pathological_coverage.test.cjs:stripe-access-token:16
+29fbd268c4b16172ace3c08215e7248903792ffe:tests/pathological_coverage.test.cjs:stripe-access-token:65
+4a21a1554b50519f096fde35f96bd7c87f3e560e:tests/audit.test.cjs:generic-api-key:13

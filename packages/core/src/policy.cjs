@@ -1,13 +1,37 @@
 const fs = require('fs');
 const path = require('path');
 
+const DEFAULT_IGNORE = [
+    'node_modules', 'dist', 'build', '.next', '.git', '.cache',
+    'coverage', 'sandbox', 'infra', 'tests', 'out', '__pycache__', 'target', '.venv', 'venv'
+];
+
+const _configCache = new Map();
+const _ignoreCache = new Map();
+const _patternCache = new Map();
+
+function statKey(p) {
+    try {
+        const st = fs.statSync(p);
+        return `${st.mtimeMs}:${st.size}`;
+    } catch (_e) {
+        return 'missing';
+    }
+}
+
 /**
- * Load local .sentryrc configuration.
+ * Load local .sentryrc configuration with mtime-aware memoization (eliminates per-node fs.readFileSync).
  */
-function loadConfig() {
-    const configPath = path.join(process.cwd(), '.sentryrc');
+function loadConfig(baseDir) {
+    const dir = baseDir || process.cwd();
+    const configPath = path.join(dir, '.sentryrc');
+    const cacheKey = `${configPath}|${statKey(configPath)}`;
+    if (_configCache.has(cacheKey)) {
+        return _configCache.get(cacheKey);
+    }
+
     const defaultConfig = {
-        ignore: ['node_modules', 'dist', 'build', '.next', '.git', '.cache', 'coverage', 'sandbox', 'infra', 'tests', 'out'],
+        ignore: [...DEFAULT_IGNORE],
         thresholds: {
             maxFileSize: 2097152, // 2MB
             maxScanTime: 200,     // 200ms
@@ -16,34 +40,45 @@ function loadConfig() {
         schema: '.sentry-schema.json'
     };
 
+    let resolved = defaultConfig;
     if (fs.existsSync(configPath)) {
         try {
             const userConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-            return { ...defaultConfig, ...userConfig };
-        } catch (e) {
+            resolved = { ...defaultConfig, ...userConfig };
+        } catch (_e) {
             console.warn('[CONFIG] Warning: Malformed .sentryrc. Using defaults.');
         }
     }
 
-    return defaultConfig;
+    if (_configCache.size > 256) _configCache.clear();
+    _configCache.set(cacheKey, resolved);
+    return resolved;
 }
 
 function getIgnoreList(targetDir) {
+    const dir = targetDir || process.cwd();
+    const sentryIgnorePath = path.join(dir, '.sentry-ignore');
+    const cacheKey = `${dir}|${statKey(sentryIgnorePath)}`;
+    if (_ignoreCache.has(cacheKey)) {
+        return _ignoreCache.get(cacheKey);
+    }
+
     const config = loadConfig();
-    const sentryIgnorePath = path.join(targetDir || process.cwd(), '.sentry-ignore');
-    
     let ignoreList = [...config.ignore];
     if (fs.existsSync(sentryIgnorePath)) {
         const lines = fs.readFileSync(sentryIgnorePath, 'utf8').split('\n');
         const customIgnore = lines.filter(l => l.trim() && !l.startsWith('#')).map(l => l.trim());
         ignoreList = [...ignoreList, ...customIgnore];
     }
+
+    if (_ignoreCache.size > 1024) _ignoreCache.clear();
+    _ignoreCache.set(cacheKey, ignoreList);
     return ignoreList;
 }
 
 const CLASSIFICATION = {
     runtime: ['PORT', 'DB_URL', 'HOST'],
-    secrets: ['API_KEY', 'SECRET', 'TOKEN', 'PASSWORD', 'CREDENTIAL'],
+    secrets: ['API_KEY', 'SECRET', 'TOKEN', 'PASSWORD', 'CREDENTIAL', 'PRIVATE_KEY'],
     optional: ['LOG_LEVEL', 'DEBUG']
 };
 
@@ -54,54 +89,76 @@ function classify(key) {
     return 'General';
 }
 
-/**
- * Expanded Global Secret & AI Token Recognition Matrix.
- * First-class token identification for Qwen 3, DeepSeek V4, Mistral/Kyutai (EU), Falcon (UAE), and SEA-LION.
- */
-function getSecretPatterns() {
-    const defaultPatterns = [
-        { name: 'AWS', regex: /AKIA[a-zA-Z0-9]{16}/ },
-        { name: 'Stripe', regex: /(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[a-zA-Z0-9]{24,}/ },
-        { name: 'OpenAI', regex: /sk-[a-zA-Z0-9]{20,}/ },
-        { name: 'Google', regex: /AIza[a-zA-Z0-9_-]{35}/ },
-        { name: 'Qwen', regex: /sk-[a-f0-9]{32}/ },
-        { name: 'DeepSeek', regex: /sk-[a-z0-9]{32}/ },
-        { name: 'Mistral', regex: /mistral-[a-zA-Z0-9]{32}/ },
-        { name: 'Kyutai', regex: /kyutai-[a-zA-Z0-9]{24}/ },
-        { name: 'Falcon', regex: /falcon-[a-zA-Z0-9]{28}/ },
-        { name: 'SEALION', regex: /sealion-[a-zA-Z0-9]{24}/ },
-        { name: 'Generic', regex: /(?:key|secret|token|password|auth|api|id)['"]?\s*[:=]\s*['"]([a-zA-Z0-9_\-.]{20,})['"]/i }
-    ];
+const DEFAULT_SECRET_PATTERNS = [
+    { name: 'AWS', regex: /(?:AKIA|ASIA)[0-9A-Z]{16}/ },
+    { name: 'Stripe', regex: /(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[a-zA-Z0-9]{24,}/ },
+    { name: 'Anthropic', regex: /sk-ant-[a-zA-Z0-9_-]{20,}/ },
+    { name: 'GitHub_PAT', regex: /(?:(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{50,255})/ },
+    { name: 'HuggingFace', regex: /hf_[A-Za-z0-9]{30,}/ },
+    { name: 'Slack', regex: /xox[baprs]-[0-9]{10,13}-[0-9]{10,13}[a-zA-Z0-9-]*/ },
+    { name: 'Npm_Token', regex: /npm_[A-Za-z0-9]{36}/ },
+    { name: 'PyPI_Token', regex: /pypi-[A-Za-z0-9_-]{40,}/ },
+    { name: 'SendGrid', regex: /SG\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/ },
+    { name: 'PEM_Private_Key', regex: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY-----/ },
+    { name: 'Database_URI_Credentials', regex: /(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|mariadb|redis|rediss|amqp|amqps|cockroachdb):\/\/[^/\s:@'"]+:[^@\s'"]+@[^\s'"]+/i },
+    { name: 'Qwen', regex: /sk-[a-f0-9]{32}\b/ },
+    { name: 'DeepSeek', regex: /sk-[a-z0-9]{32}\b/ },
+    { name: 'OpenAI', regex: /sk-(?!live_|test_|ant-)(?:proj-|svcacct-)?[a-zA-Z0-9_-]{20,}/ },
+    { name: 'Google', regex: /AIza[0-9A-Za-z_-]{35}/ },
+    { name: 'Mistral', regex: /mistral-[a-zA-Z0-9]{32}/ },
+    { name: 'Kyutai', regex: /kyutai-[a-zA-Z0-9]{24}/ },
+    { name: 'Falcon', regex: /falcon-[a-zA-Z0-9]{28}/ },
+    { name: 'SEALION', regex: /sealion-[a-zA-Z0-9]{24}/ },
+    { name: 'Generic', regex: /(?:api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|private[_-]?key|password|passwd)['"]?\s*[:=]\s*['"]([a-zA-Z0-9_\-.]{20,})['"]/i }
+];
 
-    const config = loadConfig();
-    const schemaPath = path.join(process.cwd(), config.schema || '.sentry-schema.json');
+/**
+ * Expanded Global Secret, PEM, DB URI & AI Token Recognition Matrix (memoized per schema state).
+ */
+function getSecretPatterns(baseDir) {
+    const dir = baseDir || process.cwd();
+    const config = loadConfig(dir);
+    const schemaPath = path.join(dir, config.schema || '.sentry-schema.json');
+    const cacheKey = `${schemaPath}|${statKey(schemaPath)}`;
+    if (_patternCache.has(cacheKey)) {
+        return _patternCache.get(cacheKey);
+    }
+
+    let result = DEFAULT_SECRET_PATTERNS;
     if (fs.existsSync(schemaPath)) {
         try {
             const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-            if (schema.customPatterns) {
+            if (Array.isArray(schema.customPatterns) && schema.customPatterns.length > 0) {
                 const custom = schema.customPatterns.map(p => ({
                     name: p.name,
                     regex: new RegExp(p.regex, 'i')
                 }));
-                return [...defaultPatterns, ...custom];
+                result = [...DEFAULT_SECRET_PATTERNS, ...custom];
             }
-        } catch (e) { /* ignore parsing errors */ }
+        } catch (_e) { /* ignore malformed custom schema */ }
     }
-    return defaultPatterns;
+
+    if (!result._combinedQuickRegex) {
+        Object.defineProperty(result, '_combinedQuickRegex', {
+            value: new RegExp(result.map(p => p.regex.source).join('|'), 'i'),
+            enumerable: false,
+            configurable: true,
+        });
+    }
+
+    if (_patternCache.size > 128) _patternCache.clear();
+    _patternCache.set(cacheKey, result);
+    return result;
 }
 
-/**
- * Multi-Jurisdictional Compliance Zoning Audit.
- * Gates cross-border data leakage and unencrypted outbound telemetry across global regulatory boundaries (EU AI Act, UAE Data Laws, Singapore PDPA).
- */
+const NON_COMPLIANT_ENDPOINTS = [
+    { name: 'Unencrypted_Data_Exfil', regex: /http:\/\/(?!127\.0\.0\.1|localhost|0\.0\.0\.0)[0-9]{1,3}(?:\.[0-9]{1,3}){3}/i, zone: 'Global_Zero_Trust' }
+];
+
 function auditComplianceZone(content, relativePath) {
     const violations = [];
-    const nonCompliantEndpoints = [
-        { name: 'Unencrypted_Data_Exfil', regex: /http:\/\/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/i, zone: 'Global_Zero_Trust' }
-    ];
-
-    for (let i = 0; i < nonCompliantEndpoints.length; i++) {
-        const ep = nonCompliantEndpoints[i];
+    for (let i = 0; i < NON_COMPLIANT_ENDPOINTS.length; i++) {
+        const ep = NON_COMPLIANT_ENDPOINTS[i];
         if (ep.regex.test(content)) {
             violations.push({
                 file: relativePath,
@@ -113,4 +170,4 @@ function auditComplianceZone(content, relativePath) {
     return violations;
 }
 
-module.exports = { getIgnoreList, loadConfig, classify, getSecretPatterns, auditComplianceZone };
+module.exports = { getIgnoreList, loadConfig, classify, getSecretPatterns, auditComplianceZone, DEFAULT_SECRET_PATTERNS };

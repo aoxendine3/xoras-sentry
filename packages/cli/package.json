@@ -1,7 +1,7 @@
 {
   "name": "xoras-sentry-cli",
-  "version": "1.2.3",
-  "description": "CLI Wrapper for XORAS Sentry",
+  "version": "2.0.0",
+  "description": "Self-Contained CLI Wrapper for XORAS Sentry v2.0.0",
   "bin": {
     "xoras-sentry": "bin/cli.cjs"
   },
@@ -17,11 +17,10 @@
   "keywords": [
     "security",
     "cli",
-    "audit"
+    "audit",
+    "supply-chain"
   ],
-  "author": "Anthony Oxendine",
+  "author": "Anthony Oxendine / XORAS Systems",
   "license": "MIT",
-  "dependencies": {
-    "xoras-sentry": "^1.2.2"
-  }
+  "dependencies": {}
 }

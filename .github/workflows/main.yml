@@ -2,12 +2,23 @@ name: Integrity Check
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   scan:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Run integrity sentry
-        run: npx integrity-sentry .
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Run Zero-Dependency Full-Spectrum Test Suite
+        run: npm test
+
+      - name: Run Self-Contained XORAS Sentry v2.0.0 Audit
+        run: node ./bin/xoras-sentry.cjs . --secrets-only

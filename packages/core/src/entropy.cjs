@@ -23,7 +23,7 @@ function calculateEntropy(str) {
  */
 function auditEntropy(content, relativePath, hardcodedSecrets) {
     // Targeted Regex: Only evaluate entropy when string is assigned to or keyed by credential-related tokens
-    const assignmentRegex = /(?:key|secret|token|password|auth|credential|api|private|hash|signature)[\w\s.:='"]{0,30}['"]([a-zA-Z0-9+/=_-]{24,100})['"]/gi;
+    const assignmentRegex = /(?:key|secret|token|password|auth|credential|api|private|hash|signature)[\w\s.:='"]{0,30}['"]([a-zA-Z0-9+/=_!@#$%^&*~.-]{24,100})['"]/gi;
     let match;
 
     const lines = content.split('\n');

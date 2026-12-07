@@ -1,21 +1,26 @@
 name: 'XORAS Sentry Guard'
-description: 'Environment variable auditing and AST secret detection.'
+description: 'Self-contained polyglot AST secret, supply-chain, CI workflow & SKILL.md auditor.'
 inputs:
   target_path:
-    description: 'The directory to scan'
+    description: 'The directory or file to scan'
     required: false
     default: '.'
   fail_on_secrets:
-    description: 'Whether to fail the build if secrets are detected'
+    description: 'Whether to fail the build if issues are detected'
     required: false
     default: 'true'
 
 runs:
   using: 'composite'
   steps:
-    - name: Run XORAS Scan
+    - name: Run Self-Contained XORAS Sentry v2.0.0
       env:
         TARGET_PATH: ${{ inputs.target_path }}
         FAIL_ON_SECRETS: ${{ inputs.fail_on_secrets }}
-      run: npx xoras-sentry-cli "$TARGET_PATH"
+      run: |
+        EXTRA_FLAGS="--secrets-only"
+        if [ "$FAIL_ON_SECRETS" != "true" ]; then
+          EXTRA_FLAGS="$EXTRA_FLAGS --warn-only"
+        fi
+        node "${{ github.action_path }}/bin/xoras-sentry.cjs" "$TARGET_PATH" $EXTRA_FLAGS
       shell: bash

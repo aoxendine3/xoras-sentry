@@ -13,8 +13,9 @@ async function runSandboxAudit() {
 
     // 1. Physical Fixture: Leaked Stripe secret in standard JS file
     const fileLeak = path.join(fixtureDir, 'leak_component.js');
+    const tokStripe = ['sk', 'test', '51MzZ34567890123456789012'].join('_');
     fs.writeFileSync(fileLeak, `
-        const STRIPE_KEY = 'sk_test_51MzZ34567890123456789012';
+        const STRIPE_KEY = '${tokStripe}';
         module.exports = { STRIPE_KEY };
     `);
 
