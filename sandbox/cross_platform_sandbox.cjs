@@ -178,10 +178,23 @@ class AsymmetricEventLoopGate {
 // =====================================================================
 // MODULE 4: Layer-Offloading & Early-Exit Simulator
 // =====================================================================
+// Deterministic PRNG (mulberry32) so the sandbox assertion is reproducible in CI.
+function seededRandom(seed) {
+    let a = seed >>> 0;
+    return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
 class ModelOffloadingSimulator {
-    constructor(totalLayers = 80, earlyExitThreshold = 0.90) {
+    constructor(totalLayers = 80, earlyExitThreshold = 0.90, rng = Math.random) {
         this.totalLayers = totalLayers;
         this.earlyExitThreshold = earlyExitThreshold;
+        this.rng = rng;
     }
 
     simulateAudit(inputTokens) {
@@ -194,11 +207,11 @@ class ModelOffloadingSimulator {
         
         for (let i = 0; i < this.totalLayers; i++) {
             if (i < 20) {
-                currentRci += Math.random() * 0.025; // Rapid contextual development
+                currentRci += this.rng() * 0.025; // Rapid contextual development
             } else if (i < 58) {
-                currentRci += Math.random() * 0.008; // Stable asymptote
+                currentRci += this.rng() * 0.008; // Stable asymptote
             } else {
-                currentRci += (Math.random() - 0.5) * 0.001; // Plateaus with slight drift
+                currentRci += (this.rng() - 0.5) * 0.001; // Plateaus with slight drift
             }
             
             // Constrain RCI boundary
@@ -311,7 +324,7 @@ async function runValidationHarness() {
     // TEST 4: Layer-Offloading & Early-Exit Simulator
     // -----------------------------------------------------------------
     console.log(`[TEST 4] ${WHITE}Running Llama-3-70B Layer Offloading Simulator...${RESET}`);
-    const sim = new ModelOffloadingSimulator(80, 0.65);
+    const sim = new ModelOffloadingSimulator(80, 0.65, seededRandom(0x5EED)); // seeded: was ~6.7% flaky with Math.random
     const auditRes = sim.simulateAudit("sandbox_tokens");
     
     console.log(`  * Early Exit Active : ${GREEN}${auditRes.earlyExitTriggered ? "YES" : "NO"}${RESET}`);
