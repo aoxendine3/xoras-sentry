@@ -29,7 +29,7 @@
   ],
   "scripts": {
     "lint": "node ./bin/xoras-sentry.cjs . --secrets-only --no-workflows",
-    "test": "node packages/core/tests/sandbox.test.cjs && node tests/audit.test.cjs && node tests/infrastructure_gate.test.cjs && node tests/revenue.test.cjs && node tests/spectrum.test.cjs && node --test tests/security_hardening.test.cjs tests/forensic_v2.test.cjs && node sandbox/cross_platform_sandbox.cjs && node sandbox/atomics_latency_lock.cjs && node sandbox/system_audit_suite.cjs",
+    "test": "node packages/core/tests/sandbox.test.cjs && node tests/audit.test.cjs && node tests/infrastructure_gate.test.cjs && node tests/revenue.test.cjs && node tests/spectrum.test.cjs && node --test tests/security_hardening.test.cjs tests/forensic_v2.test.cjs tests/ignored_paths.test.cjs && node sandbox/cross_platform_sandbox.cjs && node sandbox/atomics_latency_lock.cjs && node sandbox/system_audit_suite.cjs",
     "audit": "node ./bin/xoras-sentry.cjs . --secrets-only",
     "clean": "node ./bin/xoras-sentry.cjs . --secrets-only"
   },

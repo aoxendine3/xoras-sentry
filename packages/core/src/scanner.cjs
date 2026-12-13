@@ -473,6 +473,37 @@ async function scanFile(fullPath, workspaceRoot, state) {
     scanMalware(content, relativePath, state.hardcodedSecrets);
 }
 
+/**
+ * Paths git ignores under the scan target (untracked + matched by .gitignore,
+ * .git/info/exclude or the global excludes file). Directories end with '/'.
+ * Returns null outside a git work tree or if git is unavailable, in which case
+ * the scan falls back to walking everything (scanning more is the safe side).
+ */
+function getGitIgnoredPaths(dir) {
+    const { spawnSync } = require('child_process');
+    const opts = { cwd: dir, encoding: 'utf8', timeout: 15000, maxBuffer: 64 * 1024 * 1024 };
+    const top = spawnSync('git', ['rev-parse', '--show-toplevel'], opts);
+    if (top.status !== 0 || !top.stdout) return null;
+    const root = top.stdout.trim();
+    const ls = spawnSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'],
+        { ...opts, cwd: root });
+    if (ls.status !== 0) return null;
+    // git reports real paths; map them back onto the (possibly symlinked) scan path.
+    let realDir;
+    try { realDir = fs.realpathSync(dir); } catch (_e) { return null; }
+    const set = new Set();
+    for (const rel of ls.stdout.split('\0')) {
+        if (!rel) continue;
+        let abs = path.join(root, rel); // path.join keeps a trailing '/' for dirs
+        if (abs.startsWith(realDir + path.sep)) abs = dir + abs.slice(realDir.length);
+        set.add(abs);
+    }
+    return set;
+}
+
+/** Virtualenv / site-packages directory names skipped even outside git (third-party code). */
+const VENV_DIR_RE = /^(\.?venv([-_.].*)?|site-packages)$/;
+
 async function walkDirectory(resolvedDir, workspaceRoot, depth, state) {
     if (depth > MAX_DEPTH || state.counters.fileCount >= MAX_FILE_COUNT) return;
 
@@ -502,7 +533,9 @@ async function walkDirectory(resolvedDir, workspaceRoot, depth, state) {
         if (dirent.isSymbolicLink()) continue;
 
         const fullPath = path.join(resolvedDir, name);
+        if (state.gitIgnored && state.gitIgnored.has(dirent.isDirectory() ? fullPath + '/' : fullPath)) continue;
         if (dirent.isDirectory()) {
+            if (!state.includeIgnored && VENV_DIR_RE.test(name)) continue;
             if (depth > 0 && state.standardIgnoreSet.has(name)) continue;
             await walkDirectory(fullPath, workspaceRoot, depth + 1, state);
         } else if (dirent.isFile()) {
@@ -538,6 +571,8 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
         enableSupplyChain: options.enableSupplyChain !== false,
         enableWorkflows: options.enableWorkflows !== false,
         enableSkills: options.enableSkills !== false,
+        includeIgnored: Boolean(options.includeIgnored),
+        gitIgnored: null,
     };
 
     if (Array.isArray(dirOrFiles)) {
@@ -556,6 +591,7 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
         if (st.isFile()) {
             await scanFile(resolvedDir, path.dirname(resolvedDir), state);
         } else {
+            if (!state.includeIgnored) state.gitIgnored = getGitIgnoredPaths(resolvedDir);
             await walkDirectory(resolvedDir, workspaceRoot, depth, state);
         }
     }
