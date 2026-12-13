@@ -29,7 +29,16 @@ const authRatelimit = new Ratelimit({
   prefix: 'ratelimit:auth',
 });
 
-const SECRET_KEY = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-secret-for-dev');
+// Fail closed: in production a missing/short JWT_SECRET rejects every token instead of
+// verifying against a public fallback string (which would let anyone forge sessions).
+// The dev-only fallback is never used when NODE_ENV === 'production'.
+function getSecretKey(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  if (secret && secret.length >= 32) return new TextEncoder().encode(secret);
+  if (process.env.NODE_ENV !== 'production') return new TextEncoder().encode('dev-only-insecure-jwt-secret');
+  console.error('[Proxy] FAIL-CLOSED: JWT_SECRET (min 32 chars) is not configured; rejecting authenticated requests.');
+  return null;
+}
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -74,7 +83,9 @@ export async function proxy(req: NextRequest) {
   }
 
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY, {
+    const secretKey = getSecretKey();
+    if (!secretKey) throw new Error('JWT_SECRET not configured');
+    const { payload } = await jwtVerify(token, secretKey, {
       algorithms: ['HS256'],
     });
 
