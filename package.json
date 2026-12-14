@@ -3,8 +3,8 @@
   "version": "2.0.0",
   "description": "Self-Contained Polyglot AST Secret, Supply-Chain, GitHub Workflow & SKILL.md Security Gate",
   "bin": {
-    "xoras-sentry": "./bin/xoras-sentry.cjs",
-    "secret-sentry": "./bin/xoras-sentry.cjs"
+    "xoras-sentry": "bin/xoras-sentry.cjs",
+    "secret-sentry": "bin/xoras-sentry.cjs"
   },
   "main": "./packages/core/src/scanner.cjs",
   "workspaces": [
@@ -37,6 +37,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aoxendine3/xoras-sentry.git"
+    "url": "git+https://github.com/aoxendine3/xoras-sentry.git"
   }
 }
