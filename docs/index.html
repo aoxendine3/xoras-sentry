@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XORAS Sentry v2.0 — Zero-Dependency Polyglot AST &amp; Secret Security Gate</title>
+  <meta name="description" content="Local-first, zero-dependency static security gate for secrets, environment boundaries, supply-chain manifests, CI workflows, and agent skill files." />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 1.5rem; }
+    header { border-bottom: 1px solid var(--border); padding: 1.1rem 0; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; letter-spacing: 0.14em; color: #fff; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 1.2rem; font-size: 0.88rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: #fff; }
+    .hero { padding: 3rem 0 2.5rem; }
+    .banner { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; margin-bottom: 2rem; }
+    h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 1rem; }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 46rem; margin-bottom: 1.6rem; }
+    .cta { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1.8rem; }
+    .btn { display: inline-block; padding: 0.72rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; border: 1px solid transparent; }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-ghost { border-color: var(--border); color: var(--text); background: var(--panel); }
+    .codebox { background: #070a10; border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; color: #d1fae5; overflow-x: auto; }
+    section { padding: 2.4rem 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.45rem; margin-bottom: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem; }
+    .card h3 { font-size: 0.92rem; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 0.45rem; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #070a10; padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
+    footer { border-top: 1px solid var(--border); padding: 1.8rem 0; color: var(--muted); font-size: 0.84rem; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">XORAS<span>::</span>SENTRY v2.0</div>
+      <nav>
+        <a href="https://www.npmjs.com/package/xoras-sentry">npm</a>
+        <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a>
+        <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md">Security</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top:none;">
+      <img class="banner" src="assets/xoras-sentry-v2-banner.jpg" alt="XORAS Sentry v2.0 — Polyglot AST, Supply-Chain, CI Workflow & SKILL.md Gate" />
+      <h1>Local-first static security gate.<br />Zero runtime dependencies.</h1>
+      <p class="lead">XORAS Sentry v2.0 scans source trees, dependency manifests, GitHub Actions workflows, and agent skill files locally or in CI with zero outbound telemetry. When a rule fails, the process exits non-zero so commits and releases fail closed.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://www.npmjs.com/package/xoras-sentry">Install from npm (v2.0.0)</a>
+        <a class="btn btn-ghost" href="https://github.com/aoxendine3/xoras-sentry">Inspect Source on GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/aoxendine3/xoras-sentry/releases/tag/v2.0.0">Release Notes</a>
+      </div>
+      <div class="codebox">npx xoras-sentry . --secrets-only</div>
+    </section>
+
+    <section>
+      <h2>Five Deterministic Gates</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>01 · AST Env Boundary</h3>
+          <p>Vendored Acorn AST parser catches <code>process.env</code> reads inside Next.js <code>'use client'</code> modules and validates references against <code>.sentry-schema.json</code>.</p>
+        </div>
+        <div class="card">
+          <h3>02 · Polyglot Secrets</h3>
+          <p>Detects known credential prefixes (AWS, Stripe, OpenAI, Google, PEM keys) and high-entropy assignments (&gt; 4.2 bits) across JS/TS, Python, Go, Rust, Shell, YAML, and JSON.</p>
+        </div>
+        <div class="card">
+          <h3>03 · Supply-Chain Audit</h3>
+          <p>Flags suspicious <code>preinstall</code> / <code>postinstall</code> shell pipes, obfuscated loaders, and unpinned external tarball URLs in <code>package.json</code>.</p>
+        </div>
+        <div class="card">
+          <h3>04 · CI SHA Governance</h3>
+          <p>Enforces NIST SSDF workflow pinning across <code>.github/workflows/*.yml</code>, flagging actions not pinned to an immutable 40-character commit SHA.</p>
+        </div>
+        <div class="card">
+          <h3>05 · Skill &amp; Stub Integrity</h3>
+          <p>Audits <code>SKILL.md</code> manifests and detects unmaterialized APFS <code>SF_DATALESS</code> cloud stubs so evicted files are never silently skipped.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Scope &amp; Verification</h2>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Specification</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Runtime Dependencies</td><td><code>0</code> (Acorn vendored inside <code>packages/core/vendor/</code>)</td></tr>
+          <tr><td>Telemetry / Network Calls</td><td><code>None</code> — 100% offline execution</td></tr>
+          <tr><td>Exit Codes</td><td><code>0</code> on pass, <code>1</code> on any finding (fail-closed)</td></tr>
+          <tr><td>Licensing</td><td>MIT (core, CLI, secret-sentry) · BUSL-1.1 (UI, integrations)</td></tr>
+          <tr><td>Known Boundary</td><td>Static single-file AST + polyglot regex/entropy; does not perform whole-program inter-procedural alias taint tracking</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      © 2026 XORAS Systems · <a href="https://www.npmjs.com/package/xoras-sentry">xoras-sentry@2.0.0</a> · <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a> · <a href="https://aoxendine3.github.io/sophia-labs/">Sophia Labs</a> · <a href="https://aoxendine3.github.io/bible-truth-told-with-wonder/">Bible Truth Told With Wonder</a>
+    </div>
+  </footer>
+</body>
+</html>
