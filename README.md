@@ -9,6 +9,8 @@
 
 XORAS Sentry runs entirely on the local machine or inside your CI runner with zero outbound telemetry and zero external runtime dependencies (Acorn is vendored directly in `packages/core/vendor/`). It exits non-zero when a rule fails so commits, pull requests, and releases fail closed.
 
+✨If you find this project useful please consider staring us.⭐️
+
 ---
 
 ## What It Checks
