@@ -11,6 +11,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm Trusted Publishing (OIDC): no long-lived NPM_TOKEN secret
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -18,13 +21,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '22'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Use an npm with Trusted Publishing support (>= 11.5.1)
+        run: npm install -g npm@11 && npm --version
 
       - name: Verify Test Suite Before Publish
         run: npm test
 
+      - name: Refuse to publish a version that does not match the release tag
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          [ "$PKG" = "$TAG" ] || { echo "package.json is $PKG but release tag is $TAG" >&2; exit 1; }
+
+      # Trusted publisher must be configured once on npmjs.com:
+      # package xoras-sentry > Settings > Trusted Publisher > GitHub Actions,
+      # owner aoxendine3, repo xoras-sentry, workflow publish.yml.
+      # Provenance attestations are generated automatically with trusted publishing.
       - name: Publish Self-Contained Root Package
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

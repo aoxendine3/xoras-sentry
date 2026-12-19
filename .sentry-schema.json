@@ -18,6 +18,48 @@
     },
     "GITHUB_REPOSITORY": {
       "description": "Standard GitHub Action repository indicator"
+    },
+    "XORAS_SENTRY_SIGNING_KEY": {
+      "minLength": 16,
+      "description": "HMAC key for --sign / --verify receipts (falls back to XORAS_PRINCIPAL_SECRET); CLI fails closed if absent"
+    },
+    "XORAS_BOUNDARY_SIGNING_KEY": {
+      "minLength": 16,
+      "description": "HMAC key for the boundary-gate action; fails closed if absent or shorter than 16 chars"
+    },
+    "XORAS_ALLOW_EMPTY_DIFF": {
+      "regex": "^[01]$",
+      "description": "Set to 1 to let scripts/local_audit.cjs accept an empty git diff"
+    },
+    "XORAS_API_AUTH_SECRET": {
+      "minLength": 32,
+      "description": "apps/web tRPC API authentication secret"
+    },
+    "JWT_SECRET": {
+      "minLength": 32,
+      "description": "apps/web edge proxy HS256 session-token secret; required in production (proxy fails closed)"
+    },
+    "STRIPE_WEBHOOK_SECRET": {
+      "prefix": "whsec_",
+      "description": "apps/web Stripe webhook signing secret; webhook route errors if unset"
+    },
+    "RESEND_API_KEY": {
+      "prefix": "re_",
+      "description": "apps/web Resend email API key for post-purchase emails (optional)"
+    },
+    "UPSTASH_REDIS_REST_URL": {
+      "prefix": "https://",
+      "description": "apps/web Upstash Redis REST URL for edge rate limiting (optional; limiter off when unset)"
+    },
+    "UPSTASH_REDIS_REST_TOKEN": {
+      "description": "apps/web Upstash Redis REST token for edge rate limiting (optional)"
+    },
+    "DATABASE_URL": {
+      "regex": "^postgres(ql)?://",
+      "description": "packages/db Postgres/Neon connection string (defaults to localhost in dev)"
+    },
+    "INJECTED_KEY": {
+      "description": "Test-only variable set and read by scripts/adversarial_test.js; not a credential"
     }
   },
   "customPatterns": [

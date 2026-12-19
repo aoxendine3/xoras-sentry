@@ -146,6 +146,7 @@ ${colors.bright}Flags:${colors.reset}
   --no-skills         Skip SKILL.md YAML frontmatter & dead-reference checks.
   --sign              Seal cryptographic HMAC-SHA256 Merkle receipt (.xoras-sentry-receipt.json).
   --verify            Verify workspace state & signature against sealed .xoras-sentry-receipt.json.
+  --include-ignored   Also scan git-ignored files and virtualenv/site-packages dirs (skipped by default).
   --warn-only         Report findings without returning non-zero exit code.
   --version, -v       Print version and exit.
   --help, -h          Print help and exit.
@@ -201,6 +202,7 @@ ${colors.bright}Flags:${colors.reset}
         enableWorkflows: !flags.includes('--no-workflows'),
         enableSkills: !flags.includes('--no-skills'),
         computeDigest: Boolean(isSign || isVerify),
+        includeIgnored: flags.includes('--include-ignored'),
     });
 
     let {

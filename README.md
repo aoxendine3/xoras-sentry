@@ -1,80 +1,122 @@
-# XORAS Sentry
-### Local-First Pre-Commit AST Env & Secret Boundary Scanner
+![XORAS Sentry v2.0 — Polyglot AST, Supply-Chain, CI Workflow & SKILL.md Gate](docs/assets/xoras-sentry-v2-banner.jpg)
 
-> **Catch leaked API keys, undocumented `process.env` reads, and Next.js `'use client'` server-secret leaks locally before they are committed.**
+# XORAS Sentry (`v2.0.0`)
 
-[![License: Mixed MIT / BUSL-1.1](https://img.shields.io/badge/License-MIT%20%2B%20BUSL--1.1-blue.svg?style=flat-square)](LICENSE)
+**Local-first, zero-dependency static security gate for secrets, environment boundaries, supply-chain manifests, CI workflows, and agent skill files.**
 
----
+[![npm version](https://img.shields.io/npm/v/xoras-sentry?style=flat-square&color=10B981)](https://www.npmjs.com/package/xoras-sentry)
+[![License: MIT + BUSL-1.1](https://img.shields.io/badge/License-MIT%20%2B%20BUSL--1.1-blue.svg?style=flat-square)](LICENSE)
 
-## How It Helps Your Workflow
+XORAS Sentry runs entirely on the local machine or inside your CI runner with zero outbound telemetry and zero external runtime dependencies (Acorn is vendored directly in `packages/core/vendor/`). It exits non-zero when a rule fails so commits, pull requests, and releases fail closed.
 
-1. **Prevents Client-Bundle Secret Leaks:** Detects `process.env.SECRET` and dynamic `process.env[expr]` reads inside Next.js `'use client'` components before build or commit.
-2. **Catches Undocumented & Missing Env Vars:** Compares AST-extracted `process.env` references against `.sentry-schema.json` and `.env` / `.env.example` so missing or hallucinated variables fail fast in CI.
-3. **Blocks Hardcoded Credentials Locally:** Combines AST string-literal extraction, Shannon entropy (`> 4.2` bits on credential assignments), and prefix rules (AWS `AKIA...`, Stripe `sk_live_` / `sk_test_` / `rk_live_` / `whsec_`, OpenAI, Google, etc.) with zero cloud upload.
-4. **Drop-In Git & GitHub Actions Integration:** Runs as a git pre-commit hook (`scripts/install_hook.sh`) or GitHub Action (`action.yml`, `action/boundary_gate.cjs`) with an optional escaped HTML report (`--html`).
+✨If you find this project useful please consider staring us.⭐️
 
 ---
 
-## Quickstart
+## What It Checks
+
+| Gate Category | Files Scanned | Rules Enforced |
+| :--- | :--- | :--- |
+| **AST Environment & Client Boundary** | `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs` | Detects `process.env.KEY`, `process.env['KEY']`, destructuring, and dynamic `process.env[expr]` inside Next.js `'use client'` modules; validates references against `.sentry-schema.json` and `.env.example`. |
+| **Polyglot Secret & Entropy Detection** | JS/TS, Python, Go, Rust, Shell, YAML, JSON, Markdown, `.env` | Matches known credential prefixes (AWS `AKIA...`, Stripe `sk_live_` / `rk_live_` / `whsec_`, OpenAI, Google, PEM private keys) and high-entropy credential assignments (`> 4.2` bits). |
+| **Supply-Chain Manifest Audit** | `package.json`, lockfiles | Flags suspicious lifecycle scripts (`preinstall` / `postinstall` shell pipes, obfuscated loaders) and unpinned external tarball URLs. |
+| **CI Workflow Governance (NIST SSDF)** | `.github/workflows/*.yml`, `*.yaml` | Flags third-party GitHub Actions not pinned to an immutable 40-character commit SHA (`WORKFLOW_UNPINNED_ACTION`) and unsafe `pull_request_target` patterns. |
+| **Agent Skill & Cloud-Stub Integrity** | `SKILL.md`, APFS dataless stubs | Verifies skill manifests and flags unmaterialized APFS `SF_DATALESS` cloud stubs (`APFS_DATALESS_CLOUD_STUB`) so evicted files are never silently skipped. |
+
+---
+
+## Installation & Usage
 
 ```bash
-# 1. Scan the current directory
+# Run without installing
 npx xoras-sentry .
 
-# 2. Scan only changed JS/TS files on your git branch
-npx xoras-sentry --delta
+# Install globally
+npm install -g xoras-sentry
+```
 
-# 3. Generate an escaped local HTML audit report (audit-report.html)
-npx xoras-sentry . --html
+### Common Commands
 
-# 4. Run the test suite & policy integrity check
-npm test
+```bash
+# Scan the full working directory across all gates
+xoras-sentry .
+
+# Scan secrets, supply-chain, CI workflows, and skills (skip .sentry-schema.json env enforcement)
+xoras-sentry . --secrets-only
+
+# Scan only changed JS/TS files on the current git branch
+xoras-sentry --delta
+
+# Scan recent git commit history (last 100 commits)
+xoras-sentry . --history
+
+# Emit an escaped local HTML audit report (audit-report.html)
+xoras-sentry . --html
+
+# Verify rule-file integrity hash
 node bin/env-integrity-sentry.cjs --verify
 ```
 
-For CI signing (`action/boundary_gate.cjs` and `action/src/lib/signer.cjs`), set `XORAS_BOUNDARY_SIGNING_KEY` and `XORAS_PRINCIPAL_SECRET` (minimum 16 characters); both fail closed if unset.
+### Exit Codes
+
+| Exit Code | Meaning |
+| :---: | :--- |
+| `0` | All enabled gates passed (`HIGH: 0`, `SUPPLY-CHAIN: 0`, `WORKFLOWS: 0`, `SKILLS: 0`). |
+| `1` | One or more security findings detected; details printed with file path, line number, and rule ID. |
 
 ---
 
-## Honest Scope: What It Can and Cannot Do
+## GitHub Actions Integration
 
-| Capability | Status | Details & Boundaries |
-| :--- | :---: | :--- |
-| **JS/TS/JSX/TSX AST `process.env` & `'use client'` Guard** | **Supported** | Uses `esbuild` + `acorn` (`packages/core/src/scanner.cjs`). Flags direct `process.env.KEY`, `process.env['KEY']`, destructuring, and dynamic `process.env[expr]` in `'use client'` files. |
-| **Known Key Prefixes & Credential Entropy** | **Supported** | Detects AWS, Stripe (`sk_live_`, `sk_test_`, `rk_live_`, `whsec_`), OpenAI, Google, and high-entropy credential assignments, plus `git log -p -n 100` (`--history`). |
-| **Inter-Procedural Taint / Aliasing** | **Not Supported** | Does not track aliased references (`const e = process.env; e.SECRET`) or `import.meta.env`. |
-| **Non-JS/TS File Scanning** | **Not Supported** | `scanner.cjs` and `--delta` scan `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs` only (not `.py`, `.yml`, `.tf`, `.json`). |
-| **Boundary Certificate & Report Signing** | **Requires Secret** | `action/boundary_gate.cjs` and `signer.cjs` require explicit env secrets (`>= 16` chars) and timing-safe HMAC-SHA256 verification. |
-| **tRPC API (`packages/api`)** | **Protected Stub** | Enforces HMAC-SHA256 Bearer verification (`XORAS_API_AUTH_SECRET`); backed by in-memory/mock router data. |
+Pin to an immutable commit SHA:
+
+```yaml
+- name: XORAS Sentry v2.0.0 Security Gate
+  run: |
+    npx --yes xoras-sentry@2.0.0 . --secrets-only
+```
+
+For signed boundary certificates (`action/boundary_gate.cjs`), set `XORAS_BOUNDARY_SIGNING_KEY` and `XORAS_PRINCIPAL_SECRET` (minimum 16 characters); both fail closed if unset.
 
 ---
 
-## Monorepo Architecture & Licensing
+## Scope & Known Limitations
 
-- **MIT Licensed:** Root workspace (`LICENSE`), `packages/core`, `packages/cli`, `packages/secret-sentry`, `packages/api` (private), `packages/db` (private).
-- **BUSL-1.1 Licensed:** `packages/ui` and `packages/integrations` (Business Source License 1.1; see each package's `LICENSE` and `package.json`).
+- **Supported:** Local static AST parsing (JS/TS), polyglot regex + Shannon entropy secret detection, `package.json` lifecycle checks, `.github/workflows` SHA-pinning governance, `SKILL.md` / dataless stub checks, and git pre-commit hooks (`scripts/install_hook.sh`).
+- **Not Supported:** Whole-program inter-procedural taint tracking across aliased environment objects (e.g., `const e = process.env; e.SECRET`), runtime dynamic instrumentation, or cloud dashboard hosting.
+- **Published Package vs. Repository:** The npm package (`xoras-sentry@2.0.0`) ships only the lean runtime files declared in `package.json`'s `files` array (`bin/`, `packages/core/src/`, `packages/core/vendor/`, `packages/cli/`, `action/`, `rules/`, `scripts/`). The repository also contains the test harnesses (`tests/`, `sandbox/`) and workspace packages (`packages/ui`, `packages/integrations`, `apps/web`).
+
+---
+
+## Verification & Repository Layout
+
+```bash
+# Run the full local test and verification suite
+npm test
+
+# Self-audit the repository
+npm run audit
+```
 
 ```text
 xoras-sentry/
-├── action/                 # GitHub Action & HMAC boundary gate (boundary_gate.cjs)
-├── apps/web/               # Next.js web UI
-├── bin/                    # Policy integrity verifier (env-integrity-sentry.cjs)
-├── docs/                   # Technical specs & quickstart guides
+├── bin/                    # Zero-dep CLI entrypoint (xoras-sentry.cjs) & policy verifier
 ├── packages/
-│   ├── core/               # AST scanner, entropy analyzer, secret policy (MIT)
-│   ├── cli/                # CLI entrypoint, escaped HTML reporter, safe janitor (MIT)
+│   ├── core/               # Vendored Acorn AST scanner, polyglot secret & workflow gates (MIT)
+│   ├── cli/                # CLI formatter, HTML reporter, delta & history modes (MIT)
 │   ├── secret-sentry/      # Scoped CLI distribution (MIT)
-│   ├── ui/                 # Report visualization helpers (BUSL-1.1)
-│   ├── integrations/       # Git hooks & Stripe webhook verifier (BUSL-1.1)
-│   ├── api/                # tRPC router with Bearer auth middleware (private)
-│   └── db/                 # Drizzle schema (private)
-├── rules/                  # Default policy rules (hash-pinned)
-└── tests/                  # Unit, fuzz, spectrum, and boundary suites
+│   ├── ui/                 # Report visualization components (BUSL-1.1)
+│   └── integrations/       # Git hook & webhook helpers (BUSL-1.1)
+├── action/                 # GitHub Action & HMAC boundary certificate gate
+├── rules/                  # Hash-pinned default policy rules
+├── docs/assets/            # Visual assets & specifications
+└── tests/                  # Unit, fuzz, forensic v2, ignored-paths, and boundary suites
 ```
 
 ---
 
-## Security & Vulnerability Reporting
+## Licensing & Security
 
-See [SECURITY.md](SECURITY.md) and [SECURITY_MODEL.md](SECURITY_MODEL.md).
+- **MIT License:** Root package, `packages/core`, `packages/cli`, `packages/secret-sentry`.
+- **BUSL-1.1 License:** `packages/ui`, `packages/integrations` (see individual `LICENSE` files).
+- **Security Policy:** See [SECURITY.md](SECURITY.md) for responsible disclosure and verification procedures.

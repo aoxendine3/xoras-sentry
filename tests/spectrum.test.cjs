@@ -1,9 +1,15 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { scanSource } = require('../packages/core/src/scanner.cjs');
 
-const spectrumDir = path.join(__dirname, 'spectrum-sandbox');
-if (!fs.existsSync(spectrumDir)) fs.mkdirSync(spectrumDir);
+// Built in a temp dir and removed afterwards: the symlink must never land in the repo
+// (a committed absolute-path symlink breaks `uses: aoxendine3/xoras-sentry@...`).
+const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xoras-spectrum-'));
+const spectrumDir = path.join(workDir, 'scan-root');
+const outsideDir = path.join(workDir, 'outside');
+fs.mkdirSync(spectrumDir);
+fs.mkdirSync(outsideDir);
 
 async function runSpectrumAudit() {
     console.log('🚀 INITIATING SPECTRUM AUDIT (ADVERSARIAL VECTORS)...');
@@ -11,11 +17,11 @@ async function runSpectrumAudit() {
     try {
         // 1. ATTACK: Symlink Traversal
         console.log('[SPECTRUM] Attack 1: Symlink Tunneling...');
-        const secretFile = path.join(spectrumDir, 'outside_secret.txt');
-        fs.writeFileSync(secretFile, 'SENSITIVE_DATA_DO_NOT_READ');
-        
-        const linkPath = path.join(spectrumDir, 'tunnel_link');
-        try { fs.symlinkSync(secretFile, linkPath); } catch(e) {}
+        // Secret lives OUTSIDE the scan root; only a symlink points at it.
+        const secretFile = path.join(outsideDir, 'outside_secret.js');
+        fs.writeFileSync(secretFile, 'const k = "' + 'AKIA' + 'IOSFODNN7EXAMPLE";\n');
+        const linkPath = path.join(spectrumDir, 'tunnel_link.js');
+        fs.symlinkSync(secretFile, linkPath);
 
         const { hardcodedSecrets } = await scanSource(spectrumDir);
         const leaked = hardcodedSecrets.some(s => s.file.includes('outside_secret'));
@@ -24,6 +30,7 @@ async function runSpectrumAudit() {
             console.log('✅ PASS: Symlink tunnel blocked by lstatSync guard.');
         } else {
             console.error('❌ FAIL: Symlink traversal successful! Information leak detected.');
+            process.exitCode = 1;
         }
 
         // 2. ATTACK: AST Shadowing (Template Literals)
@@ -48,8 +55,9 @@ async function runSpectrumAudit() {
 
     } catch (e) {
         console.error('❌ Spectrum Audit Crashed:', e.message);
+        process.exitCode = 1;
     } finally {
-        // Cleanup
+        fs.rmSync(workDir, { recursive: true, force: true });
         console.log('\n🏛️  SPECTRUM AUDIT COMPLETE.');
     }
 }
