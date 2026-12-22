@@ -38,5 +38,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aoxendine3/xoras-sentry.git"
+  },
+  "overrides": {
+    "esbuild": ">=0.25.12"
   }
 }
