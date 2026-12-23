@@ -47,7 +47,7 @@ function auditEntropy(content, relativePath, hardcodedSecrets) {
                         file: relativePath,
                         type: `POTENTIAL_HIGH_ENTROPY_SECRET (Entropy: ${entropy.toFixed(2)})`,
                         line: i + 1,
-                        trace: `High randomness string detected in credential assignment: ${str.slice(0, 8)}...`
+                        trace: `High randomness string detected in credential assignment: ${str.slice(0, 4)}…`
                     });
                 }
             }
