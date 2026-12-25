@@ -9,7 +9,7 @@
     "lint": "eslint src/**/*.ts"
   },
   "dependencies": {
-    "@trpc/server": "^11.36.15",
+    "@trpc/server": "^11.37.2",
     "superjson": "^2.2.7",
     "zod": "^4.6.7"
   }
