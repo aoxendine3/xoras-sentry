@@ -1,40 +1,19 @@
-# TESTING MANIFEST: Infrastructure Quality Assurance
+# TESTING MANIFEST: XORAS Sentry (`v2.0.2`)
 
 ## 1. Overview
-The `integrity-sentry-core` ecosystem is validated across multiple testing vectors to verify operational stability, deterministic secret discovery, and timing-safe signature handling across deployment environments.
+`xoras-sentry` (`v2.0.2`) is validated across 66 deterministic unit, integration, adversarial, polyglot, ReDoS, packaging, and UI security tests (`npm test`), plus post-deployment smoke and 15-run stability checks documented in [UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](UNIVERSAL_POST_DEPLOYMENT_AUDIT.md).
 
 ## 2. Active Test Suites
 
-### 2.1 Sandbox Production Attestation
-- **Path:** `packages/core/tests/sandbox.test.cjs`
-- **Objective:** Verify Vanguard production assets (4/4), AST scanner precision, Stripe signature timing-safety, and idempotency ledger.
-- **Status:** PASSED (Exit Code: 0)
-
-### 2.2 Infrastructure Gating (L4)
-- **Path:** `tests/infrastructure_gate.test.cjs`
-- **Objective:** Validate standardized exit codes and Node runtime environment parity (v24.15.0).
-- **Status:** PASSED (Exit Code: 0)
-
-### 2.3 Revenue Guard & Idempotency
-- **Path:** `tests/revenue.test.cjs` & `tests/stripe_live_fire.test.cjs`
-- **Objective:** Verify constant-time signature validation and duplicate webhook rejection for commercial transactions.
-- **Status:** PASSED (Exit Code: 0)
-
-### 2.4 Spectrum Adversarial Gating
-- **Path:** `tests/spectrum.test.cjs`
-- **Objective:** Defend against Symlink Tunneling (`lstatSync`), AST Shadowing, and recursive loop exhaustion (MAX_DEPTH 20).
-- **Status:** PASSED (Exit Code: 0)
-
-### 2.5 Environmental Secret Discovery
-- **Path:** `tests/audit.test.cjs`
-- **Objective:** Detect missing required variables and flag undocumented environment parameters.
-- **Status:** PASSED (Exit Code: 0)
-
-## 3. Coverage Summary
-| Tranche | Vector | Status |
+| Suite | Path | Verified Scope |
 | :--- | :--- | :--- |
-| **Security** | Hardcoded Secrets & Parameter Drift (AST) | 100% |
-| **Resilience** | Memory/Timeout Protection & O(1) Indexing | 100% |
-| **Revenue** | Idempotency / Timing-Safe Signature Guard | 100% |
-| **Identity** | Vanguard Production Asset Attestation | 100% |
-| **Adversarial** | Symlink Tunneling & Recursive Exhaustion Guard | 100% |
+| **Physical AST Sandbox** | `packages/core/tests/sandbox.test.cjs` | Acorn AST secret detection, Next.js `'use client'` boundary leaks, escaped HTML reports, timing-safe signatures |
+| **Forensic v2 & ReDoS** | `tests/forensic_v2.test.cjs` | Fail-closed CLI exit codes, 120 KB single-line ReDoS `< 50 ms` (`36.08 ms` measured), 1-bit `--sign`/`--verify` tamper detection |
+| **Polyglot Full & Delta** | `tests/polyglot_coverage.test.cjs` | Secrets across `.py`, `.yml`, `.tf`, `.tfvars`, `.hcl`, `.json`, `Dockerfile`, and `*.env` in full & `--delta` scans |
+| **Precision / Recall Gauntlet** | `tests/precision_recall_gauntlet.test.cjs` | 100% recall on 10 high/critical secret & backdoor vectors; 0 false positives on 5 benign traps (`NODE_ENV`, SRI hashes, placeholders) |
+| **Gitleaks v8.30.1 Parity** | `tests/leak_rules.test.cjs` | All 222 upstream rules, UTF-8 rune locations, allowlists, entropy floors, base64/hex decoding, `.gitleaksignore` |
+| **Standalone App & Security** | `tests/app.test.cjs`, `tests/security_hardening.test.cjs` | `127.0.0.1` loopback binding, `421` Host check, 192-bit session token, `O_NOFOLLOW`, symlink traversal defense, secret redaction |
+| **Cross-Platform Distribution** | `tests/standalone_distribution.test.cjs` | macOS/Windows/Linux/VSIX packaging, 20 GitHub topics, 26 npm keywords, README/landing-page parity |
+
+## 3. Epistemic Scope
+Zero findings under current detection rules confirms compliance with the active rule set (`222` Gitleaks + `20` native + AST/supply-chain/workflow/skill checks); it does not prove the absence of every possible secret, runtime vulnerability, or novel attack vector.

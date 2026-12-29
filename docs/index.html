@@ -126,6 +126,8 @@
         <a href="#editions">All Versions</a>
         <a href="#gates">5 Gates</a>
         <a href="#specs">Specifications</a>
+        <a href="audit.html">Verification Audit</a>
+        <a href="https://github.com/aoxendine3/xoras-sentry/tags">Tags</a>
         <a href="https://www.npmjs.com/package/xoras-sentry">npm</a>
         <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a>
       </nav>
@@ -151,8 +153,9 @@
       <div class="cta">
         <a class="btn btn-primary" href="#install">Install Standalone (Mac / Win / Linux)</a>
         <a class="btn" href="https://www.npmjs.com/package/xoras-sentry">npm Package (v2.0.2)</a>
-        <a class="btn" href="https://github.com/aoxendine3/xoras-sentry">Inspect Source on GitHub</a>
         <a class="btn" href="https://github.com/aoxendine3/xoras-sentry/releases/tag/v2.0.2">Releases &amp; SHA256SUMS (v2.0.2)</a>
+        <a class="btn" href="https://github.com/aoxendine3/xoras-sentry/tags">All Tags</a>
+        <a class="btn" href="audit.html">Universal Post-Deployment Audit</a>
       </div>
     </section>
 
@@ -346,7 +349,7 @@ open Xoras-Sentry-2.0.2-macos-arm64.dmg</div>
 
   <footer class="wrap">
     <div>© 2026 XORAS Systems · MIT License (Core, CLI, Standalone, VS Code, Action) · <a href="https://www.npmjs.com/package/xoras-sentry">xoras-sentry@2.0.2</a></div>
-    <div><a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/docs/TECHNICAL_SPEC.md">Technical Spec</a></div>
+    <div><a href="audit.html">Post-Deployment Audit</a> · <a href="https://github.com/aoxendine3/xoras-sentry/releases/tag/v2.0.2">Release v2.0.2</a> · <a href="https://github.com/aoxendine3/xoras-sentry/tags">Tags</a> · <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/docs/TECHNICAL_SPEC.md">Technical Spec</a></div>
   </footer>
 
   <script>
@@ -418,14 +421,14 @@ open Xoras-Sentry-2.0.2-macos-arm64.dmg</div>
         },
         gha: {
           title: 'GitHub Actions Composite Gate (SHA-Pinned)',
-          meta: 'Action: aoxendine3/xoras-sentry@8cd75ad496783c2af3554848098c76444512c369 · License: MIT',
+          meta: 'Action: aoxendine3/xoras-sentry@f6122974b223c44075f5abab5a73723625b2eed8 · License: MIT',
           dlUrl: 'https://github.com/aoxendine3/xoras-sentry/blob/main/action.yml',
           dlLabel: 'Inspect action.yml',
           steps: [
             'Add a SHA-pinned step to your workflow under <code>.github/workflows/xoras-sentry.yml</code> with <code>contents: read</code> least-privilege permissions.',
             'Optionally enable signed HMAC boundary certificates via <code>action/boundary_gate.cjs</code>.'
           ],
-          cmd: '- uses: aoxendine3/xoras-sentry@8cd75ad496783c2af3554848098c76444512c369 # v2.0.2\n  with:\n    target_path: .\n    fail_on_secrets: \'true\'',
+          cmd: '- uses: aoxendine3/xoras-sentry@f6122974b223c44075f5abab5a73723625b2eed8 # v2.0.2\n  with:\n    target_path: .\n    fail_on_secrets: \'true\'',
           note: 'Enforces NIST SSDF workflow pinning across your own repository too.'
         }
       };

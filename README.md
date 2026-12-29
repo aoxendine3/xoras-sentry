@@ -10,6 +10,8 @@
 [![Runtime Dependencies: 0](https://img.shields.io/badge/Runtime%20Dependencies-0-10B981.svg?style=flat-square)](#technical-specifications)
 [![Zero Telemetry](https://img.shields.io/badge/Network%20Egress-Zero%20(Local--First)-10B981.svg?style=flat-square)](#security-invariants)
 
+**Official Channels & Verification:** [Landing Page & Installer (`v2.0.2`)](https://aoxendine3.github.io/xoras-sentry/#install) · [GitHub Release `v2.0.2` & `SHA256SUMS`](https://github.com/aoxendine3/xoras-sentry/releases/tag/v2.0.2) · [All Release Tags](https://github.com/aoxendine3/xoras-sentry/tags) · [npm (`xoras-sentry@2.0.2`)](https://www.npmjs.com/package/xoras-sentry) · [Universal Post-Deployment Audit](https://aoxendine3.github.io/xoras-sentry/audit.html) ([Markdown](docs/UNIVERSAL_POST_DEPLOYMENT_AUDIT.md))
+
 **Discoverability Tags:** `xoras-sentry` · `secret-scanner` · `secrets-detection` · `ast-security` · `static-analysis` · `sast` · `devsecops` · `supply-chain-security` · `github-actions` · `nist-ssdf` · `pre-commit` · `gitleaks` · `local-first` · `zero-telemetry` · `zero-dependency` · `standalone-app` · `nextjs-security` · `polyglot` · `cross-platform` · `agent-security`
 
 XORAS Sentry runs **100% locally** on your machine or CI runner with **zero outbound telemetry** and **zero external runtime dependencies** (Acorn is vendored directly in `packages/core/vendor/` alongside all **222 Gitleaks v8.30.1** MIT rules and **20 native patterns**). When any enabled gate fails, the process exits non-zero (`1`) so commits, pull requests, and releases fail closed.
@@ -159,7 +161,7 @@ Pin third-party actions to an immutable 40-character commit SHA:
 
 ```yaml
 - name: XORAS Sentry v2.0.2 Security Gate
-  uses: aoxendine3/xoras-sentry@8cd75ad496783c2af3554848098c76444512c369 # v2.0.2
+  uses: aoxendine3/xoras-sentry@f6122974b223c44075f5abab5a73723625b2eed8 # v2.0.2
   with:
     target_path: .
     fail_on_secrets: 'true'

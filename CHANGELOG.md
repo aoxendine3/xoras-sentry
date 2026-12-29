@@ -3,6 +3,20 @@
 All notable changes to **XORAS Sentry** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] — 2026-12-29 — Polyglot Full & Delta Coverage, Lab Bench, Parity & Post-Deployment Audit
+
+### Added
+- **Full Polyglot & `--delta` Coverage:** Extended `scanner.cjs` and `--delta` git-staged scanning across Python (`.py`), YAML (`.yml`/`.yaml`), Terraform/HCL (`.tf`/`.tfvars`/`.hcl`), JSON (`.json`), `Dockerfile`, and `*.env` files alongside JS/TS, Rust, Go, C/C++, Zig, Shell, Ruby, PHP, Java, Kotlin, Swift, TOML, INI, and PEM/KEY.
+- **Standalone SEA Lab Bench & Parity Bundling:** Sealed Sentry Lab (`/lab`, `/api/info`, `/api/scan`, `/api/dart`) and `tools/leak_rules_parity/README.md` inside the standalone single-executable and cross-platform bundles.
+- **Guided Remediation Playbooks:** Added step-by-step rotation, working-tree scrub, and git-history remediation guidance in the Standalone App findings drawer.
+- **Universal Post-Deployment Verification Audit:** Added [docs/UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](docs/UNIVERSAL_POST_DEPLOYMENT_AUDIT.md) and live [audit.html](https://aoxendine3.github.io/xoras-sentry/audit.html) verifying GitHub Release `v2.0.2` (`7/7` assets), npm `xoras-sentry@2.0.2` tarball parity, 20 GitHub discoverability topics, 15-run stability soak, and epistemic scope disclaimers.
+
+### Fixed & Hardened
+- Anchored OpenAI/AWS/token regexes with `(?<![A-Za-z0-9_-])` boundaries, required multiline base64 key bodies on `PEM_Private_Key`, exempted `NODE_ENV` from `CLIENT_BOUNDARY_LEAK`, excluded pure hex/SRI hashes in `entropy.cjs`, and moved `APFS_DATALESS_CLOUD_STUB` reporting cleanly to `stats.skipped.dataless` to eliminate false-positive floods.
+
+## [2.0.1] — 2026-12-28 — Cross-Platform Installer & Packaging Refinements
+- Refined standalone distribution checks, Homebrew SHA-256 formula alignment, and cross-platform launcher handling.
+
 ## [2.0.0] — Standalone Cross-Platform Edition & Security Hardening
 
 ### Added

@@ -19,7 +19,7 @@ XORAS Sentry is a deterministic, local-first static security gate that executes 
 
 2. **Gate 2 — Polyglot Secret & Shannon Entropy Engine (`packages/core/src/leak_rules/`, `policy.cjs`, `entropy.cjs`)**
    - Bundles the complete **222-rule Gitleaks v8.30.1** rule pack (`MIT`, upstream SHA-256 `e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf`) alongside **20 native credential patterns** and Shannon entropy scoring (`> 4.2` bits).
-   - Scans JS/TS, Python, Go, Rust, C/C++, Zig, Shell, Ruby, PHP, Java, Kotlin, Swift, YAML, JSON, TOML, INI, PEM/KEY, and `.env` files.
+   - Scans JS/TS, Python (`.py`), YAML (`.yml`/`.yaml`), Terraform/HCL (`.tf`/`.tfvars`/`.hcl`), JSON (`.json`), `Dockerfile`, `*.env`, Go, Rust, C/C++, Zig, Shell, Ruby, PHP, Java, Kotlin, Swift, TOML, INI, and PEM/KEY files in both full-tree and `--delta` modes.
    - **ReDoS Defense:** Bounded `4,096`-byte scan window with `256`-byte overlap guarantees sub-50 ms completion on adversarial 120 KB single-line inputs.
    - Respects `.gitleaksignore` and `.sentry-ignore` deterministically; never prints raw secret values in standalone UI output.
 
@@ -77,3 +77,4 @@ The Standalone Edition runs a local-only HTTP server (`server.cjs`) and optional
 - Static single-file AST + polyglot regex/entropy; does not perform whole-program inter-procedural alias taint tracking across dynamic object aliases.
 - Local macOS `.dmg` builds are ad-hoc signed (`codesign --sign -`); distribution across third-party Macs without Gatekeeper override requires Apple Developer ID signing and notarization.
 - Windows `.zip` and Linux `.tar.gz` portable bundles require Node.js 18+ on the target host.
+- See [UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](UNIVERSAL_POST_DEPLOYMENT_AUDIT.md) for verified `v2.0.2` release hashes, channel parity, and empirical test metrics.
