@@ -45,6 +45,7 @@ const JS_TS_EXTS = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs']);
 const POLYGLOT_CODE_EXTS = new Set([
     '.py', '.rs', '.c', '.h', '.cpp', '.hpp', '.cc', '.zig', '.go',
     '.sh', '.bash', '.zsh', '.rb', '.php', '.java', '.kt', '.swift',
+    '.tf', '.tfvars', '.hcl', '.dockerfile', '.properties', '.xml', '.sql',
     '.yaml', '.yml', '.json', '.toml', '.ini', '.conf', '.pem', '.key', '.txt'
 ]);
 const LOCKFILE_NAMES = new Set([
@@ -406,6 +407,7 @@ function classifyScanMode(fileName, relativePath) {
     if (JS_TS_EXTS.has(ext)) return 'JS_TS';
     if (fileName === '.env' || (fileName.startsWith('.env.') && !fileName.endsWith('.md'))) return 'POLYGLOT';
     if (fileName === 'Dockerfile' || fileName.startsWith('Dockerfile.')) return 'POLYGLOT';
+    if (fileName === '.pypirc' || fileName === '.netrc') return 'POLYGLOT';
     if (POLYGLOT_CODE_EXTS.has(ext)) return 'POLYGLOT';
 
     // Any other file: no language-specific pass, but the leak rules still read all of it.

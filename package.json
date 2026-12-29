@@ -1,6 +1,6 @@
 {
   "name": "xoras-sentry",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Self-Contained Polyglot AST Secret, Supply-Chain, GitHub Workflow & SKILL.md Security Gate",
   "bin": {
     "xoras-sentry": "bin/xoras-sentry.cjs",
@@ -30,7 +30,7 @@
   ],
   "scripts": {
     "lint": "node ./bin/xoras-sentry.cjs . --secrets-only --no-workflows",
-    "test": "node packages/core/tests/sandbox.test.cjs && node tests/audit.test.cjs && node tests/infrastructure_gate.test.cjs && node tests/revenue.test.cjs && node tests/spectrum.test.cjs && node --test tests/security_hardening.test.cjs tests/forensic_v2.test.cjs tests/ignored_paths.test.cjs tests/report_redaction.test.cjs tests/scanner_gaps.test.cjs tests/leak_rules.test.cjs tests/app.test.cjs tests/standalone_distribution.test.cjs && node sandbox/cross_platform_sandbox.cjs && node sandbox/atomics_latency_lock.cjs && node sandbox/system_audit_suite.cjs",
+    "test": "node packages/core/tests/sandbox.test.cjs && node tests/audit.test.cjs && node tests/infrastructure_gate.test.cjs && node tests/revenue.test.cjs && node tests/spectrum.test.cjs && node --test tests/security_hardening.test.cjs tests/forensic_v2.test.cjs tests/ignored_paths.test.cjs tests/report_redaction.test.cjs tests/scanner_gaps.test.cjs tests/leak_rules.test.cjs tests/polyglot_coverage.test.cjs tests/app.test.cjs tests/standalone_distribution.test.cjs && node sandbox/cross_platform_sandbox.cjs && node sandbox/atomics_latency_lock.cjs && node sandbox/system_audit_suite.cjs",
     "test:standalone": "node --test tests/standalone_distribution.test.cjs",
     "audit": "node ./bin/xoras-sentry.cjs . --secrets-only",
     "clean": "node ./bin/xoras-sentry.cjs . --secrets-only",
