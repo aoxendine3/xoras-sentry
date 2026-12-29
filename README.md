@@ -50,11 +50,13 @@ Every build emits `dist/standalone/SHA256SUMS` and `dist/standalone/MANIFEST.jso
 
 ### macOS (Apple Silicon — Drag & Drop, Zero Node.js Required)
 
+**Direct Download:** [Xoras-Sentry-2.0.0-macos-arm64.dmg](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/Xoras-Sentry-2.0.0-macos-arm64.dmg) (`49 MB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/SHA256SUMS)
+
 1. Verify integrity:
    ```bash
    shasum -a 256 -c SHA256SUMS --ignore-missing
    ```
-2. Double-click **`Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg`**.
+2. Double-click **`Xoras-Sentry-2.0.0-macos-arm64.dmg`**.
 3. **Drag `Xoras Sentry.app` into `Applications`**.
 4. Open **Xoras Sentry** from Applications.
    - *Note:* Local builds are ad-hoc signed (not yet Apple Developer ID notarized); on first launch right-click **Xoras Sentry.app → Open**.
@@ -62,13 +64,15 @@ Every build emits `dist/standalone/SHA256SUMS` and `dist/standalone/MANIFEST.jso
 
 ### Windows (x64 / arm64 — Click, Drag-and-Drop, or One-Click Installer)
 
+**Direct Download:** [Xoras-Sentry-2.0.0-windows.zip](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/Xoras-Sentry-2.0.0-windows.zip) (`439 KB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/SHA256SUMS)
+
 Prerequisite: [Node.js 18+](https://nodejs.org) (zero `npm install` or internet required after download).
 
 1. Verify integrity:
    ```powershell
-   certutil -hashfile Xoras-Sentry-2.0.0-standalone-windows.zip SHA256
+   certutil -hashfile Xoras-Sentry-2.0.0-windows.zip SHA256
    ```
-2. Right-click **`Xoras-Sentry-2.0.0-standalone-windows.zip`** → **Extract All**.
+2. Right-click **`Xoras-Sentry-2.0.0-windows.zip`** → **Extract All**.
 3. Pick your workflow:
    - **Click to launch local App UI:** Double-click **`Launch-Xoras-Sentry.bat`** (opens token-authenticated UI on `http://127.0.0.1:<port>`).
    - **Drag-and-drop folder scan:** Drag any project folder directly onto **`Scan-Folder-Drop.bat`** (or `Launch-Xoras-Sentry.bat`) to scan immediately and generate an escaped local `audit-report.html`.
@@ -84,6 +88,8 @@ Prerequisite: [Node.js 18+](https://nodejs.org) (zero `npm install` or internet 
 
 ### Linux (Ubuntu, Debian, Fedora, Arch, WSL2 — Click, Drop & XDG Installer)
 
+**Direct Download:** [Xoras-Sentry-2.0.0-linux.tar.gz](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/Xoras-Sentry-2.0.0-linux.tar.gz) (`411 KB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/SHA256SUMS)
+
 Prerequisite: Node.js 18+ (`sudo apt install nodejs` or [nodejs.org](https://nodejs.org)).
 
 1. Verify integrity:
@@ -92,8 +98,8 @@ Prerequisite: Node.js 18+ (`sudo apt install nodejs` or [nodejs.org](https://nod
    ```
 2. Extract:
    ```bash
-   tar -xzf Xoras-Sentry-2.0.0-standalone-linux.tar.gz
-   cd Xoras-Sentry-2.0.0-standalone-linux
+   tar -xzf Xoras-Sentry-2.0.0-linux.tar.gz
+   cd Xoras-Sentry-2.0.0-linux
    ```
 3. Pick your workflow:
    - **Run portably (no install):**
@@ -153,7 +159,7 @@ Pin third-party actions to an immutable 40-character commit SHA:
 
 ```yaml
 - name: XORAS Sentry v2.0.0 Security Gate
-  uses: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963 # v2.0.0
+  uses: aoxendine3/xoras-sentry@8cd75ad496783c2af3554848098c76444512c369 # v2.0.1
   with:
     target_path: .
     fail_on_secrets: 'true'
