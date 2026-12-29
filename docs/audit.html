@@ -14,10 +14,10 @@
     a:hover { text-decoration:underline; }
     .wrap { max-width:1060px; margin:0 auto; padding:0 22px; }
     header { border-bottom:1px solid var(--border); background:rgba(13,19,29,.9); position:sticky; top:0; backdrop-filter:blur(10px); }
-    header .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; gap:14px; flex-wrap:wrap; }
+    header .wrap { display:flex; align-items:center; justify-content:space-between; min-height:60px; padding:10px 22px; gap:12px 14px; flex-wrap:wrap; }
     .brand { font-weight:800; letter-spacing:.04em; font-size:15px; }
     .brand span { color:var(--acc); }
-    nav { display:flex; gap:16px; font-size:13.5px; flex-wrap:wrap; }
+    nav { display:flex; gap:10px 16px; font-size:13.5px; flex-wrap:wrap; }
     main { padding:38px 0 56px; }
     .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.04em; background:rgba(16,185,129,.14); color:#6ee7b7; border:1px solid rgba(16,185,129,.38); margin-right:6px; }
     h1 { font-size:2rem; line-height:1.2; margin:14px 0 10px; }
@@ -28,9 +28,9 @@
     .btn.pri { background:#0284c7; border-color:#38bdf8; color:#fff; }
     .card { background:var(--panel); border:1px solid var(--border); border-radius:11px; padding:16px 18px; margin-bottom:16px; overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:13.5px; }
-    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:top; overflow-wrap:anywhere; word-break:break-word; }
     th { color:var(--mut); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; background:var(--panel2); padding:2px 6px; border-radius:5px; word-break:break-all; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; background:var(--panel2); padding:2px 6px; border-radius:5px; overflow-wrap:anywhere; word-break:break-word; }
     .ok { color:#6ee7b7; font-weight:700; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:16px 0; }
     .kpi { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }

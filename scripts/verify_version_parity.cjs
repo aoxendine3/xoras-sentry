@@ -37,6 +37,10 @@ const checks = [
     fs.existsSync(path.join(ROOT, 'docs', 'audit.html')) &&
     fs.existsSync(path.join(ROOT, 'audit.html')) &&
     fs.existsSync(path.join(ROOT, 'docs', 'UNIVERSAL_POST_DEPLOYMENT_AUDIT.md'))],
+  ['Zero stale v2.0.1 Action SHA (8cd75ad) across README & landing pages', () => {
+    const files = ['README.md', path.join('docs', 'index.html'), 'index.html'];
+    return files.every((f) => !fs.readFileSync(path.join(ROOT, f), 'utf8').includes('8cd75ad'));
+  }],
 ];
 
 let failed = 0;
