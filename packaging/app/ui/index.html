@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xoras Sentry</title>
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #121820; --raised: #19212c; --line: #243040;
+    --ink: #e6edf3; --mute: #8b98a8; --pri: #34d399; --pri-ink: #04140d;
+    --amber: #f5b14c; --red: #f47174; --sky: #6cb6ff;
+    --r: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 36px 40px 56px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .mark { width: 30px; height: 30px; }
+  .brand { font-weight: 650; font-size: 19px; letter-spacing: .2px; }
+  .stepname { margin-left: auto; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--mute); }
+  ol.progress { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 28px; }
+  ol.progress li { flex: 1; height: 4px; border-radius: 4px; background: var(--raised); }
+  ol.progress li.on { background: var(--pri); }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 11.5px; color: var(--pri); font-weight: 650; margin: 0; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 6px; font-weight: 680; letter-spacing: -.2px; }
+  h2 { font-size: 18px; margin: 0 0 4px; font-weight: 640; }
+  p { margin: 0; }
+  .mute { color: var(--mute); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; }
+  .stack > * + * { margin-top: 16px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .btns { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--line); background: var(--raised); border-radius: 9px; padding: 9px 16px; cursor: pointer; }
+  .btn:hover { border-color: #3a4a5e; }
+  .btn.pri { background: var(--pri); color: var(--pri-ink); border-color: var(--pri); font-weight: 650; }
+  .btn.pri:hover { filter: brightness(1.06); }
+  .btn.small { padding: 5px 11px; font-size: 13px; }
+  .btn:disabled { opacity: .45; cursor: default; filter: none; }
+  .btn:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+  ul.promises { list-style: none; padding: 0; margin: 18px 0 0; }
+  ul.promises li { display: flex; gap: 12px; padding: 9px 0; }
+  ul.promises svg { flex: none; margin-top: 2px; color: var(--pri); }
+  dl.facts { margin: 14px 0 0; }
+  dl.facts > div { display: grid; grid-template-columns: 24px 210px 1fr; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  dl.facts > div:first-child { border-top: 0; }
+  dl.facts dt { color: var(--mute); }
+  dl.facts dd { margin: 0; }
+  .ico { color: var(--pri); display: grid; place-items: center; }
+  .note { border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .note.warning { background: rgba(245,177,76,.09); border: 1px solid rgba(245,177,76,.35); }
+  .note.ok { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.3); }
+  .chip { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 99px; font-weight: 600; }
+  .chip.rec { background: rgba(52,211,153,.14); color: var(--pri); }
+  .chip.no { background: rgba(139,152,168,.14); color: var(--mute); }
+  .chip.amber { background: rgba(245,177,76,.14); color: var(--amber); }
+  .chip.red { background: rgba(244,113,116,.14); color: var(--red); }
+  label.opt { display: flex; gap: 14px; cursor: pointer; }
+  label.opt.off { cursor: default; opacity: .55; }
+  .opt input[type=checkbox] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--pri); flex: none; }
+  .optcard.sel { border-color: rgba(52,211,153,.55); }
+  .repos { margin: 12px 0 0 32px; display: grid; gap: 4px; max-height: 240px; overflow: auto; padding-right: 6px; }
+  .repos label { display: flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; }
+  .repos input { accent-color: var(--pri); }
+  .where { color: var(--mute); font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; }
+  .linkbtn { background: none; border: 0; color: var(--sky); cursor: pointer; padding: 0; font-size: 14px; }
+  .bar { height: 6px; border-radius: 6px; background: var(--raised); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--pri); width: 0; transition: width .3s; }
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; align-items: start; }
+  .log li:first-child { border-top: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+  .tile b { display: block; font-size: 28px; font-weight: 680; letter-spacing: -.5px; }
+  .tile span { color: var(--mute); font-size: 13px; }
+  .tile.alert b { color: var(--red); }
+  .tile.good b { color: var(--pri); }
+  details.proj { border-top: 1px solid var(--line); }
+  details.proj:first-of-type { border-top: 0; }
+  details.proj summary { list-style: none; display: grid; grid-template-columns: 1fr auto auto; gap: 14px; padding: 12px 0; cursor: pointer; align-items: center; }
+  details.proj summary::-webkit-details-marker { display: none; }
+  table.f { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 0 0 14px; }
+  table.f th { text-align: left; color: var(--mute); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.f td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  td.ctx { color: var(--mute); word-break: break-all; }
+  .spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--pri); border-radius: 50%; animation: s 0.8s linear infinite; display: inline-block; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .err { color: var(--red); margin-top: 14px; font-size: 14px; }
+  .grp { margin: 22px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); font-weight: 650; }
+  .comp { display: grid; grid-template-columns: 24px 1fr auto; gap: 14px; align-items: start; }
+  .comp .status { text-align: right; display: grid; gap: 6px; justify-items: end; }
+  .comp h2 { font-size: 16px; }
+  .comp .detail { font-size: 13.5px; margin-top: 6px; }
+  .pbar { display: grid; grid-template-columns: 1fr 44px; gap: 10px; align-items: center; margin-top: 10px; }
+  .pbar .words { grid-column: 1 / -1; font-size: 12.5px; color: var(--mute); }
+  .log li .acts { display: flex; gap: 6px; align-items: center; }
+  .log li.pending { color: var(--mute); }
+  .star { display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
+  .star svg { color: var(--amber); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } dl.facts > div { grid-template-columns: 24px 1fr; } dl.facts dd { grid-column: 2; } .wrap { padding: 24px 20px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.2 5.1 13.4 12 15 6.9-1.6 12-7.8 12-15V7z" fill="#34d399" opacity=".18"/><path d="M16 2 4 7v8c0 7.2 5.1 13.4 12 15 6.9-1.6 12-7.8 12-15V7z" fill="none" stroke="#34d399" stroke-width="1.8"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand">Xoras Sentry</span>
+    <span class="stepname" id="stepname"></span>
+  </header>
+  <ol class="progress" id="progress" aria-label="Setup progress"></ol>
+  <main id="view" aria-live="polite"><p class="mute">Checking this Mac…</p></main>
+  <p class="err" id="err" role="alert"></p>
+</div>
+<script>
+'use strict';
+const TOKEN = new URLSearchParams(location.search).get('t');
+history.replaceState(null, '', '/');
+const STEPS = ['Welcome', 'Your Mac', 'What Sentry needs', 'Your options', 'Set up', 'Results'];
+const NEEDS = 2, OPTIONS = 3, SETUP = 4, RESULTS = 5;
+const $ = (s, el = document) => el.querySelector(s);
+const view = $('#view');
+const S = { step: 0, sys: null, pick: {}, repos: {}, extra: [], results: [], setup: [], scanning: false, comp: null, installed: {}, justFinished: false };
+
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function ico(name) {
+  const p = {
+    check: '<path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/>',
+    chip: '<rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3"/>',
+    disk: '<rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="14" cy="10" r="1"/>',
+    mem: '<rect x="2.5" y="6" width="15" height="8" rx="1.5"/><path d="M6 14v2M10 14v2M14 14v2M6 9v2M10 9v2M14 9v2"/>',
+    git: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="15" r="2"/><circle cx="14" cy="9" r="2"/><path d="M6 7v6M14 11c0 3-4 2-6 3"/>',
+    term: '<rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="m6 8 3 2-3 2M10.5 13H14" stroke-linecap="round"/>',
+    cloud: '<path d="M6 15h8a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 5 9a3 3 0 0 0 1 6z"/>',
+    folder: '<path d="M2.5 6.5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/>',
+    gh: '<path d="M10 2.5a7.5 7.5 0 0 0-2.4 14.6c.4 0 .5-.2.5-.4v-1.4c-2 .4-2.5-1-2.5-1-.4-.9-.9-1.1-.9-1.1-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.8.8 2.2.6 0-.5.3-.8.5-1-1.7-.2-3.4-.8-3.4-3.6 0-.8.3-1.5.8-2-.1-.2-.3-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.8 0c1.4-1 2-.8 2-.8.4 1 .2 1.8.1 2 .5.5.8 1.2.8 2 0 2.9-1.7 3.5-3.4 3.6.3.2.5.7.5 1.4v2c0 .3.1.5.5.4A7.5 7.5 0 0 0 10 2.5z"/>',
+    shield: '<path d="M10 2 3.5 5v4.5c0 4 2.8 7.4 6.5 8.5 3.7-1.1 6.5-4.5 6.5-8.5V5z"/>',
+    x: '<path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"/>',
+    dash: '<path d="M5 10h10" stroke-linecap="round"/>',
+    box: '<path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/>',
+    star: '<path d="m10 2.5 2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z" stroke-linejoin="round"/>',
+    grid: '<rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/>',
+  }[name] || '';
+  return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${p}</svg>`;
+}
+
+async function api(path, body) {
+  const opt = { headers: { 'X-Sentry-Token': TOKEN } };
+  if (body !== undefined) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
+  return r;
+}
+async function getJSON(path, body) { return (await api(path, body)).json(); }
+function err(m) { $('#err').textContent = m || ''; }
+
+function frame() {
+  $('#stepname').textContent = S.home ? 'Home' : `Step ${S.step + 1} of ${STEPS.length} · ${STEPS[S.step]}`;
+  $('#progress').innerHTML = S.home ? '' : STEPS.map((s, i) => `<li title="${s}" class="${i <= S.step ? 'on' : ''}"></li>`).join('');
+  $('#progress').style.display = S.home ? 'none' : '';
+}
+function go(n) { err(''); S.step = n; S.home = false; render(); window.scrollTo(0, 0); }
+function render() { frame(); [Welcome, YourMac, Needs, Options, Setup, Results][S.step](); }
+
+function Welcome() {
+  view.innerHTML = `<section class="card">
+    <p class="kicker">Welcome</p>
+    <h1>Find the keys and passwords hiding in your code</h1>
+    <p class="mute">Sentry reads your projects on this Mac and shows you where secrets were left behind, now and in their history. Setup takes about a minute.</p>
+    <ul class="promises">
+      ${['Everything runs on this Mac. Your code is never uploaded, and nothing is sent anywhere.',
+         'Sentry never shows or saves a secret in full. Reports show the first few characters only.',
+         'Scanning reads files and changes nothing. Any change to your setup is your choice, listed, and can be undone.',
+         'Every file is checked with all 222 rules gitleaks uses, plus Sentry’s own checks that understand JavaScript and TypeScript. No limits on files or history.']
+        .map((t) => `<li>${ico('check')}<span>${esc(t)}</span></li>`).join('')}
+    </ul>
+    <div class="btns"><button class="btn pri" id="go">Get started</button></div>
+  </section>`;
+  $('#go').onclick = () => go(1);
+}
+
+function YourMac() {
+  const d = S.sys;
+  if (!d) { view.innerHTML = '<p class="mute">Checking this Mac…</p>'; return; }
+  const t = d.tools;
+  const yes = (b, s) => b ? esc(s) : '<span class="mute">not on this Mac</span>';
+  const rows = [
+    ['chip', 'System', `${esc(d.system.chip)} · macOS ${esc(d.system.version || '')} · ${d.system.memoryGb} GB memory`],
+    ['disk', 'Free disk space', d.system.diskFreeGb == null ? 'unknown' : `${d.system.diskFreeGb} GB`],
+    ['git', 'git', yes(t.git.installed, t.git.version)],
+    ['gh', 'GitHub', t.gh.installed ? (t.gh.signedIn ? 'GitHub command line, signed in' : 'GitHub command line, not signed in') : '<span class="mute">GitHub command line not on this Mac</span>'],
+    ['term', 'Terminal command', d.terminal.existingCli ? `xoras-sentry is already installed <span class="where">${esc(d.terminal.existingCli)}</span>` : 'not installed yet'],
+    ['folder', 'Projects found', d.repos.length ? `${d.repos.length} git project${d.repos.length === 1 ? '' : 's'}` : 'none in the usual folders (you can add any folder)'],
+    ['cloud', 'iCloud', d.icloud.desktop || d.icloud.documents ? `syncs your ${[d.icloud.desktop && 'Desktop', d.icloud.documents && 'Documents'].filter(Boolean).join(' and ')}` : 'not syncing Desktop or Documents'],
+  ];
+  view.innerHTML = `<section class="card">
+    <p class="kicker">Check</p>
+    <h1>Here's what this Mac has</h1>
+    <p class="mute">Checked just now, on this Mac. Nothing was sent anywhere.</p>
+    <dl class="facts">${rows.map(([i, k, v]) => `<div><span class="ico">${ico(i)}</span><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${d.plan.notes.map((n) => `<div class="note ${n.kind}" style="margin-top:16px">${esc(n.text)}${n.repos ? `<div class="where" style="margin-top:6px">${n.repos.map(esc).join('<br>')}</div>` : ''}</div>`).join('')}
+    <div class="btns"><button class="btn pri" id="go">See what Sentry needs</button><button class="btn" id="back">Back</button></div>
+  </section>`;
+  $('#go').onclick = () => go(NEEDS);
+  $('#back').onclick = () => go(0);
+}
+
+// ---------- What Sentry needs ----------
+const GROUPS = [['sentry', 'Sentry'], ['family', 'Also from Xoras'], ['tools', 'Tools Sentry uses']];
+function compStatus(c) {
+  if (S.installed[c.id] && S.installed[c.id].status === 'done') return '<span class="chip rec">Installed just now</span>';
+  if (c.included) return '<span class="chip rec">Included in this app</span>';
+  if (c.have) return `<span class="chip rec">Already here${c.version ? ` · ${esc(c.version)}` : ''}</span>`;
+  if (!c.fits) return '<span class="chip no">Not available</span>';
+  return '<span class="chip no">Not installed</span>';
+}
+function tickable(c) { return c.offer && c.fits && !c.have && c.offer.how !== 'link'; }
+function Needs() {
+  const comps = S.sys.components;
+  if (!S.comp) { S.comp = {}; for (const c of comps) S.comp[c.id] = tickable(c) && c.recommended; }
+  const have = comps.filter((c) => c.have || c.included).length;
+  const recs = comps.filter((c) => tickable(c) && c.recommended).length;
+  const ticked = comps.filter((c) => tickable(c) && S.comp[c.id] && !S.installed[c.id]);
+  const busy = S.installing;
+  const ran = Object.keys(S.installed).length > 0;
+  const card = (c) => {
+    const t = tickable(c) && !S.installed[c.id];
+    const inst = S.installed[c.id];
+    return `<section class="card optcard ${t && S.comp[c.id] ? 'sel' : ''}"><div class="comp">
+      ${t ? `<input type="checkbox" data-comp="${c.id}" ${S.comp[c.id] ? 'checked' : ''} ${busy ? 'disabled' : ''} aria-label="Install ${esc(c.name)}" style="width:18px;height:18px;margin-top:3px;accent-color:var(--pri)">` : `<span class="ico" style="margin-top:2px;${c.have || c.included ? '' : 'color:var(--mute)'}">${ico(c.have || c.included ? 'check' : 'box')}</span>`}
+      <div>
+        <div class="row" style="flex-wrap:wrap;gap:8px"><h2>${esc(c.name)}</h2>${c.command ? `<code class="mute">${esc(c.command)}</code>` : ''}${c.recommended && t ? '<span class="chip rec">Recommended for this Mac</span>' : ''}</div>
+        <p class="mute" style="margin-top:4px">${esc(c.what)}</p>
+        <p style="margin-top:6px;font-size:14px">${esc(c.why)}</p>
+        ${c.where && (c.have || c.ours) ? `<p class="where" style="margin-top:4px">${esc(c.where.replace(/^\/Users\/[^/]+/, '~'))}</p>` : ''}
+        ${c.offer && !c.have && c.fits ? `<p class="detail mute"><b style="color:var(--ink);font-weight:600">${esc(c.offer.label)}.</b> ${esc(c.offer.detail)}</p>` : ''}
+        ${c.offer && c.offer.how === 'link' && !c.have ? `<div style="margin-top:10px"><button class="btn small" data-link="${c.id}">${esc(c.offer.label)}</button></div>` : ''}
+        ${c.id === 'command-center' ? `<div style="margin-top:10px"><button class="btn small" data-cc>Open the Command Center</button></div>` : ''}
+        ${inst ? `<div class="pbar" role="progressbar" aria-label="${esc(c.name)}" aria-valuenow="${inst.pct || 0}" aria-valuemin="0" aria-valuemax="100"><div class="bar"><i style="width:${inst.pct || 0}%;${inst.status === 'failed' ? 'background:var(--red)' : ''}"></i></div><span class="mono mute">${inst.status === 'done' ? 'done' : inst.status === 'failed' ? 'failed' : inst.status === 'skipped' ? 'skipped' : `${inst.pct || 0}%`}</span><span class="words">${esc(inst.reason || (inst.status ? '' : inst.words) || '')}</span></div>` : ''}
+      </div>
+      <div class="status">${compStatus(c)}</div>
+    </div></section>`;
+  };
+  view.innerHTML = `<div class="stack">
+    <div><p class="kicker">What Sentry needs</p><h1>Here’s what Sentry uses, and what this Mac already has</h1>
+      <p class="mute">Sentry is a few pieces. You may have some already; others you may not need at all. We only install what you tick. Each download is one exact version, checked against its published fingerprint, and kept in Sentry’s own folder so it can be removed cleanly from the Results screen.</p>
+      <p style="margin-top:10px">${have} of ${comps.length} ${have === 1 ? 'is' : 'are'} already here.${recs ? ` We recommend ${recs} more for this Mac.` : ' Nothing else is needed to use Sentry.'}</p></div>
+    ${GROUPS.map(([g, title]) => { const list = comps.filter((c) => c.group === g); return list.length ? `<p class="grp">${title}</p>${list.map(card).join('')}` : ''; }).join('')}
+    <div class="btns">
+      ${ticked.length && !busy ? `<button class="btn pri" id="inst">Install ${ticked.length} ticked piece${ticked.length === 1 ? '' : 's'}</button><button class="btn" id="go">Skip for now</button>`
+        : `<button class="btn pri" id="go" ${busy ? 'disabled' : ''}>${busy ? 'Installing…' : ran ? 'Continue' : 'Continue'}</button>`}
+      <button class="btn" id="back" ${busy ? 'disabled' : ''}>Back</button></div>
+  </div>`;
+  view.querySelectorAll('[data-comp]').forEach((el) => el.onchange = () => { S.comp[el.dataset.comp] = el.checked; Needs(); });
+  view.querySelectorAll('[data-link]').forEach((el) => el.onclick = () => api('/api/open-link', { id: el.dataset.link }).catch((e) => err(e.message)));
+  view.querySelectorAll('[data-cc]').forEach((el) => el.onclick = () => openCC(el));
+  const inst = $('#inst');
+  if (inst) inst.onclick = () => installPieces(ticked);
+  $('#go').onclick = () => { if (S.fromHome) { S.fromHome = false; S.home = true; S.step = RESULTS; frame(); Results(); window.scrollTo(0, 0); } else go(OPTIONS); };
+  $('#back').onclick = () => { if (S.fromHome) { S.fromHome = false; S.home = true; S.step = RESULTS; frame(); Results(); } else go(1); };
+}
+async function installPieces(list) {
+  err(''); S.installing = true;
+  for (const c of list) S.installed[c.id] = { pct: 0, words: 'Waiting' };
+  Needs();
+  try {
+    const res = await api('/api/install', { items: list.map((c) => ({ id: c.id })) });
+    await readStream(res, (ev) => {
+      if (ev.id && S.installed[ev.id] && ev.pct != null) Object.assign(S.installed[ev.id], { pct: ev.pct, words: ev.words });
+      if (ev.id && ev.done) {
+        if (ev.id === 'zprofile') { S.pathNote = ev.done.reason; return; }
+        Object.assign(S.installed[ev.id], ev.done, { pct: ev.done.status === 'done' ? 100 : S.installed[ev.id].pct });
+      }
+      updateBars();
+    });
+  } catch (e) { err(e.message); }
+  S.installing = false;
+  await refresh().catch(() => {});
+  Needs();
+  if (S.pathNote) err('');
+  if (S.pathNote) view.insertAdjacentHTML('beforeend', `<div class="note ok" style="margin-top:14px">${esc(S.pathNote)}</div>`);
+}
+function updateBars() {
+  for (const [id, st] of Object.entries(S.installed)) {
+    const el = view.querySelector(`[aria-label="${CSS.escape((S.sys.components.find((c) => c.id === id) || {}).name || '')}"][role="progressbar"]`);
+    if (!el) continue;
+    el.setAttribute('aria-valuenow', st.pct || 0);
+    el.querySelector('i').style.width = `${st.pct || 0}%`;
+    if (st.status === 'failed') el.querySelector('i').style.background = 'var(--red)';
+    el.querySelector('.mono').textContent = st.status === 'done' ? 'done' : st.status === 'failed' ? 'failed' : st.status === 'skipped' ? 'skipped' : `${st.pct || 0}%`;
+    el.querySelector('.words').textContent = st.reason || (st.status ? '' : st.words) || '';
+  }
+}
+async function readStream(res, onEvent) {
+  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n'); buf = lines.pop();
+    for (const ln of lines) if (ln.trim()) onEvent(JSON.parse(ln));
+  }
+}
+async function openCC(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Opening…'; }
+  try { await api('/api/command-center', {}); if (btn) btn.textContent = 'Opened in your browser'; } catch (e) { err(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Open the Command Center'; } }
+}
+
+function defaultPicks() {
+  const d = S.sys;
+  // A workflow file lands in the user's own project, so that one waits for them to tick it.
+  for (const o of d.plan.options) if (!(o.id in S.pick)) S.pick[o.id] = o.fits && o.recommended && o.id !== 'github';
+  if (!S.repos.scan) S.repos.scan = new Set(d.repos.map((r) => r.path));
+  const hooks = d.plan.options.find((o) => o.id === 'hooks');
+  if (!S.repos.hooks) S.repos.hooks = new Set((hooks && hooks.repos) || []);
+  const gh = d.plan.options.find((o) => o.id === 'github');
+  if (!S.repos.github) S.repos.github = new Set();  // a file in someone's repo: off until they tick it
+}
+
+function repoList(id, paths) {
+  const byPath = new Map(S.sys.repos.map((r) => [r.path, r]));
+  return `<div class="repos" data-list="${id}">
+    <div class="row" style="gap:14px;margin-bottom:4px"><button class="linkbtn" data-all="${id}">Select all</button><button class="linkbtn" data-none="${id}">Select none</button></div>
+    ${paths.map((p) => { const r = byPath.get(p) || { name: p.split('/').pop(), where: p }; return `<label><input type="checkbox" data-repo="${id}" value="${esc(p)}" ${S.repos[id].has(p) ? 'checked' : ''}>
+      <span>${esc(r.name)}</span><span class="where">${esc(r.where)}</span>${r.inICloud ? '<span class="chip amber">iCloud</span>' : ''}${r.hook === 'other' && id === 'scan' ? '' : ''}</label>`; }).join('')}
+  </div>`;
+}
+
+function Options() {
+  const d = S.sys; defaultPicks();
+  const scanPaths = [...d.repos.map((r) => r.path), ...S.extra];
+  const cards = d.plan.options.map((o) => {
+    const on = !!S.pick[o.id] && o.fits;
+    const list = o.id === 'scan' ? scanPaths : o.id === 'hooks' || o.id === 'github' ? o.repos || [] : null;
+    return `<section class="card optcard ${on ? 'sel' : ''}">
+      <label class="opt ${o.fits ? '' : 'off'}">
+        <input type="checkbox" data-opt="${o.id}" ${on ? 'checked' : ''} ${o.fits ? '' : 'disabled'}>
+        <div style="flex:1">
+          <div class="row" style="flex-wrap:wrap;gap:8px"><h2>${esc(o.title)}</h2>
+            ${o.recommended && o.fits ? '<span class="chip rec">Recommended for this Mac</span>' : ''}
+            ${!o.fits ? (o.already ? '<span class="chip rec">Already set up</span>' : '<span class="chip no">Not available</span>') : ''}</div>
+          <p class="mute" style="margin-top:4px">${esc(o.what)}</p>
+          <p style="margin-top:6px;font-size:14px">${esc(o.why)}</p>
+        </div>
+      </label>
+      ${on && list && list.length ? repoList(o.id, list) : ''}
+      ${on && o.id === 'scan' ? '<div style="margin:10px 0 0 32px"><button class="btn small" id="addfolder">Add a folder…</button></div>' : ''}
+    </section>`;
+  }).join('');
+  view.innerHTML = `<div class="stack">
+    <div><p class="kicker">Your choice</p><h1>What should Sentry do?</h1>
+      <p class="mute">We picked what fits this Mac. Change anything you like; nothing happens until you press Set up.</p></div>
+    ${cards}
+    <div class="btns"><button class="btn pri" id="go">Set up</button><button class="btn" id="back">Back</button></div>
+  </div>`;
+  view.querySelectorAll('[data-opt]').forEach((el) => el.onchange = () => {
+    S.pick[el.dataset.opt] = el.checked;
+    const o = d.plan.options.find((x) => x.id === el.dataset.opt);
+    if (el.checked && o.repos && S.repos[o.id] && !S.repos[o.id].size) o.repos.forEach((p) => S.repos[o.id].add(p));
+    Options();
+  });
+  view.querySelectorAll('[data-repo]').forEach((el) => el.onchange = () => { const s = S.repos[el.dataset.repo]; el.checked ? s.add(el.value) : s.delete(el.value); });
+  view.querySelectorAll('[data-all]').forEach((el) => el.onclick = () => { const id = el.dataset.all; view.querySelectorAll(`[data-repo="${id}"]`).forEach((c) => { c.checked = true; S.repos[id].add(c.value); }); });
+  view.querySelectorAll('[data-none]').forEach((el) => el.onclick = () => { const id = el.dataset.none; view.querySelectorAll(`[data-repo="${id}"]`).forEach((c) => { c.checked = false; S.repos[id].delete(c.value); }); });
+  const add = $('#addfolder');
+  if (add) add.onclick = async () => {
+    try { const r = await getJSON('/api/pick-folder', {}); if (r.path) { if (!S.extra.includes(r.path)) S.extra.push(r.path); S.repos.scan.add(r.path); Options(); } else if (r.reason) err(r.reason); } catch (e) { err(e.message); }
+  };
+  $('#go').onclick = () => {
+    if (S.pick.scan && !S.repos.scan.size) { err('Pick at least one project to scan, or untick “Scan my projects now”.'); return; }
+    go(SETUP);
+  };
+  $('#back').onclick = () => go(NEEDS);
+}
+
+async function Setup() {
+  // "Scan again" only scans: the changes were made the first time.
+  const want = S.scanOnly ? { hooks: [], workflows: [], editor: false } : { hooks: S.pick.hooks ? [...S.repos.hooks] : [], workflows: S.pick.github ? [...S.repos.github] : [], editor: !!S.pick.editor };
+  S.scanOnly = false;
+  let scanList = S.pick.scan ? [...S.repos.scan] : [];
+  const anyChange = want.hooks.length || want.workflows.length || want.editor;
+  view.innerHTML = `<div class="stack">
+    <div><p class="kicker">Set up</p><h1>Setting things up</h1><p class="mute">You can leave this running. Large projects with long histories take longer, and you can stop or skip any project.</p></div>
+    <section class="card" id="changes" ${anyChange ? '' : 'hidden'}><h2>Changes</h2><ul class="log" id="clog"><li><span class="spin"></span><span>Making the changes you picked…</span><span></span></li></ul></section>
+    <div id="icloud"></div>
+    <section class="card" id="scancard" ${scanList.length ? '' : 'hidden'}><div class="row"><h2 style="flex:1" id="scantitle">Scanning ${scanList.length} project${scanList.length === 1 ? '' : 's'}${S.pick.history ? ', with full history' : ''}</h2><span class="mono mute" id="count">0 of ${scanList.length}</span><button class="btn small" id="stopall" hidden>Stop all</button></div>
+      <div class="bar" style="margin:12px 0 6px"><i id="bar"></i></div><ul class="log" id="slog"></ul></section>
+    <div class="btns"><button class="btn pri" id="go" disabled>See results</button></div>
+  </div>`;
+  S.setup = []; S.results = [];
+  try {
+    if (anyChange) {
+      const r = await getJSON('/api/setup', want);
+      S.setup = r.results;
+      $('#clog').innerHTML = r.results.map(changeRow).join('') || '<li><span></span><span class="mute">Nothing to change.</span><span></span></li>';
+    }
+    if (scanList.length) scanList = await checkICloud(scanList);
+    if (scanList.length) await runScan(scanList, !!S.pick.history);
+    else $('#scancard').hidden = true;
+    await api('/api/finish', {});
+    await refresh();
+  } catch (e) { err(e.message); }
+  S.justFinished = !S.fromHome;
+  $('#go').disabled = false;
+  $('#go').onclick = () => { go(RESULTS); if (S.fromHome) { S.home = true; S.fromHome = false; frame(); Results(); } };
+}
+
+/** Before scanning, look for files iCloud has moved off this Mac; reading them can make a scan wait for hours. */
+async function checkICloud(list) {
+  const box = $('#icloud');
+  box.innerHTML = '<section class="card"><div class="row"><span class="spin"></span><span>Checking for files iCloud has moved off this Mac…</span></div></section>';
+  let r;
+  try { r = await getJSON('/api/precheck', { paths: list }); } catch (_e) { box.innerHTML = ''; return list; }
+  const hit = r.results.filter((x) => x.dataless > 0);
+  if (!hit.length) { box.innerHTML = ''; return list; }
+  const name = (p) => p.split('/').pop();
+  box.innerHTML = `<section class="card note warning" style="padding:20px">
+    <h2>${hit.length} project${hit.length === 1 ? ' is' : 's are'} partly stored only in iCloud</h2>
+    <p style="margin-top:6px">iCloud moved some of ${hit.length === 1 ? 'its' : 'their'} files off this Mac to save space. Reading them makes the scan wait for iCloud to download each one, which can take a very long time or never finish.</p>
+    <ul class="log" style="margin-top:10px">${hit.map((x) => `<li><span class="ico" style="color:var(--amber)">${ico('cloud')}</span><span><b>${esc(name(x.target))}</b> <span class="where">${esc(x.target.replace(/^\/Users\/[^/]+/, '~'))}</span><br><span class="mute">${x.dataless.toLocaleString()}${x.partial ? '+' : ''} file${x.dataless === 1 ? '' : 's'} not on this Mac, for example ${x.sample.map(esc).join(', ')}</span></span><span></span></li>`).join('')}</ul>
+    <p class="mute" style="margin-top:10px;font-size:14px">To scan ${hit.length === 1 ? 'it' : 'them'} fully: in Finder, right-click the folder, choose <b>Download Now</b>, wait for it to finish, then scan again. Or move the project to ~/Developer, which iCloud does not touch.</p>
+    <div class="btns" style="margin-top:14px"><button class="btn pri" id="skipcloud">Skip ${hit.length === 1 ? 'it' : 'these'}, scan the rest</button><button class="btn" id="scancloud">Scan ${hit.length === 1 ? 'it' : 'them'} anyway</button></div>
+  </section>`;
+  const choice = await new Promise((resolve) => { $('#skipcloud').onclick = () => resolve('skip'); $('#scancloud').onclick = () => resolve('scan'); });
+  const skipped = new Set(choice === 'skip' ? hit.map((x) => x.target) : []);
+  box.innerHTML = `<div class="note ${choice === 'skip' ? 'ok' : 'warning'}">${choice === 'skip' ? `Skipped ${hit.map((x) => esc(name(x.target))).join(', ')}. Download ${hit.length === 1 ? 'it' : 'them'} from iCloud, then press Scan again.` : `Scanning ${hit.length === 1 ? 'it' : 'them'} anyway. If a project seems stuck, press Skip next to it.`}</div>`;
+  for (const t of skipped) S.results.push({ target: t, name: name(t), skipped: true, reason: 'Files stored only in iCloud; skipped by you before the scan.', ms: 0 });
+  const rest = list.filter((p) => !skipped.has(p));
+  const t = $('#scantitle'); if (t) t.textContent = `Scanning ${rest.length} project${rest.length === 1 ? '' : 's'}${S.pick.history ? ', with full history' : ''}`;
+  $('#count').textContent = `0 of ${rest.length}`;
+  return rest;
+}
+
+function changeRow(c) {
+  const label = { hook: 'Commit check', workflow: 'GitHub workflow file', cli: 'Terminal command', zprofile: 'Terminal path line', extension: 'Editor extension' }[c.kind] || c.kind;
+  const name = c.repo ? c.repo.split('/').pop() : '';
+  const mark = c.status === 'done' ? `<span class="ico">${ico('check')}</span>` : c.status === 'skipped' ? `<span class="ico" style="color:var(--amber)">${ico('dash')}</span>` : `<span class="ico" style="color:var(--red)">${ico('x')}</span>`;
+  return `<li>${mark}<span><b>${esc(label)}</b>${name ? ` · ${esc(name)}` : ''}${c.reason ? `<br><span class="mute">${esc(c.reason)}</span>` : ''}${c.next ? `<br><span class="mute">${esc(c.next)}</span>` : ''}</span><span class="mono mute">${esc(c.status)}</span></li>`;
+}
+
+function resultRow(r) {
+  const k = r.error || r.skipped ? null : r.secrets.length;
+  const icon = r.skipped ? `<span class="ico" style="color:var(--amber)">${ico('dash')}</span>` : r.error ? `<span class="ico" style="color:var(--red)">${ico('x')}</span>` : k ? `<span class="ico" style="color:var(--red)">${ico('shield')}</span>` : `<span class="ico">${ico('check')}</span>`;
+  const sub = r.skipped ? `<br><span class="mute">${esc(r.reason)}</span>` : r.error ? `<br><span class="mute">${esc(r.error)}</span>` : ` <span class="mute">· ${(r.files || 0).toLocaleString()} file${r.files === 1 ? '' : 's'}</span>`;
+  const tail = r.skipped ? 'skipped' : r.error ? 'error' : k ? `${k} found` : 'clean';
+  return `${icon}<span>${esc(r.name)}${sub}</span><span class="mono ${k ? '' : 'mute'}" ${k ? 'style="color:var(--red)"' : ''}>${tail}${r.ms ? ` · ${(r.ms / 1000).toFixed(1)}s` : ''}</span>`;
+}
+
+async function runScan(paths, history) {
+  const res = await api('/api/scan', { paths, history });
+  const slog = $('#slog'); let n = 0; let run = null;
+  const rowOf = (t) => [...slog.children].find((li) => li.dataset.t === t);
+  const stop = async (body) => { try { await api('/api/scan/stop', { run, ...body }); } catch (e) { err(e.message); } };
+  const tick = setInterval(() => { const li = slog.querySelector('li.running'); if (li) { const s = Math.round((Date.now() - Number(li.dataset.t0)) / 1000); const el = li.querySelector('.el'); if (el) el.textContent = s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`; } }, 1000);
+  try {
+    await readStream(res, (ev) => {
+      if (ev.run) {
+        run = ev.run;
+        slog.innerHTML = ev.queue.map((t) => `<li class="pending" data-t="${esc(t)}"><span class="ico" style="color:var(--mute)">${ico('dash')}</span><span>${esc(t.split('/').pop())}</span><span class="acts"><span class="mono">waiting</span><button class="btn small" data-skip>Skip</button></span></li>`).join('');
+        slog.querySelectorAll('[data-skip]').forEach((b) => b.onclick = () => { b.disabled = true; b.textContent = 'Skipping…'; stop({ target: b.closest('li').dataset.t }); });
+        const sa = $('#stopall'); sa.hidden = false; sa.onclick = () => { sa.disabled = true; sa.textContent = 'Stopping…'; stop({ all: true }); };
+      }
+      if (ev.started) {
+        const li = rowOf(ev.started); if (!li) return;
+        li.className = 'running'; li.dataset.t0 = Date.now();
+        li.firstElementChild.outerHTML = '<span class="spin"></span>';
+        const b = li.querySelector('[data-skip]');
+        li.querySelector('.acts .mono').innerHTML = 'scanning · <span class="el">0s</span>';
+        if (b && !b.disabled) b.textContent = 'Stop';
+      }
+      if (ev.result) {
+        n++; S.results.push(ev.result);
+        const li = rowOf(ev.result.target);
+        if (li) { li.className = ''; li.innerHTML = resultRow(ev.result); }
+        $('#bar').style.width = `${Math.round(100 * n / paths.length)}%`;
+        $('#count').textContent = `${n} of ${paths.length}`;
+      }
+    });
+  } finally { clearInterval(tick); const sa = $('#stopall'); if (sa) sa.hidden = true; }
+}
+
+function Results() {
+  const R = S.results;
+  const ok = R.filter((r) => !r.error && !r.skipped);
+  const sum = (f) => ok.reduce((a, r) => a + f(r), 0);
+  const secrets = sum((r) => r.secrets.length);
+  // Keys found in past commits that are no longer in the current files.
+  const inHistory = sum((r) => { const now = new Set(r.secrets.filter((x) => !x.commit).map((x) => x.file)); return r.secrets.filter((x) => x.commit && !now.has(x.file)).length; });
+  const other = sum((r) => r.supplyChain.length + r.workflows.length + r.skills.length);
+  const files = sum((r) => r.files || 0);
+  const skipped = R.filter((r) => r.skipped).length;
+  const changes = (S.sys && S.sys.changes) || [];
+  const showStar = S.justFinished && S.sys && !S.sys.star;
+  view.innerHTML = `<div class="stack">
+    <div><p class="kicker">${S.home ? 'Home' : 'Done'}</p><h1>${R.length ? (secrets ? `${secrets} secret${secrets === 1 ? '' : 's'} found` : ok.length ? 'No secrets found' : 'Nothing was scanned') : 'Sentry is set up'}</h1>
+      <p class="mute">${R.length ? `${ok.length} project${ok.length === 1 ? '' : 's'} and ${files.toLocaleString()} files read, on this Mac${skipped ? `; ${skipped} skipped` : ''}${S.home && S.sys.lastScan ? `, ${new Date(S.sys.lastScan.at).toLocaleString()}` : ''}.` : 'Scan any time from here.'}</p></div>
+    ${showStar ? starCard() : ''}
+    ${ok.length ? `<div class="tiles">
+      <div class="tile ${secrets ? 'alert' : 'good'}"><b>${secrets}</b><span>secrets found</span></div>
+      <div class="tile ${inHistory ? 'alert' : ''}"><b>${inHistory}</b><span>only in past commits</span></div>
+      <div class="tile ${other ? '' : 'good'}"><b>${other}</b><span>supply-chain &amp; workflow risks</span></div>
+      <div class="tile"><b>${files.toLocaleString()}</b><span>files read</span></div></div>` : ''}
+    ${secrets ? `<div class="note warning">A key found here may still work. For each real one: remove it from the code, then cancel it and make a new one where it came from. Deleting it from the code alone does not help, because it stays in your history and in any copy already shared.</div>` : ''}
+    ${R.length ? `<section class="card">${R.map(projRow).join('')}</section>` : ''}
+    <section class="card"><div class="row" style="gap:14px;align-items:flex-start"><span class="ico" style="margin-top:3px">${ico('grid')}</span><div style="flex:1"><h2>Command Center</h2><p class="mute" style="font-size:14px">The detailed view: a map of every file and finding, the history timeline, the rules that fired, and your GitHub checks. Opens in your browser, on this Mac only.</p></div><button class="btn small" id="cc">Open</button></div></section>
+    ${S.setup.length || changes.length ? `<section class="card"><h2>Changes Sentry made</h2><p class="mute" style="font-size:14px">Each one can be undone or removed.</p><ul class="log" id="undo">${(S.sys ? changes : []).map(undoRow).join('') || '<li><span></span><span class="mute">None.</span><span></span></li>'}</ul></section>` : ''}
+    <div class="btns"><button class="btn pri" id="again">Scan again</button><button class="btn" id="opts">Change setup</button><button class="btn" id="needs">Add or remove Sentry pieces</button></div>
+  </div>`;
+  view.querySelectorAll('[data-reveal]').forEach((el) => el.onclick = (e) => { e.preventDefault(); api('/api/reveal', { path: el.dataset.reveal }).catch((x) => err(x.message)); });
+  view.querySelectorAll('[data-undo]').forEach((el) => el.onclick = async () => {
+    const [kind, p] = JSON.parse(el.dataset.undo);
+    el.disabled = true;
+    try { const r = await getJSON('/api/undo', { kind, path: p }); if (r.status !== 'done') err(r.reason); await refresh(); Results(); } catch (e) { err(e.message); el.disabled = false; }
+  });
+  $('#cc').onclick = () => openCC($('#cc'));
+  if (showStar) wireStar();
+  $('#again').onclick = () => { S.fromHome = S.home; S.scanOnly = true; go(SETUP); };
+  $('#opts').onclick = () => go(OPTIONS);
+  $('#needs').onclick = () => { S.fromHome = true; S.comp = null; S.installed = {}; S.step = NEEDS; S.home = true; frame(); Needs(); window.scrollTo(0, 0); };
+}
+
+function starCard() {
+  return `<section class="card" id="starcard"><div class="star"><span>${ico('star').replace('width="18" height="18"', 'width="30" height="30"')}</span><div>
+    <h2>Like Sentry? Star it on GitHub</h2>
+    <p class="mute" style="margin-top:4px">A star helps other people find Sentry. It is free and takes a second. We will only ask this once.</p>
+    <div id="starbody"><div class="btns" style="margin-top:14px"><button class="btn pri" id="staropen">Open the GitHub page</button>${S.sys.canStar ? '<button class="btn" id="starme">Star it for me…</button>' : ''}<button class="btn" id="starno">No thanks</button></div></div>
+  </div></div></section>`;
+}
+function wireStar() {
+  const done = (text) => { S.justFinished = false; $('#starbody').innerHTML = `<p style="margin-top:12px">${esc(text)}</p>`; };
+  const answer = async (body, text) => { try { const r = await getJSON('/api/star', body); if (r.status !== 'done') { err(r.reason); return; } S.sys.star = r.star; done(text); } catch (e) { err(e.message); } };
+  $('#staropen').onclick = () => answer({ action: 'open' }, 'Opened the GitHub page in your browser. Thank you!');
+  $('#starno').onclick = () => answer({ action: 'dismiss' }, 'No problem. We will not ask again.');
+  const me = $('#starme');
+  if (me) me.onclick = () => {
+    $('#starbody').innerHTML = `<div class="note" style="margin-top:12px;background:var(--raised);border:1px solid var(--line)">This uses your GitHub sign-in on this Mac (the gh command) to star <b>aoxendine3/xoras-sentry</b>, once. Nothing else on your account changes, and you can unstar it on GitHub any time.</div>
+      <div class="btns" style="margin-top:12px"><button class="btn pri" id="staryes">Yes, star it</button><button class="btn" id="starback">Cancel</button></div>`;
+    $('#staryes').onclick = () => { $('#staryes').disabled = true; answer({ action: 'star', consent: 'star aoxendine3/xoras-sentry' }, 'Starred. Thank you!'); };
+    $('#starback').onclick = () => { $('#starbody').innerHTML = `<div class="btns" style="margin-top:14px"><button class="btn pri" id="staropen">Open the GitHub page</button><button class="btn" id="starme">Star it for me…</button><button class="btn" id="starno">No thanks</button></div>`; wireStar(); };
+  };
+}
+
+function undoRow(c) {
+  const label = { hook: 'Commit check', workflow: 'GitHub workflow file', cli: 'Terminal command', zprofile: 'Terminal path line', extension: `${c.editor || 'Editor'} extension` }[c.kind]
+    || (c.kind === 'component' ? ({ cli: 'Sentry command line', agents: 'Xoras agent framework', gh: 'GitHub command line', git: 'Apple’s developer tools (git)' }[c.id] || c.id) + (c.version ? ` ${c.version}` : '') : c.kind);
+  const verb = c.kind === 'component' || c.kind === 'extension' ? 'Remove' : 'Undo';
+  const where = c.kind === 'component' && c.link ? `${c.path}<br>${c.link}` : c.path;
+  return `<li><span class="ico">${ico('check')}</span><span><b>${esc(label)}</b>${c.checked ? ` <span class="chip rec" title="${esc(c.checked)}">checked</span>` : ''}<br><span class="where">${where.split('<br>').map((x) => esc(x.replace(/^\/Users\/[^/]+/, '~'))).join('<br>')}</span></span>${c.how === 'apple' ? '<span class="mono mute">Apple’s</span>' : `<button class="btn small" data-undo="${esc(JSON.stringify([c.kind, c.path]))}">${verb}</button>`}</li>`;
+}
+
+function nice(t) { return String(t || '').replace(/[_-]+/g, ' '); }
+
+function projRow(r) {
+  if (r.skipped) return `<details class="proj"><summary><span><b>${esc(r.name)}</b> <span class="where">${esc(r.target.replace(/^\/Users\/[^/]+/, '~'))}</span></span><span class="chip amber">skipped</span><span></span></summary><p class="mute" style="margin-bottom:12px">${esc(r.reason)} Scan it again any time.</p></details>`;
+  if (r.error) return `<details class="proj"><summary><span>${esc(r.name)}</span><span class="chip red">error</span><span></span></summary><p class="mute" style="margin-bottom:12px">${esc(r.error)}</p></details>`;
+  const k = r.secrets.length; const o = r.supplyChain.length + r.workflows.length + r.skills.length;
+  const rows = [...r.secrets.map((x) => ['Secret', x]), ...r.supplyChain.map((x) => ['Supply chain', x]), ...r.workflows.map((x) => ['Workflow', x]), ...r.skills.map((x) => ['Skill file', x])];
+  return `<details class="proj" ${k ? 'open' : ''}><summary><span><b>${esc(r.name)}</b> <span class="where">${esc(r.target.replace(/^\/Users\/[^/]+/, '~'))}</span></span>
+      ${k ? `<span class="chip red">${k} secret${k === 1 ? '' : 's'}</span>` : '<span class="chip rec">no secrets</span>'}${o ? `<span class="chip amber">${o} other</span>` : '<span></span>'}</summary>
+    ${rows.length ? `<table class="f"><thead><tr><th>Kind</th><th>Where</th><th>What</th><th>Seen as</th></tr></thead><tbody>
+      ${rows.map(([kind, x]) => `<tr><td>${kind}</td><td class="mono">${x.commit ? `<span class="chip amber" title="Only in history, commit ${esc(x.commit)}">commit ${esc(x.commit)}</span><br>` : ''}<a href="#" class="linkbtn mono" data-reveal="${esc(r.target + '/' + x.file)}">${esc(x.file)}</a>:${esc(x.line)}</td><td>${esc(nice(x.type))}</td><td class="ctx mono">${esc(x.context || x.description || (x.commit ? 'in a past commit' : ''))}</td></tr>`).join('')}
+    </tbody></table>` : `<p class="mute" style="margin-bottom:12px">${(r.files || 0).toLocaleString()} files read, nothing found.${r.skippedByIgnore ? ` ${r.skippedByIgnore} known finding${r.skippedByIgnore === 1 ? ' was' : 's were'} skipped because the project lists ${r.skippedByIgnore === 1 ? 'it' : 'them'} in .gitleaksignore.` : ''}</p>`}
+  </details>`;
+}
+
+async function refresh() { S.sys = await getJSON('/api/system'); }
+
+(async () => {
+  frame();
+  try {
+    await refresh();
+    if (S.sys.onboarded) { S.home = true; S.step = RESULTS; defaultPicks(); if (S.sys.lastScan) { S.results = S.sys.lastScan.results; S.pick.history = S.sys.lastScan.history; for (const r of S.results) S.repos.scan.add(r.target); } frame(); Results(); }
+    else render();
+  } catch (e) { err(`Sentry could not check this Mac: ${e.message}`); }
+})();
+</script>
+</body>
+</html>

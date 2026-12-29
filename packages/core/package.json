@@ -14,10 +14,15 @@
     "LICENSE"
   ],
   "keywords": [
+    "xoras-sentry",
     "security",
+    "secret-scanner",
     "credentials",
     "ast",
-    "supply-chain",
+    "supply-chain-security",
+    "gitleaks",
+    "local-first",
+    "zero-dependency",
     "scanning",
     "nextjs",
     "polyglot"

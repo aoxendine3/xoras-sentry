@@ -25,13 +25,58 @@
     ".sentry-schema.json",
     "README.md",
     "SECURITY.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "lint": "node ./bin/xoras-sentry.cjs . --secrets-only --no-workflows",
-    "test": "node packages/core/tests/sandbox.test.cjs && node tests/audit.test.cjs && node tests/infrastructure_gate.test.cjs && node tests/revenue.test.cjs && node tests/spectrum.test.cjs && node --test tests/security_hardening.test.cjs tests/forensic_v2.test.cjs tests/ignored_paths.test.cjs && node sandbox/cross_platform_sandbox.cjs && node sandbox/atomics_latency_lock.cjs && node sandbox/system_audit_suite.cjs",
+    "test": "node packages/core/tests/sandbox.test.cjs && node tests/audit.test.cjs && node tests/infrastructure_gate.test.cjs && node tests/revenue.test.cjs && node tests/spectrum.test.cjs && node --test tests/security_hardening.test.cjs tests/forensic_v2.test.cjs tests/ignored_paths.test.cjs tests/scanner_gaps.test.cjs tests/leak_rules.test.cjs tests/app.test.cjs tests/standalone_distribution.test.cjs && node sandbox/cross_platform_sandbox.cjs && node sandbox/atomics_latency_lock.cjs && node sandbox/system_audit_suite.cjs",
+    "test:standalone": "node --test tests/standalone_distribution.test.cjs",
     "audit": "node ./bin/xoras-sentry.cjs . --secrets-only",
-    "clean": "node ./bin/xoras-sentry.cjs . --secrets-only"
+    "clean": "node ./bin/xoras-sentry.cjs . --secrets-only",
+    "lab": "node lab/sentry-lab.cjs",
+    "lab:test": "node --test lab/test/lab.test.cjs",
+    "team:test": "node --test team/test/",
+    "build:team": "node team/build.cjs",
+    "build:mac": "node packaging/build.cjs",
+    "build:standalone": "node packaging/build-standalone.cjs",
+    "build:vscode": "node packaging/vscode/build.cjs",
+    "app:dev": "node packaging/app/dev.cjs"
+  },
+  "keywords": [
+    "xoras-sentry",
+    "xoras",
+    "secret-scanner",
+    "secrets-detection",
+    "credential-scanner",
+    "ast-security",
+    "static-analysis",
+    "sast",
+    "devsecops",
+    "supply-chain-security",
+    "github-actions-security",
+    "nist-ssdf",
+    "pre-commit",
+    "gitleaks",
+    "local-first",
+    "zero-telemetry",
+    "zero-dependency",
+    "standalone-app",
+    "desktop-security",
+    "nextjs-security",
+    "env-validation",
+    "polyglot",
+    "cross-platform",
+    "agent-security",
+    "cli",
+    "ci-cd"
+  ],
+  "homepage": "https://aoxendine3.github.io/xoras-sentry/",
+  "bugs": {
+    "url": "https://github.com/aoxendine3/xoras-sentry/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "author": "Anthony Oxendine / XORAS Systems",
   "license": "MIT",

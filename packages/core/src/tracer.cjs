@@ -2,6 +2,12 @@
  * AST node analysis and trace generation (null-safe for AST and lexical fallback nodes).
  */
 
+// Reports never carry a secret: any long token-like run is cut to its first 4 characters.
+const TOKEN_RUN = /[A-Za-z0-9+/_\-=.:@%~]{16,}/g;
+function redact(text) {
+    return String(text).replace(TOKEN_RUN, (t) => `${t.slice(0, 4)}…[${t.length} chars redacted]`);
+}
+
 function getTrace(node, context = '') {
     const safeNode = node || {};
     const type = safeNode.type || 'Unknown';
@@ -18,7 +24,7 @@ function getTrace(node, context = '') {
             break;
         }
         case 'Literal':
-            description = `Static value detected: '${safeNode.value ?? ''}'.`;
+            description = `Static value detected: '${redact(safeNode.value ?? '')}'.`;
             break;
         case 'Property': {
             const keyName = (safeNode.key && (safeNode.key.name || safeNode.key.value)) || 'property';
@@ -29,7 +35,7 @@ function getTrace(node, context = '') {
             description = `AST Node Type: ${type}`;
     }
 
-    const ctxStr = String(context || '');
+    const ctxStr = redact(context || '');
     return {
         type,
         location: start,
@@ -38,4 +44,4 @@ function getTrace(node, context = '') {
     };
 }
 
-module.exports = { getTrace };
+module.exports = { getTrace, redact };

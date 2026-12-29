@@ -1,3 +1,4 @@
+const { redact } = require('./tracer.cjs');
 /**
  * XORAS SENTRY v2.0.0 — Socket-Class Supply-Chain, GitHub Actions CI, .npmrc & SKILL.md Governance Engine
  *
@@ -78,7 +79,7 @@ function auditPackageJson(content, relativePath) {
                     type: 'SUPPLY_CHAIN_MALICIOUS_LIFECYCLE_SCRIPT',
                     severity: 'CRITICAL',
                     line: findLine(`"${hook}"`),
-                    trace: `Lifecycle script '${hook}' executes network/shell payload: ${cmd.slice(0, 120)}`
+                    trace: `Lifecycle script '${hook}' executes network/shell payload: ${redact(cmd.slice(0, 120))}`
                 });
             }
         }
@@ -96,7 +97,7 @@ function auditPackageJson(content, relativePath) {
                     type: 'SUPPLY_CHAIN_INSECURE_HTTP_DEPENDENCY',
                     severity: 'HIGH',
                     line: findLine(`"${depName}"`),
-                    trace: `Dependency '${depName}' fetched over unencrypted HTTP: ${spec}`
+                    trace: `Dependency '${depName}' fetched over unencrypted HTTP: ${redact(spec)}`
                 });
             }
 

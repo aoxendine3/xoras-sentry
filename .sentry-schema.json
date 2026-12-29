@@ -60,6 +60,69 @@
     },
     "INJECTED_KEY": {
       "description": "Test-only variable set and read by scripts/adversarial_test.js; not a credential"
+    },
+    "SENTRY_LAB_PORT": {
+      "regex": "^[0-9]{4,5}$",
+      "description": "Sentry Lab (test build) local UI port, default 4317"
+    },
+    "LAB_CORPUS": {
+      "description": "Sentry Lab (test build): include dist/ code when measuring AST vs plain patterns"
+    },
+    "BUILD_OUT": {
+      "required": false,
+      "description": "packaging/build.cjs: output folder for the base app build (default dist/)"
+    },
+    "RELEASE": {
+      "required": false,
+      "description": "packaging/vscode/build.cjs: 1 for a release build"
+    },
+    "VSIX_OUT": {
+      "required": false,
+      "description": "packaging/vscode/build.cjs: output folder for the .vsix"
+    },
+    "SEA_NODE": {
+      "required": false,
+      "description": "team/build.cjs: Node binary embedded in the single-file app"
+    },
+    "TEAM_BUILD_SRC": {
+      "required": false,
+      "description": "team/build.cjs: source tree to build from"
+    },
+    "TEAM_BUILD_OUT": {
+      "required": false,
+      "description": "team/build.cjs: output folder"
+    },
+    "SENTRY_BIN": {
+      "required": false,
+      "description": "team/main.cjs: path to the Sentry scanner"
+    },
+    "SENTRY_CMD": {
+      "required": false,
+      "description": "team/ci/sentry-gate.cjs: command that runs the Sentry scanner"
+    },
+    "GITHUB_STEP_SUMMARY": {
+      "required": false,
+      "description": "Set by GitHub Actions; the CI gate writes its summary there"
+    },
+    "XORAS_SSOT": {
+      "required": false,
+      "description": "Sentry Team: SSOT folder for the named gates (default ~/Desktop/SSOT_Agentic_Brain)"
+    },
+    "XORAS_BRAIN_ROOT": {
+      "required": false,
+      "description": "Sentry Team: SSOT folder for the memory view (falls back to XORAS_SSOT)"
+    },
+    "XORAS_FRAMEWORK": {
+      "required": false,
+      "description": "Sentry Team: xoras-agent-framework checkout for the AST tripwire"
+    },
+    "SENTRY": {
+      "required": false,
+      "description": "tools/leak_rules_parity/cmp.cjs: scanner binary for the parity check"
+    },
+    "GLREF": {
+      "required": false,
+      "description": "tools/leak_rules_parity/cmp.cjs: gitleaks reference harness binary"
     }
   },
   "customPatterns": [

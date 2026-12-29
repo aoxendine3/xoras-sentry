@@ -15,12 +15,30 @@
     "audit": "node bin/cli.cjs ."
   },
   "keywords": [
+    "xoras-sentry",
     "security",
+    "secret-scanner",
     "cli",
     "audit",
-    "supply-chain"
+    "supply-chain-security",
+    "local-first",
+    "zero-dependency",
+    "pre-commit",
+    "ci-cd"
   ],
   "author": "Anthony Oxendine / XORAS Systems",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aoxendine3/xoras-sentry.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/aoxendine3/xoras-sentry/issues"
+  },
+  "homepage": "https://github.com/aoxendine3/xoras-sentry#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {}
 }

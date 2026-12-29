@@ -1,0 +1,25 @@
+{
+  "name": "xoras-sentry",
+  "displayName": "Xoras Sentry",
+  "description": "Underlines keys and passwords in your code as you type. Runs on your computer only; never sends your code or shows a key's value.",
+  "version": "0.1.0",
+  "publisher": "xoras",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/aoxendine3/xoras-sentry.git" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters"],
+  "keywords": ["xoras-sentry", "security", "secrets", "secret-scanner", "api keys", "gitleaks", "credentials", "local-first", "ast", "devsecops"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "commands": [{ "command": "xorasSentry.scanFile", "title": "Xoras Sentry: Check this file for keys" }],
+    "configuration": {
+      "title": "Xoras Sentry",
+      "properties": {
+        "xorasSentry.enable": { "type": "boolean", "default": true, "description": "Underline keys and passwords as you type." }
+      }
+    }
+  }
+}

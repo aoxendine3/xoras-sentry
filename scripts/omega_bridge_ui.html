@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XORAS Sentry — Hardened Omega Bridge Client</title>
+  <style>
+    body { background: #070b12; color: #e8eef6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 24px; max-width: 780px; margin: 0 auto; }
+    h2 { color: #10b981; margin-bottom: 6px; }
+    p.sub { color: #93a4bc; font-size: 13px; margin: 0 0 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    select, button { font: inherit; padding: 9px 14px; border-radius: 6px; border: 1px solid #26354d; background: #101826; color: #e8eef6; }
+    button { background: #10b981; color: #042116; font-weight: 700; border-color: #10b981; cursor: pointer; }
+    button:hover { filter: brightness(1.07); }
+    #meta { font-size: 12px; color: #7dd3fc; margin-bottom: 10px; }
+    #log { white-space: pre-wrap; margin-top: 12px; border: 1px solid #202d42; background: #05080f; padding: 14px; border-radius: 8px; min-height: 180px; font-size: 13px; color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <h2>XORAS Omega Bridge — 0xDEAD0000 → 0xBEAF0000 Handshake</h2>
+  <p class="sub">Local-first WebCrypto HMAC-SHA256 signing over raw 32-byte key material, monotonic nonce fencing, inbound sanitizer, and WORM chained receipts.</p>
+  <div id="meta">Key fingerprint: (bootstrapping on first command)</div>
+  <div class="row">
+    <select id="cmd" aria-label="Allowlisted command">
+      <option value="system_check">system_check</option>
+      <option value="initialize_systems">initialize_systems</option>
+      <option value="status_probe">status_probe</option>
+      <option value="disk_health">disk_health</option>
+      <option value="ping">ping</option>
+    </select>
+    <button id="sendBtn" type="button">Execute Signed Handshake</button>
+  </div>
+  <div id="log" aria-live="polite">[READY] Local loopback 127.0.0.1 only.</div>
+
+  <script>
+    'use strict';
+    const TOKEN = new URLSearchParams(location.search).get('t') || '';
+    history.replaceState(null, '', '/');
+
+    let cachedKeyBytes = null;
+    let lastNonce = 0;
+
+    function hexToBytes(hex) {
+      if (typeof hex !== 'string' || !/^[0-9a-f]{64}$/i.test(hex)) {
+        throw new Error('Expected 64-character hex session key (32 raw bytes)');
+      }
+      const out = new Uint8Array(32);
+      for (let i = 0; i < 32; i++) {
+        out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      }
+      return out;
+    }
+
+    async function signHmacSha256(keyBytes, nonce, payloadStr) {
+      const enc = new TextEncoder();
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+      );
+      const msg = enc.encode(String(nonce) + ':' + payloadStr);
+      const sigBuf = await crypto.subtle.sign('HMAC', cryptoKey, msg);
+      return Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensureSessionBootstrap() {
+      if (cachedKeyBytes) return cachedKeyBytes;
+      const res = await fetch('/api/session-bootstrap', { headers: { 'X-Omega-Token': TOKEN } });
+      if (!res.ok) throw new Error('Bootstrap refused (HTTP ' + res.status + ')');
+      const data = await res.json();
+      cachedKeyBytes = hexToBytes(data.key_hex);
+      if (typeof data.nonce_floor === 'number' && data.nonce_floor > lastNonce) {
+        lastNonce = data.nonce_floor;
+      }
+      document.getElementById('meta').textContent =
+        'key_sha256_fingerprint: ' + data.key_sha256_fingerprint + ' | nonce_floor: ' + lastNonce;
+      return cachedKeyBytes;
+    }
+
+    async function sendSignedCommand() {
+      const log = document.getElementById('log');
+      const cmd = document.getElementById('cmd').value;
+      try {
+        const keyBytes = await ensureSessionBootstrap();
+        const now = Date.now();
+        lastNonce = now > lastNonce ? now : lastNonce + 1;
+        const payload = JSON.stringify({ cmd });
+        const signature = await signHmacSha256(keyBytes, lastNonce, payload);
+        log.textContent += '\n[0xDEAD0000] POST /api/execute (' + cmd + ', nonce=' + lastNonce + ')...';
+        const res = await fetch('/api/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nonce: lastNonce, payload, signature }),
+        });
+        const body = await res.json();
+        if (!res.ok) {
+          log.textContent += '\n[FAIL-CLOSED HTTP ' + res.status + '] ' + JSON.stringify(body);
+          return;
+        }
+        log.textContent += '\n[' + body.taint_state + '] WORM CHAINED RECEIPT:\n' + JSON.stringify(body.receipt, null, 2);
+      } catch (err) {
+        log.textContent += '\n[ERROR] ' + err.message;
+      }
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', sendSignedCommand);
+  </script>
+</body>
+</html>

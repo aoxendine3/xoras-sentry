@@ -31,9 +31,12 @@ const {
     auditGitHubWorkflow,
     auditSkillMarkdown,
 } = require('./supply_chain.cjs');
+const leakRules = require('./leak_rules/index.cjs');
+const { loadGitleaksIgnore, applyGitleaksIgnore } = require('./leak_rules/gitleaksignore.cjs');
 
-const MAX_FILE_COUNT = 10000;
-const MAX_DEPTH = 20;
+// No file-count, depth or size caps: every file under the target is scanned. Files larger than
+// AST_MAX_BYTES are still read in full and line-scanned; only the AST pass is skipped for them.
+const AST_MAX_BYTES = 2097152;
 const MAX_LINE_SCAN_WINDOW = 4096;
 const WINDOW_OVERLAP = 256;
 const V8_HEAP_RATIO_LIMIT = 0.92;
@@ -47,6 +50,9 @@ const POLYGLOT_CODE_EXTS = new Set([
 const LOCKFILE_NAMES = new Set([
     'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'Cargo.lock', 'poetry.lock', 'composer.lock'
 ]);
+// A known token prefix that is immediately split by `+` or `${`: e.g. "sk_live_" + "…" or `ghp_${x}…`.
+// Such files never match the token patterns as raw text, so the AST pass must still run to join the pieces.
+const SPLIT_TOKEN_FRAGMENT_RE = /(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_|sk_|rk_|sk-ant-|sk-proj-|sk-|ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|AKIA|ASIA|xox[baprs]-|hf_|npm_|pypi-|AIza|SG\.|xor_|mistral-)[A-Za-z0-9_.-]{0,48}(?:['"`]\s*\+|\$\{)/;
 const PLACEHOLDER_VALUE_RE = /^(?:your[_-].+|example[_-].*|<redacted>|redacted|changeme|placeholder|xxx+|todo|none|null|dummy|sk_test_\.\.\.)$/i;
 
 const _schemaCache = new Map();
@@ -197,8 +203,9 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns, cach
     const hasPotentialSecret = quickRe.test(content);
     const hasProcessEnv = content.includes('process.env');
     const hasUseClient = checkUseClient(content, null);
+    const hasSplitToken = SPLIT_TOKEN_FRAGMENT_RE.test(content);
 
-    if (!hasPotentialSecret && !hasProcessEnv && !hasUseClient) {
+    if (!hasPotentialSecret && !hasProcessEnv && !hasUseClient && !hasSplitToken) {
         return true;
     }
 
@@ -207,13 +214,15 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns, cach
     const lines = content.split('\n');
 
     let ast = null;
+    const comments = [];
     try {
         ast = acorn.parse(parseableContent, {
             ecmaVersion: 'latest',
             sourceType: 'module',
             allowImportExportEverywhere: true,
             allowReturnOutsideFunction: true,
-            locations: true
+            locations: true,
+            onComment: hasPotentialSecret ? comments : undefined
         });
     } catch (_parseErr) {
         // Deterministic zero-blindness lexical fallback for experimental TS/JSX constructs
@@ -223,7 +232,33 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns, cach
 
     const isClientComponent = hasUseClient || checkUseClient(content, ast);
 
+    // Report a statically resolved string (joined from `+` or a template literal) once per line.
+    const checkResolved = (node) => {
+        const resolvedVal = resolveStaticString(node);
+        if (typeof resolvedVal !== 'string' || PLACEHOLDER_VALUE_RE.test(resolvedVal)) return;
+        const ln = node.loc?.start.line || 0;
+        if (hardcodedSecrets.some(s => s.file === relativePath && s.line === ln)) return;
+        for (let p = 0; p < patterns.length; p++) {
+            const pattern = patterns[p];
+            if (pattern.regex.test(resolvedVal)) {
+                hardcodedSecrets.push({
+                    file: relativePath,
+                    type: pattern.name,
+                    line: ln,
+                    trace: getTrace(node, lines[(ln || 1) - 1] || '')
+                });
+                return;
+            }
+        }
+    };
+
     walk.simple(ast, {
+        BinaryExpression(node) {
+            if (node.operator === '+') checkResolved(node);
+        },
+        TemplateLiteral(node) {
+            if (node.expressions.length > 0) checkResolved(node);
+        },
         Property(node) {
             if (node.key.type === 'Identifier' && (defaultSafeKeys.includes(node.key.name) || ignoreList.includes(node.key.name))) return;
             if (node.key.type === 'Literal' && (defaultSafeKeys.includes(node.key.value) || ignoreList.includes(node.key.value))) return;
@@ -321,14 +356,42 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns, cach
         }
     });
 
+    // Comments are invisible to the AST walk: line-scan them so a key left in `// old key: …` is caught.
+    for (let c = 0; c < comments.length; c++) {
+        const cm = comments[c];
+        const baseLine = cm.loc?.start.line || 1;
+        const cLines = String(cm.value || '').split('\n');
+        for (let k = 0; k < cLines.length; k++) {
+            const text = cLines[k];
+            if (!text || text.length < 8) continue;
+            const ln = baseLine + k;
+            for (let p = 0; p < patterns.length; p++) {
+                const pattern = patterns[p];
+                if (pattern.name === 'Generic') continue; // prose in comments ("password: see vault") is too noisy
+                const m = text.match(pattern.regex);
+                if (!m || PLACEHOLDER_VALUE_RE.test((m[1] || m[0] || '').trim())) continue;
+                if (hardcodedSecrets.some(s => s.file === relativePath && s.line === ln)) break;
+                hardcodedSecrets.push({
+                    file: relativePath,
+                    type: pattern.name,
+                    line: ln,
+                    trace: { description: `Secret pattern (${pattern.name}) in a code comment`, context: text.slice(0, 120).replace(/[A-Za-z0-9+/=_-]{16,}/g, '<REDACTED>') }
+                });
+                break;
+            }
+        }
+    }
+
     return true;
 }
 
 function classifyScanMode(fileName, relativePath) {
     if (fileName.startsWith('._')) return 'APPLE_DOUBLE';
     if (fileName === '.xoras-sentry-receipt.json') return 'SKIP';
-    if (LOCKFILE_NAMES.has(fileName)) return 'SKIP';
+    if (LOCKFILE_NAMES.has(fileName)) return 'LOCKFILE';
     if (relativePath.endsWith('vendor/acorn_bundle.cjs')) return 'SKIP';
+    // Sentry's own rule pack is detector text (regexes, hashes), not secrets.
+    if (relativePath.replace(/\\/g, '/').endsWith('src/leak_rules/gitleaks-rules.json')) return 'SKIP';
 
     if (fileName === 'package.json') return 'PACKAGE_JSON';
     if (fileName === '.npmrc' || fileName.endsWith('.npmrc')) return 'NPMRC';
@@ -345,7 +408,8 @@ function classifyScanMode(fileName, relativePath) {
     if (fileName === 'Dockerfile' || fileName.startsWith('Dockerfile.')) return 'POLYGLOT';
     if (POLYGLOT_CODE_EXTS.has(ext)) return 'POLYGLOT';
 
-    return 'SKIP';
+    // Any other file: no language-specific pass, but the leak rules still read all of it.
+    return 'TEXT';
 }
 
 /**
@@ -367,8 +431,8 @@ async function scanFile(fullPath, workspaceRoot, state) {
     } catch (_e) {
         return;
     }
-    if (stats.isSymbolicLink() || stats.isDirectory()) return;
-    if (stats.size > state.maxFileSize) return;
+    if (stats.isSymbolicLink()) { state.skipped.symlinks++; return; }
+    if (stats.isDirectory()) return;
 
     const fileName = path.basename(fullPath);
     const relativePath = path.relative(workspaceRoot, fullPath);
@@ -387,8 +451,8 @@ async function scanFile(fullPath, workspaceRoot, state) {
         return;
     }
 
-    const mode = classifyScanMode(fileName, normRel);
-    if (mode === 'SKIP') return;
+    let mode = classifyScanMode(fileName, normRel);
+    if (mode === 'SKIP') { state.skipped.sentryArtifacts++; return; }
 
     if (isMacOsDatalessStub(stats)) {
         state.skillFindings.push({
@@ -407,8 +471,17 @@ async function scanFile(fullPath, workspaceRoot, state) {
     } catch (_e) {
         return;
     }
-    // Skip binary blobs containing NUL bytes
-    if (rawBuf.includes(0)) return;
+    // Binary blobs (NUL bytes) cannot hold a readable key except a PEM block: check that, count the rest.
+    if (rawBuf.includes(0)) {
+        state.skipped.binary++;
+        const asText = rawBuf.toString('latin1');
+        if (asText.includes('-----BEGIN ') && asText.includes('PRIVATE KEY-----')) {
+            scanPolyglotText(asText.replace(/\0/g, ' '), relativePath, state.patterns, state.hardcodedSecrets);
+        }
+        // Binary files hold no readable text, but path rules (.p12 / .pfx key stores) still apply.
+        state.counters.leakRuleFindings += leakRules.mergeFindings(state.hardcodedSecrets, leakRules.scanText('', normRel));
+        return;
+    }
 
     state.counters.fileCount++;
     state.counters.byteCount += rawBuf.length;
@@ -417,6 +490,23 @@ async function scanFile(fullPath, workspaceRoot, state) {
         state.fileDigests.push(`${normRel}:${fh}`);
     }
     const content = rawBuf.toString('utf8');
+
+    nativeScan(content, rawBuf, mode, relativePath, workspaceRoot, state);
+
+    // Every text file, whatever its type or size: gitleaks' full rule pack, comments included.
+    state.counters.leakRuleFiles++;
+    state.counters.leakRuleFindings += leakRules.mergeFindings(state.hardcodedSecrets, leakRules.scanText(rawBuf, normRel));
+}
+
+function nativeScan(content, rawBuf, mode, relativePath, workspaceRoot, state) {
+    if (mode === 'TEXT') return;
+
+    // Lockfiles and very large files: full line scan with every pattern (no AST, no entropy noise).
+    if (mode === 'LOCKFILE' || rawBuf.length > Math.max(state.maxFileSize, AST_MAX_BYTES)) {
+        if (rawBuf.length > Math.max(state.maxFileSize, AST_MAX_BYTES)) state.skipped.astSkippedLarge++;
+        scanPolyglotText(content, relativePath, state.patterns, state.hardcodedSecrets);
+        return;
+    }
 
     if (mode === 'JS_TS') {
         deepAudit(content, state.vars, state.hardcodedSecrets, relativePath, state.patterns, state.rootIgnoreList);
@@ -484,19 +574,17 @@ function getGitIgnoredPaths(dir) {
     const opts = { cwd: dir, encoding: 'utf8', timeout: 15000, maxBuffer: 64 * 1024 * 1024 };
     const top = spawnSync('git', ['rev-parse', '--show-toplevel'], opts);
     if (top.status !== 0 || !top.stdout) return null;
-    const root = top.stdout.trim();
-    const ls = spawnSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'],
-        { ...opts, cwd: root });
+    // Ask git only about the folder being scanned. Run from the repository root,
+    // `ls-files` walks the whole work tree: when the scanned folder sits inside a
+    // much larger repository (a home folder that is itself a git repo, say) that
+    // walk covered everything under it and could run into the timeout.
+    // Run from `dir`, git lists paths relative to `dir` and walks nothing else.
+    const ls = spawnSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory', '--', '.'], opts);
     if (ls.status !== 0) return null;
-    // git reports real paths; map them back onto the (possibly symlinked) scan path.
-    let realDir;
-    try { realDir = fs.realpathSync(dir); } catch (_e) { return null; }
     const set = new Set();
     for (const rel of ls.stdout.split('\0')) {
         if (!rel) continue;
-        let abs = path.join(root, rel); // path.join keeps a trailing '/' for dirs
-        if (abs.startsWith(realDir + path.sep)) abs = dir + abs.slice(realDir.length);
-        set.add(abs);
+        set.add(path.join(dir, rel)); // path.join keeps a trailing '/' for dirs
     }
     return set;
 }
@@ -505,7 +593,6 @@ function getGitIgnoredPaths(dir) {
 const VENV_DIR_RE = /^(\.?venv([-_.].*)?|site-packages)$/;
 
 async function walkDirectory(resolvedDir, workspaceRoot, depth, state) {
-    if (depth > MAX_DEPTH || state.counters.fileCount >= MAX_FILE_COUNT) return;
 
     // V8 heap-aware backpressure (replaces broken Darwin os.freemem() 100ms sleep bug)
     if ((state.counters.dirCount++ & 63) === 63) {
@@ -525,18 +612,17 @@ async function walkDirectory(resolvedDir, workspaceRoot, depth, state) {
     }
 
     for (let i = 0; i < entries.length; i++) {
-        if (state.counters.fileCount >= MAX_FILE_COUNT) break;
         const dirent = entries[i];
         const name = dirent.name;
 
-        if (ignoredSet.has(name) && name !== '.github' && name !== '.agents') continue;
-        if (dirent.isSymbolicLink()) continue;
+        if (ignoredSet.has(name) && name !== '.github' && name !== '.agents') { state.skipped.sentryIgnore.push(path.relative(workspaceRoot, path.join(resolvedDir, name))); continue; }
+        if (dirent.isSymbolicLink()) { state.skipped.symlinks++; continue; }
 
         const fullPath = path.join(resolvedDir, name);
-        if (state.gitIgnored && state.gitIgnored.has(dirent.isDirectory() ? fullPath + '/' : fullPath)) continue;
+        if (state.gitIgnored && state.gitIgnored.has(dirent.isDirectory() ? fullPath + '/' : fullPath)) { state.skipped.gitIgnored++; continue; }
         if (dirent.isDirectory()) {
-            if (!state.includeIgnored && VENV_DIR_RE.test(name)) continue;
-            if (depth > 0 && state.standardIgnoreSet.has(name)) continue;
+            if (!state.includeIgnored && VENV_DIR_RE.test(name)) { state.skipped.dependencyDirs++; continue; }
+            if (state.standardIgnoreSet.has(name)) { if (name !== '.git') state.skipped.dependencyDirs++; continue; }
             await walkDirectory(fullPath, workspaceRoot, depth + 1, state);
         } else if (dirent.isFile()) {
             await scanFile(fullPath, workspaceRoot, state);
@@ -552,6 +638,7 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
     const config = loadConfig(workspaceRoot);
     const patterns = getSecretPatterns(workspaceRoot);
 
+    if (counters) { counters.leakRuleFiles = counters.leakRuleFiles || 0; counters.leakRuleFindings = counters.leakRuleFindings || 0; }
     const state = {
         vars,
         hardcodedSecrets,
@@ -559,13 +646,14 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
         workflowFindings: [],
         skillFindings: [],
         patterns,
-        maxFileSize: (config.thresholds && config.thresholds.maxFileSize) || 2097152,
+        maxFileSize: (config.thresholds && config.thresholds.maxFileSize) || AST_MAX_BYTES,
+        skipped: { gitIgnored: 0, dependencyDirs: 0, symlinks: 0, binary: 0, sentryArtifacts: 0, astSkippedLarge: 0, sentryIgnore: [] },
         rootIgnoreList: getIgnoreList(workspaceRoot),
         standardIgnoreSet: new Set([
             'node_modules', 'dist', 'build', '.next', '.git', '.cache',
             'coverage', 'sandbox', 'infra', 'tests', 'out', '__pycache__', 'target', '.venv', 'venv'
         ]),
-        counters: counters || { fileCount: 0, byteCount: 0, dirCount: 0 },
+        counters: counters || { fileCount: 0, byteCount: 0, dirCount: 0, leakRuleFiles: 0, leakRuleFindings: 0 },
         fileDigests: [],
         computeDigest: Boolean(options.computeDigest),
         enableSupplyChain: options.enableSupplyChain !== false,
@@ -620,6 +708,18 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
         }
     });
 
+    // .gitleaksignore at the scan root, read as gitleaks reads it (opt out: useGitleaksIgnore: false)
+    let gitleaksIgnore = null;
+    if (options.useGitleaksIgnore !== false) {
+        const ig = loadGitleaksIgnore(workspaceRoot);
+        if (ig.file) {
+            const r = applyGitleaksIgnore(hardcodedSecrets, ig);
+            hardcodedSecrets.length = 0;
+            hardcodedSecrets.push(...r.kept);
+            gitleaksIgnore = { file: path.relative(workspaceRoot, ig.file) || '.gitleaksignore', entries: ig.entries.size, invalid: ig.invalid.length, ignored: r.ignored };
+        }
+    }
+
     return {
         vars,
         hardcodedSecrets,
@@ -632,6 +732,15 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
             filesScanned: state.counters.fileCount,
             bytesScanned: state.counters.byteCount,
             directoriesVisited: state.counters.dirCount,
+            leakRules: {
+                engine: leakRules.ENGINE,
+                rules: leakRules.rulePack().ruleCount,
+                upstream: `${leakRules.rulePack().upstream.project} ${leakRules.rulePack().upstream.tag}`,
+                filesRead: state.counters.leakRuleFiles,
+                findingsAdded: state.counters.leakRuleFindings,
+            },
+            skipped: state.skipped,
+            gitleaksIgnore,
             contentMerkleSha256: state.computeDigest
                 ? crypto.createHash('sha256').update(state.fileDigests.slice().sort().join('\n')).digest('hex')
                 : undefined,

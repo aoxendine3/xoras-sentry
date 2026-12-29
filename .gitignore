@@ -21,3 +21,12 @@ tests/sandbox_stress/
 
 # created at test time in os.tmpdir(); never commit
 tests/spectrum-sandbox/
+tests/temp_test_project/
+
+# proprietary commercial product & private drafts (strictly excluded from MIT repo)
+team/
+docs/drafts/
+__pycache__/
+*.pyc
+
+

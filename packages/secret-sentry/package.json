@@ -1,6 +1,6 @@
 {
   "name": "@xorasprime/secret-sentry",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Pre-commit AST secret scanner for Next.js and Node. Secret Sentry by XORAS.",
   "bin": {
     "secret-sentry": "bin/secret-sentry.cjs"
@@ -12,16 +12,31 @@
   ],
   "keywords": [
     "secret-sentry",
+    "xoras-sentry",
     "secrets",
     "secret-scanner",
-    "ast",
+    "ast-security",
     "nextjs",
     "pre-commit",
+    "local-first",
+    "zero-telemetry",
     "xoras"
   ],
   "author": "Anthony Oxendine",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aoxendine3/xoras-sentry.git",
+    "directory": "packages/secret-sentry"
+  },
+  "bugs": {
+    "url": "https://github.com/aoxendine3/xoras-sentry/issues"
+  },
+  "homepage": "https://github.com/aoxendine3/xoras-sentry#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
-    "xoras-sentry-cli": "^1.2.3"
+    "xoras-sentry-cli": "^2.0.0"
   }
 }

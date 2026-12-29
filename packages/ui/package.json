@@ -9,5 +9,17 @@
     "visualization"
   ],
   "author": "Anthony Oxendine",
-  "license": "BUSL-1.1"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aoxendine3/xoras-sentry.git",
+    "directory": "packages/ui"
+  },
+  "bugs": {
+    "url": "https://github.com/aoxendine3/xoras-sentry/issues"
+  },
+  "homepage": "https://github.com/aoxendine3/xoras-sentry#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

@@ -1,0 +1,27 @@
+{
+  "repository": "aoxendine3/xoras-sentry",
+  "description": "Local-first, zero-dependency polyglot AST secret scanner, supply-chain auditor & standalone desktop app for macOS, Windows & Linux.",
+  "homepage": "https://aoxendine3.github.io/xoras-sentry/",
+  "names": [
+    "xoras-sentry",
+    "secret-scanner",
+    "secrets-detection",
+    "ast-security",
+    "static-analysis",
+    "sast",
+    "devsecops",
+    "supply-chain-security",
+    "github-actions",
+    "nist-ssdf",
+    "pre-commit",
+    "gitleaks",
+    "local-first",
+    "zero-telemetry",
+    "zero-dependency",
+    "standalone-app",
+    "nextjs-security",
+    "polyglot",
+    "cross-platform",
+    "agent-security"
+  ]
+}

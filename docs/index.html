@@ -3,132 +3,455 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XORAS Sentry v2.0 — Zero-Dependency Polyglot AST &amp; Secret Security Gate</title>
-  <meta name="description" content="Local-first, zero-dependency static security gate for secrets, environment boundaries, supply-chain manifests, CI workflows, and agent skill files." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
+  <title>XORAS Sentry v2.0.0 — Local-First Security Gate &amp; Cross-Platform Standalone App</title>
+  <meta name="description" content="Local-first, zero-dependency static security gate &amp; standalone desktop app for macOS, Windows, and Linux. 222 Gitleaks rules, Acorn AST boundary checks, supply-chain audit, NIST SSDF CI workflow governance, and SKILL.md verification." />
+  <meta name="keywords" content="xoras-sentry, secret-scanner, secrets-detection, ast-security, static-analysis, sast, devsecops, supply-chain-security, github-actions, nist-ssdf, pre-commit, gitleaks, local-first, zero-telemetry, zero-dependency, standalone-app, nextjs-security, polyglot, cross-platform, agent-security" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aoxendine3.github.io/xoras-sentry/" />
-  <meta property="og:title" content="XORAS Sentry v2.0 — Zero-Dependency Polyglot AST &amp; Secret Security Gate" />
-  <meta property="og:description" content="Local-first JS/TS AST analysis, polyglot secret detection, supply-chain manifest checks, and CI workflow verification." />
+  <meta property="og:title" content="XORAS Sentry v2.0.0 — Local-First Security Gate &amp; Standalone App" />
+  <meta property="og:description" content="Click, drag-and-drop, or CLI: scan secrets, AST boundaries, supply-chain manifests, and CI workflows on macOS, Windows, and Linux with zero cloud egress." />
   <meta property="og:image" content="https://aoxendine3.github.io/xoras-sentry/assets/xoras-sentry-v2-banner.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="XORAS Sentry v2.0 — Zero-Dependency Polyglot AST &amp; Secret Security Gate" />
+  <meta name="twitter:title" content="XORAS Sentry v2.0.0 — Local-First Security Gate &amp; Standalone App" />
   <meta name="twitter:image" content="https://aoxendine3.github.io/xoras-sentry/assets/xoras-sentry-v2-banner.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "XORAS Sentry",
+    "softwareVersion": "2.0.0",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows, Linux",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://aoxendine3.github.io/xoras-sentry/",
+    "downloadUrl": "https://github.com/aoxendine3/xoras-sentry/releases",
+    "keywords": "xoras-sentry, secret-scanner, ast-security, supply-chain-security, gitleaks, local-first, standalone-app, devsecops",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #111827;
-      --border: #1f2937;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
+      --bg: #070b12;
+      --panel: #0f1623;
+      --panel2: #151f30;
+      --border: #202d42;
+      --border2: #304566;
+      --text: #e8eef6;
+      --muted: #93a4bc;
       --accent: #10b981;
-      --accent-dim: rgba(16, 185, 129, 0.14);
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 1.5rem; }
-    header { border-bottom: 1px solid var(--border); padding: 1.1rem 0; }
-    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .brand { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; letter-spacing: 0.14em; color: #fff; }
+    html, body { background: var(--bg); color: var(--text); font: 15.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    body {
+      background-image:
+        radial-gradient(900px 480px at 85% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(700px 400px at 10% 15%, rgba(56, 189, 248, 0.08), transparent 60%);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); padding: 16px 0; position: sticky; top: 0; background: rgba(7, 11, 18, 0.92); backdrop-filter: blur(8px); z-index: 20; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--mono); font-weight: 700; letter-spacing: 0.12em; color: #fff; font-size: 0.95rem; }
     .brand span { color: var(--accent); }
-    nav { display: flex; gap: 1.2rem; font-size: 0.88rem; }
-    nav a { color: var(--muted); text-decoration: none; }
-    nav a:hover { color: #fff; }
-    .hero { padding: 3rem 0 2.5rem; }
-    .banner { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; margin-bottom: 2rem; }
-    h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 1rem; }
-    .lead { font-size: 1.08rem; color: var(--muted); max-width: 46rem; margin-bottom: 1.6rem; }
-    .cta { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1.8rem; }
-    .btn { display: inline-block; padding: 0.72rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; border: 1px solid transparent; }
-    .btn-primary { background: var(--accent); color: #052e16; }
-    .btn-ghost { border-color: var(--border); color: var(--text); background: var(--panel); }
-    .codebox { background: #070a10; border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; color: #d1fae5; overflow-x: auto; }
-    section { padding: 2.4rem 0; border-top: 1px solid var(--border); }
-    h2 { font-size: 1.45rem; margin-bottom: 1rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem; }
-    .card h3 { font-size: 0.92rem; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 0.45rem; }
+    nav { display: flex; gap: 18px; font-size: 0.88rem; flex-wrap: wrap; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: #fff; text-decoration: none; }
+    .hero { padding: 40px 0 36px; }
+    .banner { width: 100%; border-radius: 14px; border: 1px solid var(--border2); display: block; margin-bottom: 28px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill { font-family: var(--mono); font-size: 11.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border2); background: var(--panel); color: var(--muted); }
+    .pill.green { border-color: rgba(16, 185, 129, 0.45); background: var(--accent-soft); color: #6ee7b7; }
+    .pill.sky { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1); color: #7dd3fc; }
+    h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 14px; }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 52rem; margin-bottom: 24px; }
+    .lead strong { color: var(--text); }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border2); background: var(--panel2); color: var(--text); cursor: pointer; font-family: inherit; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #042116; border-color: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.07); }
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.6rem; letter-spacing: -0.015em; margin-bottom: 8px; }
+    .sub { color: var(--muted); margin-bottom: 22px; max-width: 52rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-weight: 600; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
+    .tab:hover { border-color: var(--border2); color: var(--text); }
+    .tab.active { background: var(--accent-soft); border-color: var(--accent); color: #6ee7b7; }
+    .install-panel { background: var(--panel); border: 1px solid var(--border2); border-radius: 12px; padding: 24px; }
+    .install-panel h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .install-meta { font-family: var(--mono); font-size: 12px; color: var(--sky); margin-bottom: 14px; }
+    .steps-list { margin: 12px 0 16px 20px; color: var(--text); }
+    .steps-list li { margin-bottom: 8px; }
+    .codebox { background: #05080f; border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; font-family: var(--mono); font-size: 0.84rem; color: #d1fae5; overflow-x: auto; white-space: pre; margin: 10px 0; }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .copy-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border2); background: var(--panel2); color: var(--text); font-size: 12.5px; cursor: pointer; font-family: var(--mono); }
+    .copy-btn:hover { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .card h3 { font-size: 0.94rem; color: var(--accent); font-family: var(--mono); margin-bottom: 6px; }
     .card p { font-size: 0.9rem; color: var(--muted); }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #070a10; padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
-    footer { border-top: 1px solid var(--border); padding: 1.8rem 0; color: var(--muted); font-size: 0.84rem; }
-    footer a { color: var(--muted); text-decoration: none; }
+    .card.highlight { border-color: var(--accent); background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--panel)); }
+    .card.team { border-color: rgba(56, 189, 248, 0.4); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    th { background: var(--panel2); color: var(--muted); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    code { font-family: var(--mono); background: #05080f; border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; color: #a7f3d0; }
+    .tags-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); }
+    .note-box { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 16px 18px; color: #fde68a; font-size: 0.92rem; margin-top: 18px; }
+    footer { border-top: 1px solid var(--border); padding: 26px 0 40px; color: var(--muted); font-size: 0.84rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--muted); }
     footer a:hover { color: #fff; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="brand">XORAS<span>::</span>SENTRY v2.0</div>
-      <nav>
+      <div class="brand">XORAS<span>::</span>SENTRY v2.0.0</div>
+      <nav aria-label="Primary navigation">
+        <a href="#install">Standalone &amp; Install</a>
+        <a href="#editions">All Versions</a>
+        <a href="#gates">5 Gates</a>
+        <a href="#specs">Specifications</a>
         <a href="https://www.npmjs.com/package/xoras-sentry">npm</a>
         <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a>
-        <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md">Security</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero" style="border-top:none;">
-      <img class="banner" src="assets/xoras-sentry-v2-banner.jpg" alt="XORAS Sentry v2.0 — Polyglot AST, Supply-Chain, CI Workflow & SKILL.md Gate" />
-      <h1>Local-first static security gate.<br />Zero runtime dependencies.</h1>
-      <p class="lead">XORAS Sentry v2.0 scans source trees, dependency manifests, GitHub Actions workflows, and agent skill files locally or in CI with zero outbound telemetry. When a rule fails, the process exits non-zero so commits and releases fail closed.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="https://www.npmjs.com/package/xoras-sentry">Install from npm (v2.0.0)</a>
-        <a class="btn btn-ghost" href="https://github.com/aoxendine3/xoras-sentry">Inspect Source on GitHub</a>
-        <a class="btn btn-ghost" href="https://github.com/aoxendine3/xoras-sentry/releases/tag/v2.0.0">Release Notes</a>
+      <img class="banner" src="assets/xoras-sentry-v2-banner.jpg" alt="XORAS Sentry v2.0 — Polyglot AST, Supply-Chain, CI Workflow &amp; SKILL.md Gate" />
+      <div class="pill-row">
+        <span class="pill green">v2.0.0 · MIT OPEN SOURCE</span>
+        <span class="pill sky">STANDALONE FOR MACOS · WINDOWS · LINUX</span>
+        <span class="pill">0 RUNTIME DEPENDENCIES</span>
+        <span class="pill">222 GITLEAKS + 20 NATIVE RULES</span>
+        <span class="pill">100% LOCAL · ZERO EGRESS</span>
       </div>
-      <div class="codebox">npx xoras-sentry . --secrets-only</div>
+      <h1>Click, drag-and-drop, or run in CI.<br />Catch leaked secrets locally.</h1>
+      <p class="lead">
+        <strong>XORAS Sentry v2.0.0</strong> is a deterministic, zero-dependency static security gate available as a
+        <strong>cross-platform Standalone App</strong> (macOS <code>.dmg</code>, Windows <code>.zip</code>, Linux <code>.tar.gz</code>)
+        alongside our npm CLI, VS Code extension, Homebrew formula, and GitHub Action. Every scan runs strictly on your own hardware and exits non-zero when a rule fails.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install">Install Standalone (Mac / Win / Linux)</a>
+        <a class="btn" href="https://www.npmjs.com/package/xoras-sentry">npm Package (v2.0.0)</a>
+        <a class="btn" href="https://github.com/aoxendine3/xoras-sentry">Inspect Source on GitHub</a>
+        <a class="btn" href="https://github.com/aoxendine3/xoras-sentry/releases">Releases &amp; SHA256SUMS</a>
+      </div>
     </section>
 
-    <section>
-      <h2>Five Deterministic Gates</h2>
+    <section id="install">
+      <h2>Click, Drag-and-Drop &amp; Install — Every Platform</h2>
+      <p class="sub">Choose your operating system or workflow. Every standalone bundle is MIT-licensed, checksum-verified in <code>SHA256SUMS</code>, and strictly excludes proprietary modules.</p>
+
+      <div class="tabs" role="tablist" aria-label="Operating system and install options">
+        <button class="tab active" role="tab" aria-selected="true" data-os="macos">macOS (Drag &amp; Drop .dmg)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="windows">Windows (Click / Drop .zip)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="linux">Linux (Click / Drop .tar.gz)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="cli">Core CLI (npm / npx)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="vscode">VS Code / Cursor (.vsix)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="gha">GitHub Action (CI)</button>
+      </div>
+
+      <div id="install-panel" class="install-panel" role="tabpanel">
+        <!-- Populated cleanly with macOS default in HTML for no-JS users -->
+        <h3>macOS Standalone App (Apple Silicon — Zero Node.js Required)</h3>
+        <div class="install-meta">Artifact: Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg · License: MIT · Runtime: Node SEA + Native Swift WKWebView</div>
+        <ol class="steps-list">
+          <li>Download or build locally (<code>npm run build:mac &amp;&amp; npm run build:standalone</code>) and verify the SHA-256 checksum.</li>
+          <li>Double-click <code>Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg</code> and <strong>drag Xoras Sentry.app into Applications</strong>.</li>
+          <li>Open <strong>Xoras Sentry</strong> from Applications (local ad-hoc builds: right-click → Open on first launch). Scan folders, check full git history, add reversible pre-commit hooks, or launch the local Command Center.</li>
+        </ol>
+        <div class="codebox" id="install-cmd">shasum -a 256 -c SHA256SUMS --ignore-missing
+open dist/standalone/Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg</div>
+        <div class="copy-row">
+          <span style="font-size:13px;color:var(--muted);">Binds strictly to <code>127.0.0.1</code> with 192-bit random session token and Host-header check.</span>
+          <button class="copy-btn" id="copy-btn" type="button">Copy Commands</button>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="note-box">
+          <strong>Windows:</strong> Extract <code>Xoras-Sentry-2.0.0-standalone-windows.zip</code>, double-click <code>Launch-Xoras-Sentry.bat</code>, drag any folder onto <code>Scan-Folder-Drop.bat</code>, or run <code>powershell -ExecutionPolicy Bypass -File .\Install-Xoras-Sentry.ps1</code>.<br />
+          <strong>Linux:</strong> Extract <code>Xoras-Sentry-2.0.0-standalone-linux.tar.gz</code>, run <code>./launch.sh</code>, <code>./scan-drop.sh /path/to/repo</code>, or <code>./install-linux.sh</code> for XDG desktop click/drop + CLI installation.
+        </div>
+      </noscript>
+    </section>
+
+    <section id="editions">
+      <h2>All Editions &amp; Versions Side by Side</h2>
+      <p class="sub">XORAS Sentry Standalone sits cleanly alongside our CLI, editor, Homebrew, CI, and commercial Team editions so you can pick the exact footprint your workflow needs.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Edition / Version</th>
+              <th>Best For</th>
+              <th>Platforms</th>
+              <th>Install / Entry</th>
+              <th>License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Xoras Sentry Standalone</strong></td>
+              <td>Click-to-launch local App UI, drag-and-drop folder scanning, reversible hook/workflow setup, built-in Command Center</td>
+              <td>macOS (<code>.dmg</code>, zero Node) · Windows (<code>.zip</code>) · Linux (<code>.tar.gz</code>)</td>
+              <td><code>npm run build:standalone</code> · Drag-drop / <code>Install-Xoras-Sentry.ps1</code> / <code>./install-linux.sh</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Core CLI (<code>xoras-sentry</code>)</strong></td>
+              <td>Zero-dependency terminal audits, git <code>--delta</code> / <code>--history</code>, HTML reports, HMAC-signed receipts</td>
+              <td>macOS, Windows, Linux (Node 18+)</td>
+              <td><code>npx xoras-sentry .</code> or <code>npm i -g xoras-sentry</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Scoped CLI (<code>@xorasprime/secret-sentry</code>)</strong></td>
+              <td>Lightweight scoped pre-commit alias for Next.js &amp; Node teams</td>
+              <td>macOS, Windows, Linux (Node 18+)</td>
+              <td><code>npx @xorasprime/secret-sentry</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>VS Code / Cursor Extension</strong></td>
+              <td>Inline red squiggles as you type across all 222 Gitleaks + native rules; zero key values displayed</td>
+              <td>VS Code, Cursor, VSCodium, Windsurf</td>
+              <td><code>npm run build:vscode</code> → <code>code --install-extension *.vsix</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Homebrew Formula</strong></td>
+              <td>SHA-256 pinned local Homebrew tap formula for exact <code>xoras-sentry@2.0.0</code> tarball</td>
+              <td>macOS, Linuxbrew</td>
+              <td><code>packaging/homebrew/xoras-sentry.rb</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>GitHub Action</strong></td>
+              <td>Composite SHA-pinned PR/push gate + optional HMAC boundary certificates</td>
+              <td>GitHub Actions Runners</td>
+              <td><code>uses: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Xoras Sentry Team</strong></td>
+              <td>Enterprise 12-view Command Center, Malware Shield, operator-triggered live-key verification, Ed25519 + SHA-256 PDF/JSON audit packs</td>
+              <td>macOS, Windows, Linux</td>
+              <td>Separate commercial product (<em>Coming Soon</em>; strictly excluded from MIT bundles)</td>
+              <td><strong>Proprietary</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="gates">
+      <h2>Five Deterministic Security Gates</h2>
+      <p class="sub">Every edition shares the same deterministic core scanner with zero outbound network calls.</p>
       <div class="grid">
         <div class="card">
           <h3>01 · AST Env Boundary</h3>
-          <p>Vendored Acorn AST parser catches <code>process.env</code> reads inside Next.js <code>'use client'</code> modules and validates references against <code>.sentry-schema.json</code>.</p>
+          <p>Vendored Acorn AST catches <code>process.env</code> access, destructuring, and split-token concatenation inside Next.js <code>'use client'</code> modules and validates against <code>.sentry-schema.json</code>.</p>
         </div>
         <div class="card">
-          <h3>02 · Polyglot Secrets</h3>
-          <p>Detects known credential prefixes (AWS, Stripe, OpenAI, Google, PEM keys) and high-entropy assignments (&gt; 4.2 bits) across JS/TS, Python, Go, Rust, Shell, YAML, and JSON.</p>
+          <h3>02 · 222 + 20 Secret Engine</h3>
+          <p>Runs all <strong>222 Gitleaks v8.30.1</strong> rules + <strong>20 native patterns</strong> + Shannon entropy (<code>&gt; 4.2</code> bits) across JS/TS, Python, Go, Rust, C/C++, Zig, Shell, YAML, JSON, and PEM files.</p>
         </div>
         <div class="card">
           <h3>03 · Supply-Chain Audit</h3>
-          <p>Flags suspicious <code>preinstall</code> / <code>postinstall</code> shell pipes, obfuscated loaders, and unpinned external tarball URLs in <code>package.json</code>.</p>
+          <p>Inspects <code>package.json</code>, <code>.npmrc</code>, and lockfiles for malicious <code>preinstall</code>/<code>postinstall</code> shell pipes, typosquats, and unpinned external tarball URLs.</p>
         </div>
         <div class="card">
-          <h3>04 · CI SHA Governance</h3>
-          <p>Enforces NIST SSDF workflow pinning across <code>.github/workflows/*.yml</code>, flagging actions not pinned to an immutable 40-character commit SHA.</p>
+          <h3>04 · NIST SSDF CI Gate</h3>
+          <p>Audits <code>.github/workflows/*.yml</code> for unpinned third-party actions (requiring 40-char commit SHAs) and dangerous <code>pull_request_target</code> configurations.</p>
         </div>
         <div class="card">
           <h3>05 · Skill &amp; Stub Integrity</h3>
-          <p>Audits <code>SKILL.md</code> manifests and detects unmaterialized APFS <code>SF_DATALESS</code> cloud stubs so evicted files are never silently skipped.</p>
+          <p>Audits <code>SKILL.md</code> manifests and detects unmaterialized macOS APFS <code>SF_DATALESS</code> cloud stubs so evicted files are never silently skipped.</p>
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>Scope &amp; Verification</h2>
-      <table>
-        <thead>
-          <tr><th>Property</th><th>Specification</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Runtime Dependencies</td><td><code>0</code> (Acorn vendored inside <code>packages/core/vendor/</code>)</td></tr>
-          <tr><td>Telemetry / Network Calls</td><td><code>None</code> — 100% offline execution</td></tr>
-          <tr><td>Exit Codes</td><td><code>0</code> on pass, <code>1</code> on any finding (fail-closed)</td></tr>
-          <tr><td>Licensing</td><td>MIT (core, CLI, secret-sentry) · BUSL-1.1 (UI, integrations)</td></tr>
-          <tr><td>Known Boundary</td><td>Static single-file AST + polyglot regex/entropy; does not perform whole-program inter-procedural alias taint tracking</td></tr>
-        </tbody>
-      </table>
+    <section id="specs">
+      <h2>Technical Specifications &amp; Security Invariants</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Specification</th><th>Verified Architecture &amp; Bounds</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Runtime Dependencies</td><td><code>0</code> — Acorn &amp; acorn-walk vendored directly in <code>packages/core/vendor/</code></td></tr>
+            <tr><td>Detection Rules</td><td><code>222</code> Gitleaks v8.30.1 rules (MIT) + <code>20</code> native patterns + Shannon entropy (&gt; 4.2 bits)</td></tr>
+            <tr><td>ReDoS Resilience</td><td>Bounded <code>4,096</code>-byte window with <code>256</code>-byte overlap; verified &lt; 50 ms on 120 KB single-line inputs</td></tr>
+            <tr><td>Standalone Server Isolation</td><td>Strictly <code>127.0.0.1</code> ephemeral port, Host-header DNS-rebinding guard (HTTP 421), 192-bit timing-safe session token, strict CSP</td></tr>
+            <tr><td>Cryptographic Receipts</td><td><code>xoras.sentry.receipt.v2</code> — canonical SHA-256 Merkle root + HMAC-SHA256, <code>O_NOFOLLOW</code> symlink defense</td></tr>
+            <tr><td>Exit Codes</td><td><code>0</code> on pass · <code>1</code> on any finding or fail-closed error</td></tr>
+            <tr><td>Known Limitations</td><td>Static single-file AST + polyglot regex/entropy; does not perform whole-program inter-procedural alias taint tracking. Local macOS <code>.dmg</code> builds are ad-hoc signed until Developer ID notarization; Windows/Linux portable bundles require Node 18+.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:26px;">
+        <h3 style="font-size:0.95rem;font-family:var(--mono);color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Discoverability Tags</h3>
+        <div class="tags-cloud">
+          <span class="tag-chip">#xoras-sentry</span>
+          <span class="tag-chip">#secret-scanner</span>
+          <span class="tag-chip">#secrets-detection</span>
+          <span class="tag-chip">#ast-security</span>
+          <span class="tag-chip">#static-analysis</span>
+          <span class="tag-chip">#sast</span>
+          <span class="tag-chip">#devsecops</span>
+          <span class="tag-chip">#supply-chain-security</span>
+          <span class="tag-chip">#github-actions</span>
+          <span class="tag-chip">#nist-ssdf</span>
+          <span class="tag-chip">#pre-commit</span>
+          <span class="tag-chip">#gitleaks</span>
+          <span class="tag-chip">#local-first</span>
+          <span class="tag-chip">#zero-telemetry</span>
+          <span class="tag-chip">#zero-dependency</span>
+          <span class="tag-chip">#standalone-app</span>
+          <span class="tag-chip">#nextjs-security</span>
+          <span class="tag-chip">#polyglot</span>
+          <span class="tag-chip">#cross-platform</span>
+          <span class="tag-chip">#agent-security</span>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      © 2026 XORAS Systems · <a href="https://www.npmjs.com/package/xoras-sentry">xoras-sentry@2.0.0</a> · <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a> · <a href="https://aoxendine3.github.io/sophia-labs/">Lampwise</a> · <a href="https://aoxendine3.github.io/bible-truth-told-with-wonder/">Bible Truth Told With Wonder</a>
-    </div>
+  <footer class="wrap">
+    <div>© 2026 XORAS Systems · MIT License (Core, CLI, Standalone, VS Code, Action) · <a href="https://www.npmjs.com/package/xoras-sentry">xoras-sentry@2.0.0</a></div>
+    <div><a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/docs/TECHNICAL_SPEC.md">Technical Spec</a></div>
   </footer>
+
+  <script>
+    (function () {
+      const PANELS = {
+        macos: {
+          title: 'macOS Standalone App (Apple Silicon — Zero Node.js Required)',
+          meta: 'Artifact: Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg · License: MIT · Runtime: Node SEA + Native Swift WKWebView',
+          steps: [
+            'Download or build locally (<code>npm run build:mac &amp;&amp; npm run build:standalone</code>) and verify the SHA-256 checksum.',
+            'Double-click <code>Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg</code> and <strong>drag Xoras Sentry.app into Applications</strong>.',
+            'Open <strong>Xoras Sentry</strong> from Applications (local ad-hoc builds: right-click → Open on first launch). Scan folders, inspect git history, install reversible hooks, or open the local Command Center.'
+          ],
+          cmd: 'shasum -a 256 -c SHA256SUMS --ignore-missing\nopen dist/standalone/Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg',
+          note: 'Binds strictly to <code>127.0.0.1</code> with 192-bit random session token and Host-header check.'
+        },
+        windows: {
+          title: 'Windows Standalone Bundle (x64 / arm64 — Click, Drag-and-Drop & One-Click Install)',
+          meta: 'Artifact: Xoras-Sentry-2.0.0-standalone-windows.zip · License: MIT · Prerequisite: Node.js 18+ (zero npm install)',
+          steps: [
+            'Verify SHA-256 checksum and right-click <code>Xoras-Sentry-2.0.0-standalone-windows.zip</code> → <strong>Extract All</strong>.',
+            '<strong>Click to launch UI:</strong> Double-click <code>Launch-Xoras-Sentry.bat</code> · <strong>Drag-and-drop scan:</strong> drop any project folder onto <code>Scan-Folder-Drop.bat</code>.',
+            '<strong>One-click install (Shortcuts + CLI PATH):</strong> Run <code>Install-Xoras-Sentry.ps1</code>. Uninstall cleanly anytime via <code>Uninstall-Xoras-Sentry.ps1</code>.'
+          ],
+          cmd: 'certutil -hashfile Xoras-Sentry-2.0.0-standalone-windows.zip SHA256\npowershell -ExecutionPolicy Bypass -File .\\Install-Xoras-Sentry.ps1',
+          note: 'Installs into <code>%LOCALAPPDATA%\\XorasSentry</code> with Desktop &amp; Start Menu click/drop shortcuts and reversible uninstaller.'
+        },
+        linux: {
+          title: 'Linux Standalone Bundle (Ubuntu, Debian, Fedora, Arch, WSL2)',
+          meta: 'Artifact: Xoras-Sentry-2.0.0-standalone-linux.tar.gz · License: MIT · Prerequisite: Node.js 18+',
+          steps: [
+            'Verify SHA-256 checksum and extract <code>Xoras-Sentry-2.0.0-standalone-linux.tar.gz</code>.',
+            '<strong>Run portably:</strong> execute <code>./launch.sh</code> for the local App UI or <code>./scan-drop.sh /path/to/repo</code> for an instant audit.',
+            '<strong>One-click install:</strong> run <code>./install-linux.sh</code> to link <code>~/.local/bin/xoras-sentry</code> and register an XDG <code>.desktop</code> launcher supporting click and folder drag-and-drop (<code>%F</code>).'
+          ],
+          cmd: 'sha256sum -c SHA256SUMS --ignore-missing\ntar -xzf Xoras-Sentry-2.0.0-standalone-linux.tar.gz\ncd Xoras-Sentry-2.0.0-standalone-linux && ./install-linux.sh',
+          note: 'Refuses symlink traps; uninstall cleanly anytime with <code>~/.local/share/xoras-sentry/uninstall-linux.sh</code>.'
+        },
+        cli: {
+          title: 'Core CLI (npm / npx — macOS, Windows & Linux)',
+          meta: 'Package: xoras-sentry@2.0.0 · License: MIT · Runtime Dependencies: 0',
+          steps: [
+            'Run immediately in any repository with <code>npx xoras-sentry .</code> or install globally.',
+            'Use <code>--delta</code> for pre-commit speed, <code>--history</code> for git history, <code>--html</code> for escaped reports, and <code>--sign</code> / <code>--verify</code> for HMAC-SHA256 Merkle receipts.'
+          ],
+          cmd: 'npx xoras-sentry . --secrets-only\nnpm install -g xoras-sentry\nxoras-sentry . --history --html',
+          note: 'Exits <code>0</code> on clean pass and <code>1</code> on any finding so scripts and hooks fail closed.'
+        },
+        vscode: {
+          title: 'VS Code / Cursor / VSCodium / Windsurf Extension (.vsix)',
+          meta: 'Artifact: xoras-sentry-vscode-0.1.0.vsix · Extension ID: xoras.xoras-sentry · License: MIT',
+          steps: [
+            'Build locally with <code>RELEASE=1 npm run build:vscode</code> or grab the verified <code>.vsix</code> from <code>dist/standalone/</code>.',
+            'Install directly into VS Code, Cursor, VSCodium, or Windsurf — underlines secrets as you type using all 222 Gitleaks + Sentry Native rules without ever displaying key values.'
+          ],
+          cmd: 'RELEASE=1 npm run build:vscode\ncode --install-extension dist/standalone/xoras-sentry-vscode-0.1.0.vsix',
+          note: 'Works in untrusted workspaces; 100% offline with zero telemetry.'
+        },
+        gha: {
+          title: 'GitHub Actions Composite Gate (SHA-Pinned)',
+          meta: 'Action: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963 · License: MIT',
+          steps: [
+            'Add a SHA-pinned step to your workflow under <code>.github/workflows/xoras-sentry.yml</code> with <code>contents: read</code> least-privilege permissions.',
+            'Optionally enable signed HMAC boundary certificates via <code>action/boundary_gate.cjs</code>.'
+          ],
+          cmd: '- uses: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963 # v2.0.0\n  with:\n    target_path: .\n    fail_on_secrets: \'true\'',
+          note: 'Enforces NIST SSDF workflow pinning across your own repository too.'
+        }
+      };
+
+      const panel = document.getElementById('install-panel');
+      const tabs = document.querySelectorAll('.tab');
+
+      function bindCopy(cmdText) {
+        const btn = document.getElementById('copy-btn');
+        if (!btn) return;
+        btn.onclick = function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmdText).then(function () {
+              btn.textContent = 'Copied';
+              setTimeout(function () { btn.textContent = 'Copy Commands'; }, 1600);
+            });
+          }
+        };
+      }
+
+      function render(osKey) {
+        const p = PANELS[osKey] || PANELS.macos;
+        panel.innerHTML =
+          '<h3>' + p.title + '</h3>' +
+          '<div class="install-meta">' + p.meta + '</div>' +
+          '<ol class="steps-list">' + p.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+          '<div class="codebox" id="install-cmd"></div>' +
+          '<div class="copy-row">' +
+            '<span style="font-size:13px;color:var(--muted);">' + p.note + '</span>' +
+            '<button class="copy-btn" id="copy-btn" type="button">Copy Commands</button>' +
+          '</div>';
+        document.getElementById('install-cmd').textContent = p.cmd;
+        bindCopy(p.cmd);
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          tabs.forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
+          t.classList.add('active');
+          t.setAttribute('aria-selected', 'true');
+          render(t.dataset.os);
+        });
+      });
+
+      bindCopy(PANELS.macos.cmd);
+    })();
+  </script>
 </body>
 </html>

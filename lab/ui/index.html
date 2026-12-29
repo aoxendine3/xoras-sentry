@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentry Command Center — test build</title>
+<link rel="stylesheet" href="/cc.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Sections">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg>
+      <div class="brandtext"><b>Secret Sentry</b><span>Command Center</span></div>
+      <button class="iconbtn collapse" id="collapseBtn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+
+    <button class="target" id="targetBtn" type="button" title="Choose the folder to watch">
+      <span class="tlabel">Watching</span>
+      <span class="tname" id="targetName">—</span>
+      <span class="tpath" id="targetPath"></span>
+    </button>
+
+    <nav class="nav" id="nav">
+      <div class="navgroup"><span class="navhead">Monitor</span>
+        <a href="#overview" data-view="overview"><i class="ico ico-grid"></i><span>Overview</span></a>
+        <a href="#constellation" data-view="constellation"><i class="ico ico-globe"></i><span>Constellation</span></a>
+      </div>
+      <div class="navgroup"><span class="navhead">Scan</span>
+        <a href="#findings" data-view="findings"><i class="ico ico-alert"></i><span>Findings</span><em class="badge" id="bFindings"></em></a>
+        <a href="#rules" data-view="rules"><i class="ico ico-list"></i><span>Rules</span><em class="badge quiet" id="bRules"></em></a>
+      </div>
+      <div class="navgroup"><span class="navhead">History</span>
+        <a href="#history" data-view="history"><i class="ico ico-clock"></i><span>Timeline</span><em class="badge" id="bHistory"></em></a>
+      </div>
+      <div class="navgroup"><span class="navhead">Pipeline</span>
+        <a href="#ci" data-view="ci"><i class="ico ico-flow"></i><span>CI/CD</span><em class="badge" id="bCi"></em></a>
+      </div>
+      <div class="navgroup"><span class="navhead">Proof</span>
+        <a href="#parity" data-view="parity"><i class="ico ico-check"></i><span>Parity</span><em class="badge ok" id="bParity"></em></a>
+        <a href="/lab" data-external="1"><i class="ico ico-flask"></i><span>Lab bench</span></a>
+      </div>
+    </nav>
+
+    <div class="sidefoot">
+      <span class="testtag">TEST BUILD</span>
+      <span id="footInfo">local only · 127.0.0.1</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="titles">
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSub" class="sub"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="runScan" data-run="scan"><span>Scan</span><small id="tScan">not run</small></button>
+        <button type="button" class="btn" id="runHistory" data-run="history"><span>History</span><small id="tHistory">not run</small></button>
+        <button type="button" class="btn" id="runCi" data-run="ci"><span>CI/CD</span><small id="tCi">not run</small></button>
+        <button type="button" class="btn primary" id="runAll"><span>Run all</span></button>
+      </div>
+    </header>
+
+    <div class="testbar" role="note">TEST BUILD · local only · not published · not a release of xoras-sentry or @xorasprime/secret-sentry · secret values are never shown</div>
+
+    <section class="posture" id="posture" aria-label="Posture at a glance"></section>
+
+    <main class="views">
+      <section class="view" data-view="overview" id="v-overview">
+        <div class="grid ov">
+          <article class="card span-cst">
+            <header><h2>Repo constellation</h2><div class="cardtools"><span class="hint">drag to turn · ⌘-scroll to zoom · click a point</span><a class="link" href="#constellation">Open full view →</a></div></header>
+            <div class="cst-host" id="cstHostSmall"></div>
+            <div class="legend" id="legendSmall"></div>
+          </article>
+          <article class="card"><header><h2>Severity</h2><span class="hint" id="sevHint">current tree</span></header><div id="ovSeverity" class="chart"></div></article>
+          <article class="card"><header><h2>Engines</h2><span class="hint">secret findings by detector</span></header><div id="ovEngines" class="chart"></div></article>
+          <article class="card span-2"><header><h2>Findings over time</h2><span class="hint" id="ovTimeHint">run History</span></header><div id="ovTimeline" class="chart"></div></article>
+          <article class="card"><header><h2>CI gate</h2><a class="link" href="#ci">Details →</a></header><div id="ovCi"></div></article>
+          <article class="card"><header><h2>Top rules</h2><a class="link" href="#findings">All findings →</a></header><div id="ovRules" class="chart"></div></article>
+          <article class="card"><header><h2>Where findings are</h2><span class="hint">by file type</span></header><div id="ovTypes" class="chart"></div></article>
+          <article class="card"><header><h2>Coverage</h2><span class="hint">what the scan read and skipped</span></header><div id="ovCoverage"></div></article>
+        </div>
+      </section>
+
+      <section class="view" data-view="constellation" id="v-constellation" hidden>
+        <div class="cst-page">
+          <div class="cst-host full" id="cstHostFull"></div>
+          <div class="cst-panel">
+            <div class="card tight">
+              <header><h2>Layers</h2></header>
+              <div class="toggles" id="layerToggles">
+                <label><input type="checkbox" data-layer="files" checked> Files <small id="lcFiles"></small></label>
+                <label><input type="checkbox" data-layer="findings" checked> Findings now <small id="lcLit"></small></label>
+                <label><input type="checkbox" data-layer="commits" checked> Commit orbit <small id="lcCommits"></small></label>
+                <label><input type="checkbox" data-layer="links" checked> Commit → file arcs</label>
+              </div>
+              <div class="row gap">
+                <button type="button" class="btn sm" id="zoomIn" aria-label="Zoom in">＋</button>
+                <button type="button" class="btn sm" id="zoomOut" aria-label="Zoom out">－</button>
+                <button type="button" class="btn sm" id="resetView">Reset view</button>
+              </div>
+              <div class="legend" id="legendFull"></div>
+            </div>
+            <div class="card tight grow">
+              <header><h2>Lit files</h2><input id="cstSearch" class="search" placeholder="Find a file…" aria-label="Find a file in the constellation"></header>
+              <div id="cstList" class="list"></div>
+            </div>
+            <p class="hint pad">How to read it: files sit on the globe in path order, so each top-level folder is a band. A spike means the file has findings now; its colour is the worst severity and its length grows with the count. The outer ring is the commit history, oldest at the top and running clockwise to the newest. A lit bead is a commit that brought a secret in, and an arc runs to that file if it still exists.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="findings" id="v-findings" hidden>
+        <div class="card">
+          <header class="filters">
+            <div class="chips" id="sevChips"></div>
+            <select id="fEngine" aria-label="Engine"><option value="">All engines</option><option value="sentry">Sentry native</option><option value="gitleaks-rules">gitleaks-rules (222-rule port)</option></select>
+            <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+            <input id="fSearch" class="search" placeholder="Filter by file or rule…" aria-label="Filter findings">
+            <span class="hint" id="fCount"></span>
+          </header>
+          <div id="findingsTable" class="tablewrap tall"></div>
+        </div>
+        <div class="grid three">
+          <article class="card"><header><h2>By rule</h2></header><div id="fRules" class="chart"></div></article>
+          <article class="card"><header><h2>By file type</h2></header><div id="fTypes" class="chart"></div></article>
+          <article class="card"><header><h2>By folder</h2></header><div id="fDirs" class="chart"></div></article>
+        </div>
+      </section>
+
+      <section class="view" data-view="rules" id="v-rules" hidden>
+        <div class="card">
+          <header class="filters">
+            <div class="chips" id="ruleEngineChips"></div>
+            <input id="rSearch" class="search" placeholder="Filter rules…" aria-label="Filter rules">
+            <span class="hint" id="rCount"></span>
+          </header>
+          <div id="rulesTable" class="tablewrap tall"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="history" id="v-history" hidden>
+        <div class="statrow" id="hStats"></div>
+        <article class="card"><header><h2>Findings by when they came in</h2><span class="hint" id="hTimeHint"></span></header><div id="hTimeline" class="chart tallchart"></div></article>
+        <div class="grid three">
+          <article class="card"><header><h2>How each was found</h2></header><div id="hVia" class="chart"></div></article>
+          <article class="card"><header><h2>Rules in history</h2></header><div id="hRules" class="chart"></div></article>
+          <article class="card"><header><h2>Files in history</h2></header><div id="hFiles" class="chart"></div></article>
+        </div>
+        <article class="card"><header><h2>History findings</h2><input id="hSearch" class="search" placeholder="Filter by file, rule or commit…" aria-label="Filter history findings"></header><div id="hTable" class="tablewrap tall"></div></article>
+        <article class="card"><header><h2>.gitleaksignore</h2><span class="hint">entries Sentry honours, as gitleaks does</span></header><div id="hIgnore"></div></article>
+      </section>
+
+      <section class="view" data-view="ci" id="v-ci" hidden>
+        <div class="statrow" id="ciStats"></div>
+        <article class="card"><header><h2>Recent runs</h2><span class="hint" id="ciRunsHint">read-only <code>gh run list</code></span></header><div id="ciStrip"></div><div id="ciRuns" class="tablewrap"></div></article>
+        <div id="ciWorkflows" class="grid two"></div>
+        <article class="card"><header><h2>Supply chain (package.json audit)</h2></header><div id="ciPkgs"></div></article>
+      </section>
+
+      <section class="view" data-view="parity" id="v-parity" hidden>
+        <div class="parityhero" id="parityHero"></div>
+        <article class="card"><header><h2>Corpora</h2><span class="hint" id="paritySource"></span></header><div id="parityRows"></div></article>
+        <div class="grid two">
+          <article class="card"><header><h2>Rule pack pin</h2></header><dl class="kv" id="parityPin"></dl></article>
+          <article class="card"><header><h2>Notes from the parity run</h2></header><div id="parityNotes" class="prose"></div></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <header>
+      <div><span class="dkind" id="drawerKind"></span><h2 id="drawerTitle"></h2></div>
+      <div class="row">
+        <button type="button" class="iconbtn" id="drawerPin" aria-pressed="false" title="Keep open">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5Zm3 10v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="iconbtn" id="drawerClose" aria-label="Close panel" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      </div>
+    </header>
+    <div class="dbody" id="drawerBody"></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<script type="module" src="/cc.js"></script>
+</body>
+</html>

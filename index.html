@@ -1,799 +1,454 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>XORAS Sentry // Institutional Code Integrity</title>
-    <meta name="description" content="Local-first deterministic AST security gate, secret-boundary scanner, supply-chain lock check, and GitHub Actions SHA verifier." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://aoxendine3.github.io/xoras-sentry/" />
-    <meta property="og:title" content="XORAS Sentry v2.0.0 — Institutional Code Integrity" />
-    <meta property="og:description" content="Local-first JS/TS AST analysis, polyglot secret scanner, and CI workflow supply-chain verifier." />
-    <meta property="og:image" content="https://aoxendine3.github.io/xoras-sentry/assets/xoras-sentry-v2-banner.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="XORAS Sentry v2.0.0 — Institutional Code Integrity" />
-    <meta name="twitter:image" content="https://aoxendine3.github.io/xoras-sentry/assets/xoras-sentry-v2-banner.jpg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #070514; /* Deep Royal Indigo Midnight */
-            --surface: #0f0d24; /* Vibrant Ultraviolet Slate */
-            --border: #231f47; /* Rich Deep Lavender Border */
-            --text: #ffffff;
-            --text-dim: #a49ebd; /* Soft Violet-Grey Text */
-            --accent: #00f2ff; /* Neon Electric Cyan */
-            --accent-glow: rgba(0, 242, 255, 0.4);
-            --red: #ff3b30;
-            --glass: rgba(255, 255, 255, 0.04);
-            --glass-border: rgba(255, 255, 255, 0.12);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--bg);
-            background-image: radial-gradient(circle at top right, rgba(0, 242, 255, 0.07) 0%, transparent 60%),
-                              radial-gradient(circle at bottom left, rgba(255, 0, 127, 0.05) 0%, transparent 70%);
-            color: var(--text);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* Hero Section */
-        .hero {
-            padding: 100px 0 80px;
-            text-align: center;
-            position: relative;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: -200px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 800px;
-            height: 600px;
-            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-            z-index: -1;
-            opacity: 0.5;
-        }
-
-        .badge {
-            display: inline-block;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            padding: 6px 12px;
-            border-radius: 100px;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 12px;
-            letter-spacing: 1px;
-            color: var(--accent);
-            margin-bottom: 24px;
-        }
-
-        h1 {
-            font-size: clamp(40px, 8vw, 72px);
-            font-weight: 800;
-            letter-spacing: -2px;
-            line-height: 0.95;
-            margin-bottom: 32px;
-            background: linear-gradient(180deg, #fff 0%, #888 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            font-size: 20px;
-            color: var(--text-dim);
-            max-width: 600px;
-            margin: 0 auto 48px;
-        }
-
-        .cta-group {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 16px 32px;
-            border-radius: 8px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: var(--bg);
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 30px var(--accent-glow);
-        }
-
-        .btn-secondary {
-            background: var(--glass);
-            color: var(--text);
-            border: 1px solid var(--glass-border);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-2px);
-        }
-
-        /* Mockup / Image Section */
-        .mockup {
-            margin-top: 80px;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
-            position: relative;
-        }
-
-        .mockup img {
-            width: 100%;
-            display: block;
-        }
-
-        /* Grid Section */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 24px;
-            margin: 100px 0;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 32px;
-            border-radius: 16px;
-            transition: border-color 0.3s;
-        }
-
-        .card:hover {
-            border-color: var(--accent);
-        }
-
-        .card h3 {
-            font-size: 24px;
-            margin-bottom: 16px;
-        }
-
-        .card p {
-            color: var(--text-dim);
-            font-size: 16px;
-        }
-
-        .card .stat {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 32px;
-            color: var(--red);
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        /* Comparison Table */
-        .comparison {
-            margin: 100px 0;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: var(--glass);
-            border-radius: 16px;
-        }
-
-        th, td {
-            padding: 24px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 14px;
-            color: var(--text-dim);
-            text-transform: uppercase;
-        }
-
-        .feature-name { font-weight: 600; }
-        .legacy { color: var(--text-dim); }
-        .xoras { color: var(--accent); font-weight: 600; }
-
-        /* Footer CTA */
-        .footer-cta {
-            background: linear-gradient(45deg, #0a0a0a, #1a1a1a);
-            padding: 80px 0;
-            text-align: center;
-            border-radius: 24px;
-            margin-bottom: 100px;
-            border: 1px solid var(--border);
-        }
-
-        .footer-cta h2 {
-            font-size: 48px;
-            margin-bottom: 24px;
-        }
-
-        .footer {
-            padding: 40px 0;
-            border-top: 1px solid var(--border);
-            text-align: center;
-            color: var(--text-dim);
-            font-size: 14px;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .hero > * {
-            animation: fadeIn 0.8s ease forwards;
-        }
-
-        .hero .badge { animation-delay: 0.1s; }
-        .hero h1 { animation-delay: 0.2s; }
-        .hero p { animation-delay: 0.3s; }
-        .hero .cta-group { animation-delay: 0.4s; }
-
-        /* Pricing Grid CSS */
-        .pricing-section {
-            margin: 100px 0;
-            text-align: center;
-        }
-        .pricing-section h2 {
-            font-size: 40px;
-            margin-bottom: 48px;
-            background: linear-gradient(180deg, #fff 0%, #888 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .pricing-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 32px;
-            margin-top: 40px;
-        }
-        .pricing-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 48px 32px;
-            border-radius: 20px;
-            text-align: left;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-        .pricing-card.premium {
-            border-color: var(--accent);
-            box-shadow: 0 0 30px var(--accent-glow);
-        }
-        .pricing-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent);
-        }
-        .pricing-card h3 {
-            font-size: 24px;
-            margin-bottom: 8px;
-        }
-        .pricing-card .desc {
-            color: var(--text-dim);
-            font-size: 14px;
-        }
-        .pricing-card .price {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 48px;
-            font-weight: 800;
-            color: var(--text);
-            margin: 24px 0;
-        }
-        .pricing-card .price span {
-            font-size: 16px;
-            color: var(--text-dim);
-            font-weight: 400;
-        }
-        .pricing-card ul {
-            list-style: none;
-            margin-bottom: 40px;
-        }
-        .pricing-card ul li {
-            font-size: 15px;
-            color: var(--text-dim);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .pricing-card ul li::before {
-            content: "✓";
-            color: var(--accent);
-            font-weight: bold;
-        }
-
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
+  <title>XORAS Sentry v2.0.0 — Local-First Security Gate &amp; Cross-Platform Standalone App</title>
+  <meta name="description" content="Local-first, zero-dependency static security gate &amp; standalone desktop app for macOS, Windows, and Linux. 222 Gitleaks rules, Acorn AST boundary checks, supply-chain audit, NIST SSDF CI workflow governance, and SKILL.md verification." />
+  <meta name="keywords" content="xoras-sentry, secret-scanner, secrets-detection, ast-security, static-analysis, sast, devsecops, supply-chain-security, github-actions, nist-ssdf, pre-commit, gitleaks, local-first, zero-telemetry, zero-dependency, standalone-app, nextjs-security, polyglot, cross-platform, agent-security" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aoxendine3.github.io/xoras-sentry/" />
+  <meta property="og:title" content="XORAS Sentry v2.0.0 — Local-First Security Gate &amp; Standalone App" />
+  <meta property="og:description" content="Click, drag-and-drop, or CLI: scan secrets, AST boundaries, supply-chain manifests, and CI workflows on macOS, Windows, and Linux with zero cloud egress." />
+  <meta property="og:image" content="https://aoxendine3.github.io/xoras-sentry/assets/xoras-sentry-v2-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="XORAS Sentry v2.0.0 — Local-First Security Gate &amp; Standalone App" />
+  <meta name="twitter:image" content="https://aoxendine3.github.io/xoras-sentry/assets/xoras-sentry-v2-banner.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "XORAS Sentry",
+    "softwareVersion": "2.0.0",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows, Linux",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://aoxendine3.github.io/xoras-sentry/",
+    "downloadUrl": "https://github.com/aoxendine3/xoras-sentry/releases",
+    "keywords": "xoras-sentry, secret-scanner, ast-security, supply-chain-security, gitleaks, local-first, standalone-app, devsecops",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0f1623;
+      --panel2: #151f30;
+      --border: #202d42;
+      --border2: #304566;
+      --text: #e8eef6;
+      --muted: #93a4bc;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font: 15.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    body {
+      background-image:
+        radial-gradient(900px 480px at 85% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(700px 400px at 10% 15%, rgba(56, 189, 248, 0.08), transparent 60%);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); padding: 16px 0; position: sticky; top: 0; background: rgba(7, 11, 18, 0.92); backdrop-filter: blur(8px); z-index: 20; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--mono); font-weight: 700; letter-spacing: 0.12em; color: #fff; font-size: 0.95rem; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 18px; font-size: 0.88rem; flex-wrap: wrap; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: #fff; text-decoration: none; }
+    .hero { padding: 40px 0 36px; }
+    .banner { width: 100%; border-radius: 14px; border: 1px solid var(--border2); display: block; margin-bottom: 28px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill { font-family: var(--mono); font-size: 11.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border2); background: var(--panel); color: var(--muted); }
+    .pill.green { border-color: rgba(16, 185, 129, 0.45); background: var(--accent-soft); color: #6ee7b7; }
+    .pill.sky { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1); color: #7dd3fc; }
+    h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 14px; }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 52rem; margin-bottom: 24px; }
+    .lead strong { color: var(--text); }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border2); background: var(--panel2); color: var(--text); cursor: pointer; font-family: inherit; }
+    .btn:hover { border-color: var(--accent); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #042116; border-color: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.07); }
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.6rem; letter-spacing: -0.015em; margin-bottom: 8px; }
+    .sub { color: var(--muted); margin-bottom: 22px; max-width: 52rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-weight: 600; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
+    .tab:hover { border-color: var(--border2); color: var(--text); }
+    .tab.active { background: var(--accent-soft); border-color: var(--accent); color: #6ee7b7; }
+    .install-panel { background: var(--panel); border: 1px solid var(--border2); border-radius: 12px; padding: 24px; }
+    .install-panel h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .install-meta { font-family: var(--mono); font-size: 12px; color: var(--sky); margin-bottom: 14px; }
+    .steps-list { margin: 12px 0 16px 20px; color: var(--text); }
+    .steps-list li { margin-bottom: 8px; }
+    .codebox { background: #05080f; border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; font-family: var(--mono); font-size: 0.84rem; color: #d1fae5; overflow-x: auto; white-space: pre; margin: 10px 0; }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .copy-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border2); background: var(--panel2); color: var(--text); font-size: 12.5px; cursor: pointer; font-family: var(--mono); }
+    .copy-btn:hover { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .card h3 { font-size: 0.94rem; color: var(--accent); font-family: var(--mono); margin-bottom: 6px; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    th { background: var(--panel2); color: var(--muted); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    code { font-family: var(--mono); background: #05080f; border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; color: #a7f3d0; }
+    .tags-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-chip { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); }
+    .note-box { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 16px 18px; color: #fde68a; font-size: 0.92rem; margin-top: 18px; }
+    footer { border-top: 1px solid var(--border); padding: 26px 0 40px; color: var(--muted); font-size: 0.84rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: #fff; }
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <section class="hero">
-        <div class="badge">V1.2.2 // INSTITUTIONAL RELEASE</div>
-        <h1>The Market Will Audit Your Secrets.</h1>
-        <p>XORAS Sentry audits your code first. Local-first, AST-powered security for the professional software engineer.</p>
-        
-        <div class="cta-group">
-            <a href="#live-console" class="btn btn-primary">Open Live Console</a>
-            <a href="full-demo.html" class="btn btn-secondary" style="border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow);">⚡ E2E Interactive Demo</a>
-            <a href="https://github.com/aoxendine3/xoras-sentry" class="btn btn-secondary">View Repository</a>
-        </div>
-
-        <!-- Real Live Embedded Dashboard (100% Native, Zero-Iframe CORS Blocks) -->
-        <div id="live-console" class="mockup" style="background: #030305; border: 1px solid var(--border); box-shadow: 0 40px 100px rgba(0,0,0,0.85); border-radius: 16px; overflow: hidden; position: relative; text-align: left; font-family: 'Inter', sans-serif;">
-            
-            <!-- Mock Browser Chrome -->
-            <div class="mock-header" style="height: 40px; background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-dim);">
-                <div style="display: flex; gap: 6px;">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #ff5f56; display: inline-block;"></span>
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #ffbd2e; display: inline-block;"></span>
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #27c93f; display: inline-block;"></span>
-                </div>
-                <div style="background: rgba(255,255,255,0.04); padding: 3px 20px; border-radius: 4px; font-size: 10px; color: var(--accent); border: 1px solid rgba(255,255,255,0.04);">mt4-nexus.xoras.enclave (Verifiable HSM Enclave)</div>
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <div style="width: 6px; height: 6px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 6px rgba(0,255,136,0.6); animation: pulse 1.5s infinite;"></div>
-                    <span style="font-size: 10px; font-weight: 600; color: #00ff88;">FEED LIVE</span>
-                </div>
-            </div>
-
-            <!-- Dashboard Columns -->
-            <div class="trader-columns" style="display: grid; grid-template-columns: 1fr 340px; height: 560px; position: relative; z-index: 1;">
-                
-                <!-- Left: Charting Space -->
-                <div class="trader-main" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; border-right: 1px solid var(--border); background: rgba(5,5,8,0.5);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 10px;">
-                        <h4 style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
-                            EUR/USD 1-Minute Live Candlesticks
-                        </h4>
-                        <div style="display: flex; gap: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">
-                            <span style="color: var(--text-dim);">BTCUSD: <span id="local-btc" style="color: #00ff88;">94,284.20</span></span>
-                            <span style="color: var(--text-dim);">EURUSD: <span id="local-eur" style="color: #ff007f;">1.08450</span></span>
-                        </div>
-                    </div>
-
-                    <!-- SVG Vector Chart -->
-                    <div class="chart-wrapper" style="position: relative; flex-grow: 1; min-height: 280px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; overflow: hidden;">
-                        <div style="position: absolute; width: 100%; height: 100%; background-image: linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px); background-size: 30px 30px; pointer-events: none;"></div>
-                        <svg id="embedded-trading-chart" viewBox="0 0 680 290" style="width: 100%; height: 100%;">
-                            <!-- Dynamically injected candles -->
-                        </svg>
-                        <div id="embedded-chart-tooltip" style="position: absolute; background: rgba(10, 10, 15, 0.95); border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; pointer-events: none; display: none; z-index: 10; box-shadow: 0 4px 15px var(--accent-glow);"></div>
-                    </div>
-
-                    <!-- Buy / Sell Operations -->
-                    <div style="display: flex; gap: 12px;">
-                        <button onclick="runLocalTrade('BUY')" style="flex: 1; padding: 14px; border-radius: 8px; border: 1px solid #00ff88; background: rgba(0, 255, 136, 0.04); color: #00ff88; font-weight: 700; font-size: 13px; font-family: 'IBM Plex Mono', monospace; cursor: pointer; transition: all 0.2s ease; text-align: center;" onmouseover="this.style.background='#00ff88'; this.style.color='#000'; this.style.boxShadow='0 0 15px rgba(0,255,136,0.3)';" onmouseout="this.style.background='rgba(0, 255, 136, 0.04)'; this.style.color='#00ff88'; this.style.boxShadow='none';">
-                            BUY EUR/USD <span style="font-size: 10px; opacity: 0.8; display: block; font-weight: 400;" id="local-buy-lbl">1.08456</span>
-                        </button>
-                        <button onclick="runLocalTrade('SELL')" style="flex: 1; padding: 14px; border-radius: 8px; border: 1px solid #ff007f; background: rgba(255, 0, 127, 0.04); color: #ff007f; font-weight: 700; font-size: 13px; font-family: 'IBM Plex Mono', monospace; cursor: pointer; transition: all 0.2s ease; text-align: center;" onmouseover="this.style.background='#ff007f'; this.style.color='#fff'; this.style.boxShadow='0 0 15px rgba(255,0,127,0.3)';" onmouseout="this.style.background='rgba(255, 0, 127, 0.04)'; this.style.color='#ff007f'; this.style.boxShadow='none';">
-                            SELL EUR/USD <span style="font-size: 10px; opacity: 0.8; display: block; font-weight: 400;" id="local-sell-lbl">1.08444</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Right: Auditor Console & Telemetry -->
-                <div class="trader-right" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; background: rgba(10,10,15,0.85);">
-                    
-                    <!-- Slider Early-Exit Constraint -->
-                    <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-                        <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--text-dim);">
-                            <span>RCI Exit Threshold</span>
-                            <span id="local-slider-lbl" style="color: var(--accent); font-weight: 600;">Layer 54</span>
-                        </div>
-                        <input type="range" min="20" max="80" value="54" style="-webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); outline: none; cursor: pointer;" oninput="adjustLocalExit(this.value)">
-                        
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
-                            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 6px; padding: 8px; display: flex; flex-direction: column;">
-                                <span style="font-size: 9px; color: var(--text-dim); text-transform: uppercase;">VRAM Saved</span>
-                                <span id="local-vram" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 700; color: #00ff88;">10.40 GB</span>
-                            </div>
-                            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 6px; padding: 8px; display: flex; flex-direction: column;">
-                                <span style="font-size: 9px; color: var(--text-dim); text-transform: uppercase;">Speedup</span>
-                                <span id="local-speed" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 700; color: #00ff88;">32.5%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Live Scanner Logs -->
-                    <div style="background: #040407; border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);" id="local-terminal">
-                        <!-- Terminal feed -->
-                    </div>
-
-                    <!-- Dynamic Ledger -->
-                    <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 100px;">
-                        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px;">Enclave Ledger Transaction logs</span>
-                        <div id="local-ledger" style="display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex-grow: 1;">
-                            <!-- Trades ledger -->
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <div style="margin-top: 32px; text-align: center;">
-            <a href="mt4-nexus.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; letter-spacing: 0.5px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-                Launch Dedicated Fullscreen WebTrader Console
-            </a>
-        </div>
-    </section>
-
-    <section class="stats-grid">
-        <div class="card">
-            <div class="stat" style="color: var(--accent);">3-PLANE</div>
-            <h3>Hybrid Hardware Mesh</h3>
-            <p>Plane 1 (Apple Silicon M4) + Plane 2 (Windows RTX LAN) + Plane 3 (Vertex Strategic Planning). Partitioned strictly by clearance.</p>
-        </div>
-        <div class="card">
-            <div class="stat" style="color: #00ff88;">±0.0388 ms</div>
-            <h3>Atomics Latency Lock</h3>
-            <p>High-precision warm-worker timing gate eliminates asynchronous execution jitter and prevents timing-channel exfiltration.</p>
-        </div>
-        <div class="card">
-            <div class="stat" style="color: #00ff88;">17 / 17</div>
-            <h3>In-House Test Floor</h3>
-            <p>100% automated test coverage across physical AST parsing, cryptographic attestation, and optimistic CAS concurrency gates.</p>
-        </div>
-    </section>
-
-    <section class="comparison">
-        <table>
-            <thead>
-                <tr>
-                    <th>Feature</th>
-                    <th>Legacy Regex Scanners</th>
-                    <th>XORAS SENTRY</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td class="feature-name">Logic Awareness</td>
-                    <td class="legacy">No (Blind to context)</td>
-                    <td class="xoras">Yes (AST-Deep)</td>
-                </tr>
-                <tr>
-                    <td class="feature-name">Cloud Dependency</td>
-                    <td class="legacy">High (Data upload required)</td>
-                    <td class="xoras">Zero (Fully Local)</td>
-                </tr>
-                <tr>
-                    <td class="feature-name">Hallucination Detection</td>
-                    <td class="legacy">None</td>
-                    <td class="xoras">Schema-Based</td>
-                </tr>
-                <tr>
-                    <td class="feature-name">Audit Speed</td>
-                    <td class="legacy">Linear</td>
-                    <td class="xoras">6x Faster (Parallelized)</td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section class="pricing-section" id="pricing">
-        <h2>Compliance Readiness Offerings</h2>
-        <div class="pricing-grid">
-            <div class="pricing-card">
-                <h3>Core Diagnostic</h3>
-                <p class="desc">Ideal for startups preparing for SOC2/ISO 27001 readiness.</p>
-                <div class="price">$1,499<span> / Flat Fee</span></div>
-                <ul>
-                    <li>1-2 Primary Code Repositories</li>
-                    <li>Automated AST Secret Exposure Check</li>
-                    <li>Remediation Plan (REMEDIATION_PLAN.md)</li>
-                    <li>Signed Cryptographic Verification Seal</li>
-                    <li>24-Hour Express Turnaround</li>
-                </ul>
-                <a href="#live-console" class="btn btn-secondary" style="width: 100%; text-align: center; display: block; border-color: var(--accent); color: var(--accent);">Launch Live Terminal</a>
-            </div>
-            
-            <div class="pricing-card premium">
-                <h3>Institutional Compliance</h3>
-                <p class="desc">Complete hardware-attested compliance audit & swarm integration.</p>
-                <div class="price">SSOT VERIFIED<span> / in-house</span></div>
-                <ul>
-                    <li>Up to 5 Repositories</li>
-                    <li>Secure Enclave TouchID Integration</li>
-                    <li>Automated Pre-Commit Git Hooks</li>
-                    <li>1-Hour Guided Dev Team Onboarding</li>
-                    <li>Dual-attestation Audit Ledgers</li>
-                    <li>48-Hour Priority Turnaround</li>
-                </ul>
-                <a href="https://github.com/aoxendine3/xoras-sentry" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%; text-align: center; display: block;">View Repository</a>
-            </div>
-        </div>
-    </section>
-
-    <div class="footer-cta">
-        <h2>Ready for Resolution?</h2>
-        <p style="margin-bottom: 32px; color: var(--text-dim);">Audit your code before the market audits you.</p>
-        <div class="cta-group">
-            <a href="#live-console" class="btn btn-primary">Start Live Inspection</a>
-        </div>
-        <code style="display: block; margin-top: 24px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace;">npx xoras-sentry .</code>
+  <header>
+    <div class="wrap">
+      <div class="brand">XORAS<span>::</span>SENTRY v2.0.0</div>
+      <nav aria-label="Primary navigation">
+        <a href="#install">Standalone &amp; Install</a>
+        <a href="#editions">All Versions</a>
+        <a href="#gates">5 Gates</a>
+        <a href="#specs">Specifications</a>
+        <a href="https://www.npmjs.com/package/xoras-sentry">npm</a>
+        <a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a>
+      </nav>
     </div>
+  </header>
 
-    <footer class="footer">
-        <p>&copy; 2026 XORAS Institutional Core. All rights reserved. BSL-1.1 License.</p>
-    </footer>
-</div>
+  <main class="wrap">
+    <section class="hero" style="border-top:none;">
+      <img class="banner" src="docs/assets/xoras-sentry-v2-banner.jpg" alt="XORAS Sentry v2.0 — Polyglot AST, Supply-Chain, CI Workflow &amp; SKILL.md Gate" />
+      <div class="pill-row">
+        <span class="pill green">v2.0.0 · MIT OPEN SOURCE</span>
+        <span class="pill sky">STANDALONE FOR MACOS · WINDOWS · LINUX</span>
+        <span class="pill">0 RUNTIME DEPENDENCIES</span>
+        <span class="pill">222 GITLEAKS + 20 NATIVE RULES</span>
+        <span class="pill">100% LOCAL · ZERO EGRESS</span>
+      </div>
+      <h1>Click, drag-and-drop, or run in CI.<br />Catch leaked secrets locally.</h1>
+      <p class="lead">
+        <strong>XORAS Sentry v2.0.0</strong> is a deterministic, zero-dependency static security gate available as a
+        <strong>cross-platform Standalone App</strong> (macOS <code>.dmg</code>, Windows <code>.zip</code>, Linux <code>.tar.gz</code>)
+        alongside our npm CLI, VS Code extension, Homebrew formula, and GitHub Action. Every scan runs strictly on your own hardware and exits non-zero when a rule fails.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install">Install Standalone (Mac / Win / Linux)</a>
+        <a class="btn" href="https://www.npmjs.com/package/xoras-sentry">npm Package (v2.0.0)</a>
+        <a class="btn" href="https://github.com/aoxendine3/xoras-sentry">Inspect Source on GitHub</a>
+        <a class="btn" href="https://github.com/aoxendine3/xoras-sentry/releases">Releases &amp; SHA256SUMS</a>
+      </div>
+    </section>
 
-<!-- Scripting for live interaction (100% Native static execution) -->
-<script>
-    // Set initial global pricing
-    let localPrice = 1.08450;
-    let localBtc = 94284.20;
-    
-    // Generate mock candlesticks array
-    let localChartData = [];
-    for (let i = 0; i < 18; i++) {
-        let change = (Math.random() - 0.5) * 0.0006;
-        let open = localPrice - change;
-        let close = localPrice + change;
-        let high = Math.max(open, close) + Math.random() * 0.0002;
-        let low = Math.min(open, close) - Math.random() * 0.0002;
-        localChartData.push({ open, close, high, low });
-    }
+    <section id="install">
+      <h2>Click, Drag-and-Drop &amp; Install — Every Platform</h2>
+      <p class="sub">Choose your operating system or workflow. Every standalone bundle is MIT-licensed, checksum-verified in <code>SHA256SUMS</code>, and strictly excludes proprietary modules.</p>
 
-    // Generate dynamic candlesticks inside SVG
-    function renderLocalChart() {
-        const svg = document.getElementById('embedded-trading-chart');
-        if (!svg) return;
-        svg.innerHTML = ''; // Clear SVG
-        
-        const w = 680;
-        const h = 290;
-        const len = localChartData.length;
-        const paddingLeft = 40;
-        const paddingRight = 40;
-        const innerW = w - paddingLeft - paddingRight;
-        const colW = innerW / len;
+      <div class="tabs" role="tablist" aria-label="Operating system and install options">
+        <button class="tab active" role="tab" aria-selected="true" data-os="macos">macOS (Drag &amp; Drop .dmg)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="windows">Windows (Click / Drop .zip)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="linux">Linux (Click / Drop .tar.gz)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="cli">Core CLI (npm / npx)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="vscode">VS Code / Cursor (.vsix)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="gha">GitHub Action (CI)</button>
+      </div>
 
-        let minVal = Math.min(...localChartData.map(d => d.low));
-        let maxVal = Math.max(...localChartData.map(d => d.high));
-        let spread = maxVal - minVal;
-        
-        minVal -= spread * 0.1;
-        maxVal += spread * 0.1;
-        spread = maxVal - minVal;
+      <div id="install-panel" class="install-panel" role="tabpanel">
+        <h3>macOS Standalone App (Apple Silicon — Zero Node.js Required)</h3>
+        <div class="install-meta">Artifact: Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg · License: MIT · Runtime: Node SEA + Native Swift WKWebView</div>
+        <ol class="steps-list">
+          <li>Download or build locally (<code>npm run build:mac &amp;&amp; npm run build:standalone</code>) and verify the SHA-256 checksum.</li>
+          <li>Double-click <code>Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg</code> and <strong>drag Xoras Sentry.app into Applications</strong>.</li>
+          <li>Open <strong>Xoras Sentry</strong> from Applications (local ad-hoc builds: right-click → Open on first launch). Scan folders, check full git history, add reversible pre-commit hooks, or launch the local Command Center.</li>
+        </ol>
+        <div class="codebox" id="install-cmd">shasum -a 256 -c SHA256SUMS --ignore-missing
+open dist/standalone/Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg</div>
+        <div class="copy-row">
+          <span style="font-size:13px;color:var(--muted);">Binds strictly to <code>127.0.0.1</code> with 192-bit random session token and Host-header check.</span>
+          <button class="copy-btn" id="copy-btn" type="button">Copy Commands</button>
+        </div>
+      </div>
 
-        function scaleY(val) {
-            return h - ((val - minVal) / spread) * (h - 50) - 25;
+      <noscript>
+        <div class="note-box">
+          <strong>Windows:</strong> Extract <code>Xoras-Sentry-2.0.0-standalone-windows.zip</code>, double-click <code>Launch-Xoras-Sentry.bat</code>, drag any folder onto <code>Scan-Folder-Drop.bat</code>, or run <code>powershell -ExecutionPolicy Bypass -File .\Install-Xoras-Sentry.ps1</code>.<br />
+          <strong>Linux:</strong> Extract <code>Xoras-Sentry-2.0.0-standalone-linux.tar.gz</code>, run <code>./launch.sh</code>, <code>./scan-drop.sh /path/to/repo</code>, or <code>./install-linux.sh</code> for XDG desktop click/drop + CLI installation.
+        </div>
+      </noscript>
+    </section>
+
+    <section id="editions">
+      <h2>All Editions &amp; Versions Side by Side</h2>
+      <p class="sub">XORAS Sentry Standalone sits cleanly alongside our CLI, editor, Homebrew, CI, and commercial Team editions so you can pick the exact footprint your workflow needs.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Edition / Version</th>
+              <th>Best For</th>
+              <th>Platforms</th>
+              <th>Install / Entry</th>
+              <th>License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Xoras Sentry Standalone</strong></td>
+              <td>Click-to-launch local App UI, drag-and-drop folder scanning, reversible hook/workflow setup, built-in Command Center</td>
+              <td>macOS (<code>.dmg</code>, zero Node) · Windows (<code>.zip</code>) · Linux (<code>.tar.gz</code>)</td>
+              <td><code>npm run build:standalone</code> · Drag-drop / <code>Install-Xoras-Sentry.ps1</code> / <code>./install-linux.sh</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Core CLI (<code>xoras-sentry</code>)</strong></td>
+              <td>Zero-dependency terminal audits, git <code>--delta</code> / <code>--history</code>, HTML reports, HMAC-signed receipts</td>
+              <td>macOS, Windows, Linux (Node 18+)</td>
+              <td><code>npx xoras-sentry .</code> or <code>npm i -g xoras-sentry</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Scoped CLI (<code>@xorasprime/secret-sentry</code>)</strong></td>
+              <td>Lightweight scoped pre-commit alias for Next.js &amp; Node teams</td>
+              <td>macOS, Windows, Linux (Node 18+)</td>
+              <td><code>npx @xorasprime/secret-sentry</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>VS Code / Cursor Extension</strong></td>
+              <td>Inline red squiggles as you type across all 222 Gitleaks + native rules; zero key values displayed</td>
+              <td>VS Code, Cursor, VSCodium, Windsurf</td>
+              <td><code>npm run build:vscode</code> → <code>code --install-extension *.vsix</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Homebrew Formula</strong></td>
+              <td>SHA-256 pinned local Homebrew tap formula for exact <code>xoras-sentry@2.0.0</code> tarball</td>
+              <td>macOS, Linuxbrew</td>
+              <td><code>packaging/homebrew/xoras-sentry.rb</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>GitHub Action</strong></td>
+              <td>Composite SHA-pinned PR/push gate + optional HMAC boundary certificates</td>
+              <td>GitHub Actions Runners</td>
+              <td><code>uses: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963</code></td>
+              <td><strong>MIT</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Xoras Sentry Team</strong></td>
+              <td>Enterprise 12-view Command Center, Malware Shield, operator-triggered live-key verification, Ed25519 + SHA-256 PDF/JSON audit packs</td>
+              <td>macOS, Windows, Linux</td>
+              <td>Separate commercial product (<em>Coming Soon</em>; strictly excluded from MIT bundles)</td>
+              <td><strong>Proprietary</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="gates">
+      <h2>Five Deterministic Security Gates</h2>
+      <p class="sub">Every edition shares the same deterministic core scanner with zero outbound network calls.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>01 · AST Env Boundary</h3>
+          <p>Vendored Acorn AST catches <code>process.env</code> access, destructuring, and split-token concatenation inside Next.js <code>'use client'</code> modules and validates against <code>.sentry-schema.json</code>.</p>
+        </div>
+        <div class="card">
+          <h3>02 · 222 + 20 Secret Engine</h3>
+          <p>Runs all <strong>222 Gitleaks v8.30.1</strong> rules + <strong>20 native patterns</strong> + Shannon entropy (<code>&gt; 4.2</code> bits) across JS/TS, Python, Go, Rust, C/C++, Zig, Shell, YAML, JSON, and PEM files.</p>
+        </div>
+        <div class="card">
+          <h3>03 · Supply-Chain Audit</h3>
+          <p>Inspects <code>package.json</code>, <code>.npmrc</code>, and lockfiles for malicious <code>preinstall</code>/<code>postinstall</code> shell pipes, typosquats, and unpinned external tarball URLs.</p>
+        </div>
+        <div class="card">
+          <h3>04 · NIST SSDF CI Gate</h3>
+          <p>Audits <code>.github/workflows/*.yml</code> for unpinned third-party actions (requiring 40-char commit SHAs) and dangerous <code>pull_request_target</code> configurations.</p>
+        </div>
+        <div class="card">
+          <h3>05 · Skill &amp; Stub Integrity</h3>
+          <p>Audits <code>SKILL.md</code> manifests and detects unmaterialized macOS APFS <code>SF_DATALESS</code> cloud stubs so evicted files are never silently skipped.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs">
+      <h2>Technical Specifications &amp; Security Invariants</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Specification</th><th>Verified Architecture &amp; Bounds</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Runtime Dependencies</td><td><code>0</code> — Acorn &amp; acorn-walk vendored directly in <code>packages/core/vendor/</code></td></tr>
+            <tr><td>Detection Rules</td><td><code>222</code> Gitleaks v8.30.1 rules (MIT) + <code>20</code> native patterns + Shannon entropy (&gt; 4.2 bits)</td></tr>
+            <tr><td>ReDoS Resilience</td><td>Bounded <code>4,096</code>-byte window with <code>256</code>-byte overlap; verified &lt; 50 ms on 120 KB single-line inputs</td></tr>
+            <tr><td>Standalone Server Isolation</td><td>Strictly <code>127.0.0.1</code> ephemeral port, Host-header DNS-rebinding guard (HTTP 421), 192-bit timing-safe session token, strict CSP</td></tr>
+            <tr><td>Cryptographic Receipts</td><td><code>xoras.sentry.receipt.v2</code> — canonical SHA-256 Merkle root + HMAC-SHA256, <code>O_NOFOLLOW</code> symlink defense</td></tr>
+            <tr><td>Exit Codes</td><td><code>0</code> on pass · <code>1</code> on any finding or fail-closed error</td></tr>
+            <tr><td>Known Limitations</td><td>Static single-file AST + polyglot regex/entropy; does not perform whole-program inter-procedural alias taint tracking. Local macOS <code>.dmg</code> builds are ad-hoc signed until Developer ID notarization; Windows/Linux portable bundles require Node 18+.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:26px;">
+        <h3 style="font-size:0.95rem;font-family:var(--mono);color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Discoverability Tags</h3>
+        <div class="tags-cloud">
+          <span class="tag-chip">#xoras-sentry</span>
+          <span class="tag-chip">#secret-scanner</span>
+          <span class="tag-chip">#secrets-detection</span>
+          <span class="tag-chip">#ast-security</span>
+          <span class="tag-chip">#static-analysis</span>
+          <span class="tag-chip">#sast</span>
+          <span class="tag-chip">#devsecops</span>
+          <span class="tag-chip">#supply-chain-security</span>
+          <span class="tag-chip">#github-actions</span>
+          <span class="tag-chip">#nist-ssdf</span>
+          <span class="tag-chip">#pre-commit</span>
+          <span class="tag-chip">#gitleaks</span>
+          <span class="tag-chip">#local-first</span>
+          <span class="tag-chip">#zero-telemetry</span>
+          <span class="tag-chip">#zero-dependency</span>
+          <span class="tag-chip">#standalone-app</span>
+          <span class="tag-chip">#nextjs-security</span>
+          <span class="tag-chip">#polyglot</span>
+          <span class="tag-chip">#cross-platform</span>
+          <span class="tag-chip">#agent-security</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>© 2026 XORAS Systems · MIT License (Core, CLI, Standalone, VS Code, Action) · <a href="https://www.npmjs.com/package/xoras-sentry">xoras-sentry@2.0.0</a></div>
+    <div><a href="https://github.com/aoxendine3/xoras-sentry">GitHub</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/docs/TECHNICAL_SPEC.md">Technical Spec</a></div>
+  </footer>
+
+  <script>
+    (function () {
+      const PANELS = {
+        macos: {
+          title: 'macOS Standalone App (Apple Silicon — Zero Node.js Required)',
+          meta: 'Artifact: Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg · License: MIT · Runtime: Node SEA + Native Swift WKWebView',
+          steps: [
+            'Download or build locally (<code>npm run build:mac &amp;&amp; npm run build:standalone</code>) and verify the SHA-256 checksum.',
+            'Double-click <code>Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg</code> and <strong>drag Xoras Sentry.app into Applications</strong>.',
+            'Open <strong>Xoras Sentry</strong> from Applications (local ad-hoc builds: right-click → Open on first launch). Scan folders, inspect git history, install reversible hooks, or open the local Command Center.'
+          ],
+          cmd: 'shasum -a 256 -c SHA256SUMS --ignore-missing\nopen dist/standalone/Xoras-Sentry-2.0.0-standalone-macos-arm64.dmg',
+          note: 'Binds strictly to <code>127.0.0.1</code> with 192-bit random session token and Host-header check.'
+        },
+        windows: {
+          title: 'Windows Standalone Bundle (x64 / arm64 — Click, Drag-and-Drop & One-Click Install)',
+          meta: 'Artifact: Xoras-Sentry-2.0.0-standalone-windows.zip · License: MIT · Prerequisite: Node.js 18+ (zero npm install)',
+          steps: [
+            'Verify SHA-256 checksum and right-click <code>Xoras-Sentry-2.0.0-standalone-windows.zip</code> → <strong>Extract All</strong>.',
+            '<strong>Click to launch UI:</strong> Double-click <code>Launch-Xoras-Sentry.bat</code> · <strong>Drag-and-drop scan:</strong> drop any project folder onto <code>Scan-Folder-Drop.bat</code>.',
+            '<strong>One-click install (Shortcuts + CLI PATH):</strong> Run <code>Install-Xoras-Sentry.ps1</code>. Uninstall cleanly anytime via <code>Uninstall-Xoras-Sentry.ps1</code>.'
+          ],
+          cmd: 'certutil -hashfile Xoras-Sentry-2.0.0-standalone-windows.zip SHA256\npowershell -ExecutionPolicy Bypass -File .\\Install-Xoras-Sentry.ps1',
+          note: 'Installs into <code>%LOCALAPPDATA%\\XorasSentry</code> with Desktop &amp; Start Menu click/drop shortcuts and reversible uninstaller.'
+        },
+        linux: {
+          title: 'Linux Standalone Bundle (Ubuntu, Debian, Fedora, Arch, WSL2)',
+          meta: 'Artifact: Xoras-Sentry-2.0.0-standalone-linux.tar.gz · License: MIT · Prerequisite: Node.js 18+',
+          steps: [
+            'Verify SHA-256 checksum and extract <code>Xoras-Sentry-2.0.0-standalone-linux.tar.gz</code>.',
+            '<strong>Run portably:</strong> execute <code>./launch.sh</code> for the local App UI or <code>./scan-drop.sh /path/to/repo</code> for an instant audit.',
+            '<strong>One-click install:</strong> run <code>./install-linux.sh</code> to link <code>~/.local/bin/xoras-sentry</code> and register an XDG <code>.desktop</code> launcher supporting click and folder drag-and-drop (<code>%F</code>).'
+          ],
+          cmd: 'sha256sum -c SHA256SUMS --ignore-missing\ntar -xzf Xoras-Sentry-2.0.0-standalone-linux.tar.gz\ncd Xoras-Sentry-2.0.0-standalone-linux && ./install-linux.sh',
+          note: 'Refuses symlink traps; uninstall cleanly anytime with <code>~/.local/share/xoras-sentry/uninstall-linux.sh</code>.'
+        },
+        cli: {
+          title: 'Core CLI (npm / npx — macOS, Windows & Linux)',
+          meta: 'Package: xoras-sentry@2.0.0 · License: MIT · Runtime Dependencies: 0',
+          steps: [
+            'Run immediately in any repository with <code>npx xoras-sentry .</code> or install globally.',
+            'Use <code>--delta</code> for pre-commit speed, <code>--history</code> for git history, <code>--html</code> for escaped reports, and <code>--sign</code> / <code>--verify</code> for HMAC-SHA256 Merkle receipts.'
+          ],
+          cmd: 'npx xoras-sentry . --secrets-only\nnpm install -g xoras-sentry\nxoras-sentry . --history --html',
+          note: 'Exits <code>0</code> on clean pass and <code>1</code> on any finding so scripts and hooks fail closed.'
+        },
+        vscode: {
+          title: 'VS Code / Cursor / VSCodium / Windsurf Extension (.vsix)',
+          meta: 'Artifact: xoras-sentry-vscode-0.1.0.vsix · Extension ID: xoras.xoras-sentry · License: MIT',
+          steps: [
+            'Build locally with <code>RELEASE=1 npm run build:vscode</code> or grab the verified <code>.vsix</code> from <code>dist/standalone/</code>.',
+            'Install directly into VS Code, Cursor, VSCodium, or Windsurf — underlines secrets as you type using all 222 Gitleaks + Sentry Native rules without ever displaying key values.'
+          ],
+          cmd: 'RELEASE=1 npm run build:vscode\ncode --install-extension dist/standalone/xoras-sentry-vscode-0.1.0.vsix',
+          note: 'Works in untrusted workspaces; 100% offline with zero telemetry.'
+        },
+        gha: {
+          title: 'GitHub Actions Composite Gate (SHA-Pinned)',
+          meta: 'Action: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963 · License: MIT',
+          steps: [
+            'Add a SHA-pinned step to your workflow under <code>.github/workflows/xoras-sentry.yml</code> with <code>contents: read</code> least-privilege permissions.',
+            'Optionally enable signed HMAC boundary certificates via <code>action/boundary_gate.cjs</code>.'
+          ],
+          cmd: '- uses: aoxendine3/xoras-sentry@49868acb6dff866ed9385e890c1ef9cc7b95d963 # v2.0.0\n  with:\n    target_path: .\n    fail_on_secrets: \'true\'',
+          note: 'Enforces NIST SSDF workflow pinning across your own repository too.'
         }
+      };
 
-        let pathD = "";
-        localChartData.forEach((d, idx) => {
-            const cx = paddingLeft + (idx * colW) + (colW / 2);
-            const cy = scaleY(d.close);
-            
-            if (idx === 0) {
-                pathD = `M ${cx} ${cy}`;
-            } else {
-                pathD += ` L ${cx} ${cy}`;
-            }
+      const panel = document.getElementById('install-panel');
+      const tabs = document.querySelectorAll('.tab');
 
-            const color = d.close >= d.open ? '#00ff88' : '#ff007f';
-            const glow = d.close >= d.open ? 'rgba(0, 255, 136, 0.3)' : 'rgba(255, 0, 127, 0.3)';
-
-            // Draw wicks
-            const wick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            wick.setAttribute('x1', cx);
-            wick.setAttribute('y1', scaleY(d.high));
-            wick.setAttribute('x2', cx);
-            wick.setAttribute('y2', scaleY(d.low));
-            wick.setAttribute('stroke', color);
-            wick.setAttribute('stroke-width', '1.5');
-            svg.appendChild(wick);
-
-            // Draw body
-            const candleY = Math.min(scaleY(d.open), scaleY(d.close));
-            const candleH = Math.max(2, Math.abs(scaleY(d.open) - scaleY(d.close)));
-            
-            const body = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            body.setAttribute('x', cx - (colW * 0.3));
-            body.setAttribute('y', candleY);
-            body.setAttribute('width', colW * 0.6);
-            body.setAttribute('height', candleH);
-            body.setAttribute('fill', color);
-            body.setAttribute('rx', '2');
-            body.setAttribute('style', `filter: drop-shadow(0 0 4px ${glow}); cursor: pointer;`);
-            
-            body.addEventListener('mouseenter', (e) => {
-                const tooltip = document.getElementById('embedded-chart-tooltip');
-                tooltip.style.display = 'block';
-                tooltip.style.left = `${e.clientX - 100}px`;
-                tooltip.style.top = `${e.clientY - 120}px`;
-                tooltip.innerHTML = `
-                    <div>O: ${d.open.toFixed(5)}</div>
-                    <div>H: ${d.high.toFixed(5)}</div>
-                    <div>L: ${d.low.toFixed(5)}</div>
-                    <div style="color: ${color}">C: ${d.close.toFixed(5)}</div>
-                `;
+      function bindCopy(cmdText) {
+        const btn = document.getElementById('copy-btn');
+        if (!btn) return;
+        btn.onclick = function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmdText).then(function () {
+              btn.textContent = 'Copied';
+              setTimeout(function () { btn.textContent = 'Copy Commands'; }, 1600);
             });
-            
-            body.addEventListener('mouseleave', () => {
-                document.getElementById('embedded-chart-tooltip').style.display = 'none';
-            });
+          }
+        };
+      }
 
-            svg.appendChild(body);
+      function render(osKey) {
+        const p = PANELS[osKey] || PANELS.macos;
+        panel.innerHTML =
+          '<h3>' + p.title + '</h3>' +
+          '<div class="install-meta">' + p.meta + '</div>' +
+          '<ol class="steps-list">' + p.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+          '<div class="codebox" id="install-cmd"></div>' +
+          '<div class="copy-row">' +
+            '<span style="font-size:13px;color:var(--muted);">' + p.note + '</span>' +
+            '<button class="copy-btn" id="copy-btn" type="button">Copy Commands</button>' +
+          '</div>';
+        document.getElementById('install-cmd').textContent = p.cmd;
+        bindCopy(p.cmd);
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          tabs.forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
+          t.classList.add('active');
+          t.setAttribute('aria-selected', 'true');
+          render(t.dataset.os);
         });
-    }
+      });
 
-    // Live prices ticker simulations
-    setInterval(() => {
-        let change = (Math.random() - 0.5) * 0.00008;
-        localPrice += change;
-        localBtc += (Math.random() - 0.5) * 8.5;
-        
-        const btcEl = document.getElementById('local-btc');
-        const eurEl = document.getElementById('local-eur');
-        if (btcEl) btcEl.innerText = localBtc.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (eurEl) {
-            eurEl.innerText = localPrice.toFixed(5);
-            eurEl.style.color = change >= 0 ? "#00ff88" : "#ff007f";
-        }
-        
-        const buyLbl = document.getElementById('local-buy-lbl');
-        const sellLbl = document.getElementById('local-sell-lbl');
-        if (buyLbl) buyLbl.innerText = (localPrice + 0.00006).toFixed(5);
-        if (sellLbl) sellLbl.innerText = (localPrice - 0.00006).toFixed(5);
-
-        let latest = localChartData[localChartData.length - 1];
-        if (latest) {
-            latest.close = localPrice;
-            latest.high = Math.max(latest.high, localPrice);
-            latest.low = Math.min(latest.low, localPrice);
-        }
-        
-        renderLocalChart();
-    }, 1200);
-
-    // Dynamic SVD Early-Exit Calculations
-    function adjustLocalExit(val) {
-        const lbl = document.getElementById('local-slider-lbl');
-        if (lbl) lbl.innerText = `Layer ${val}`;
-        
-        let maxLayers = 80;
-        let ratio = (maxLayers - val) / (maxLayers - 20);
-        
-        let vramSavedGb = (ratio * 15.6).toFixed(2);
-        let latencySavedPct = (ratio * 48.0).toFixed(1);
-        
-        const vramEl = document.getElementById('local-vram');
-        const speedEl = document.getElementById('local-speed');
-        if (vramEl) vramEl.innerText = `${vramSavedGb} GB`;
-        if (speedEl) speedEl.innerText = `${latencySavedPct}%`;
-
-        if (val < 35) {
-            logLocalTerminal(`[WARNING] SVD exit set to highly aggressive Layer ${val}. Reasoning decay threshold exceeded!`, 'warn');
-        } else {
-            logLocalTerminal(`[CONFIG] Adjusted exit constraint mapping to Layer ${val}. Calculating SVD Spectral Entropy...`, 'info');
-        }
-    }
-
-    // Logger Terminal logic
-    function logLocalTerminal(text, type = 'normal') {
-        const terminal = document.getElementById('local-terminal');
-        if (!terminal) return;
-        
-        const line = document.createElement('div');
-        line.style.color = type === 'success' ? '#00ff88' : type === 'info' ? '#00f2ff' : type === 'warn' ? '#ffd700' : 'var(--text-dim)';
-        line.style.marginBottom = '4px';
-        
-        const timestamp = new Date().toLocaleTimeString();
-        line.innerText = `[${timestamp}] ${text}`;
-        
-        terminal.appendChild(line);
-        terminal.scrollTop = terminal.scrollHeight;
-    }
-
-    // Initialize terminal starting output
-    setTimeout(() => {
-        logLocalTerminal("Initializing Verifiable Compliance Agent swarm...", 'info');
-        logLocalTerminal("Local secure enclave attestation signed successfully.", 'success');
-        logLocalTerminal("WAL Telemetry ledger running in high-throughput mode.", 'info');
-        logLocalTerminal("AST parsed code models cleanly loaded inside RISC-V sandbox.", 'info');
-        logLocalTerminal("De-identification filters fully compiled (PII scrub active).", 'success');
-    }, 100);
-
-    const localScannerSentences = [
-        "Running AST structural scan on trading bot compilation scripts...",
-        "Checking variables for static API-key signatures...",
-        "Gradient differential privacy limits checked: Nominal. Entropy = 1.34.",
-        "k-anonymity proof constructed successfully (Disk Writes = 0).",
-        "Signed Attestation JWS compact seal generated cleanly.",
-        "Verifying sequence parameters for adversarial logprobs Outliers..."
-    ];
-
-    setInterval(() => {
-        let phrase = localScannerSentences[Math.floor(Math.random() * localScannerSentences.length)];
-        logLocalTerminal(`[AUDIT] ${phrase}`, Math.random() > 0.85 ? 'success' : 'normal');
-    }, 5000);
-
-    // Interactive Local Buy / Sell Triggers
-    function runLocalTrade(type) {
-        const price = type === 'BUY' ? (localPrice + 0.00006) : (localPrice - 0.00006);
-        
-        logLocalTerminal(`[TRADE TRIGGER] Initiating ${type} order at ${price.toFixed(5)}. Requesting attestation seal...`, 'info');
-        
-        setTimeout(() => {
-            logLocalTerminal(`[CLARA] Client records scrubbed. Hashed address parsed cleanly.`, 'success');
-        }, 300);
-
-        setTimeout(() => {
-            logLocalTerminal(`[XORAS] zkVM proof generated successfully. Receipt commitment committed.`, 'success');
-            
-            const ledger = document.getElementById('local-ledger');
-            if (ledger) {
-                const item = document.createElement('div');
-                item.style.display = 'flex';
-                item.style.justify = 'space-between';
-                item.style.alignItems = 'center';
-                item.style.padding = '8px 12px';
-                item.style.background = 'rgba(255,255,255,0.02)';
-                item.style.border = '1px solid rgba(255,255,255,0.04)';
-                item.style.borderRadius = '6px';
-                item.style.fontSize = '11px';
-                
-                const color = type === 'BUY' ? '#00ff88' : '#ff007f';
-                item.innerHTML = `
-                    <div style="display: flex; gap: 8px;">
-                        <span style="color: ${color}; font-weight: 700; font-family: 'IBM Plex Mono', monospace;">${type}</span>
-                        <span style="color: var(--text-dim);">0.10 Lots</span>
-                        <span style="font-family: 'IBM Plex Mono', monospace;">${price.toFixed(5)}</span>
-                    </div>
-                    <span style="font-family: 'IBM Plex Mono', monospace; color: #00ff88;">[VERIFIED]</span>
-                `;
-                ledger.insertBefore(item, ledger.firstChild);
-            }
-            
-            let latest = localChartData[localChartData.length - 1];
-            if (latest) {
-                latest.close = price;
-                latest.high = Math.max(latest.high, price);
-                latest.low = Math.min(latest.low, price);
-            }
-            renderLocalChart();
-        }, 750);
-    }
-
-    // Initialize chart
-    setTimeout(renderLocalChart, 500);
-</script>
-
+      bindCopy(PANELS.macos.cmd);
+    })();
+  </script>
 </body>
 </html>

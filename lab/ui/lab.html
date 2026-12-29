@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentry Lab — test build</title>
+<link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+<div class="testbar" role="note">TEST BUILD · local only · not published · not a release of xoras-sentry or @xorasprime/secret-sentry</div>
+<header>
+  <h1><a href="/" style="color:inherit;text-decoration:none;opacity:.6;font-weight:500" title="Back to the Command Center">← Command Center</a> · Sentry Lab <span class="tag">test build</span></h1>
+  <form id="scanForm" class="scan">
+    <label for="target">Folder to scan</label>
+    <input id="target" name="target" spellcheck="false" autocomplete="off">
+    <button id="runBtn" type="submit">Run scan</button>
+  </form>
+</header>
+<main>
+  <section class="graph card">
+    <div class="cardhead"><h2>Pipeline</h2><span class="hint">Drag to rotate · pinch or ⌘-scroll to zoom · click a stage · double-click to reset</span></div>
+    <div id="graph" class="graphview" aria-label="3D pipeline graph"></div>
+    <div id="stageDetail" class="stagedetail" aria-live="polite">Run a scan to light up the pipeline.</div>
+  </section>
+  <section class="card">
+    <div class="cardhead"><h2>Result</h2><span id="status" class="pill">idle</span></div>
+    <dl id="summary" class="kv"></dl>
+  </section>
+  <section class="card">
+    <div class="cardhead"><h2>Receipt &amp; reproducibility</h2></div>
+    <dl id="receipt" class="kv"></dl>
+  </section>
+  <section class="card">
+    <div class="cardhead"><h2>Detection quality (fixture set)</h2></div>
+    <div id="quality"></div>
+  </section>
+  <section class="card">
+    <div class="cardhead"><h2>DART cage lattice</h2><button id="dartBtn" type="button">Run DART stage</button></div>
+    <div id="dart"></div>
+  </section>
+  <section class="card wide">
+    <div class="cardhead"><h2>Findings</h2><span class="hint">File, line and rule only. Secret values never leave the scanner.</span></div>
+    <div id="findings" class="tablewrap"></div>
+  </section>
+  <section class="card">
+    <div class="cardhead"><h2>Versions</h2></div>
+    <dl id="versions" class="kv"></dl>
+  </section>
+  <section class="card wide">
+    <div class="cardhead"><h2>Rules</h2><span id="rulesHash" class="hint"></span></div>
+    <div id="rules" class="tablewrap"></div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
