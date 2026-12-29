@@ -2,10 +2,26 @@
  * AST node analysis and trace generation (null-safe for AST and lexical fallback nodes).
  */
 
-// Reports never carry a secret: any long token-like run is cut to its first 4 characters.
+// A finding never carries a secret's full value: reports get shared, attached to
+// tickets and uploaded from CI, so a full value in a report is a second leak.
 const TOKEN_RUN = /[A-Za-z0-9+/_\-=.:@%~]{16,}/g;
+const MASKABLE = /[A-Za-z0-9+/=_.-]{12,}/g;
+
 function redact(text) {
-    return String(text).replace(TOKEN_RUN, (t) => `${t.slice(0, 4)}…[${t.length} chars redacted]`);
+    return String(text ?? '').replace(TOKEN_RUN, (t) => `${t.slice(0, 4)}…[${t.length} chars redacted]`);
+}
+
+function maskValue(value) {
+    const s = String(value ?? '');
+    if (s.length < 12) return '****';
+    return `${s.slice(0, 4)}…${s.slice(-4)}`;
+}
+
+function maskContext(context, value) {
+    let out = String(context || '');
+    const v = String(value ?? '');
+    if (v.length >= 4) out = out.split(v).join(maskValue(v));
+    return out.replace(MASKABLE, (tok) => (tok.includes('…') ? tok : maskValue(tok)));
 }
 
 function getTrace(node, context = '') {
@@ -24,7 +40,7 @@ function getTrace(node, context = '') {
             break;
         }
         case 'Literal':
-            description = `Static value detected: '${redact(safeNode.value ?? '')}'.`;
+            description = `Static value detected: '${maskValue(safeNode.value)}'.`;
             break;
         case 'Property': {
             const keyName = (safeNode.key && (safeNode.key.name || safeNode.key.value)) || 'property';
@@ -35,7 +51,7 @@ function getTrace(node, context = '') {
             description = `AST Node Type: ${type}`;
     }
 
-    const ctxStr = redact(context || '');
+    const ctxStr = type === 'Literal' ? maskContext(context, safeNode.value) : String(context || '');
     return {
         type,
         location: start,
@@ -44,4 +60,4 @@ function getTrace(node, context = '') {
     };
 }
 
-module.exports = { getTrace, redact };
+module.exports = { getTrace, maskValue, redact };
