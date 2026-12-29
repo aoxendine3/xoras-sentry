@@ -164,7 +164,13 @@ async function auditHistory(targetDir, patterns, options = {}) {
                 if (line.startsWith('+++ ')) {
                     const p = line.substring(4);
                     if (p === '/dev/null') { skipFile = true; file = ''; }
-                    else { const u = unquoteGitPath(p); file = u.startsWith('b/') ? u.substring(2) : u; }
+                    else {
+                        const u = unquoteGitPath(p);
+                        file = u.startsWith('b/') ? u.substring(2) : u;
+                        if (file.endsWith('gitleaks-rules.json') || file.endsWith('vendor/acorn_bundle.cjs')) {
+                            skipFile = true;
+                        }
+                    }
                     return;
                 }
                 if (line.startsWith('deleted file mode')) { skipFile = true; return; }

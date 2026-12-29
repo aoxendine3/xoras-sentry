@@ -304,7 +304,16 @@ async function readStream(res, onEvent) {
 }
 async function openCC(btn) {
   if (btn) { btn.disabled = true; btn.textContent = 'Opening…'; }
-  try { await api('/api/command-center', {}); if (btn) btn.textContent = 'Opened in your browser'; } catch (e) { err(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Open the Command Center'; } }
+  try {
+    await api('/api/command-center', {});
+    if (btn) {
+      btn.textContent = 'Opened in your browser';
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Open Command Center'; }, 1800);
+    }
+  } catch (e) {
+    err(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = 'Open the Command Center'; }
+  }
 }
 
 function defaultPicks() {

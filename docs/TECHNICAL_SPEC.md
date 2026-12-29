@@ -1,6 +1,6 @@
-# XORAS SENTRY // TECHNICAL SPECIFICATION (`v2.0.0`)
+# XORAS SENTRY // TECHNICAL SPECIFICATION (`v2.0.2`)
 
-**Status:** Production Baseline (`v2.0.0`) · **Runtime Dependencies:** `0` · **License:** MIT (Core, CLI, Standalone, Action, VS Code Extension)
+**Status:** Production Baseline (`v2.0.2`) · **Runtime Dependencies:** `0` · **License:** MIT (Core, CLI, Standalone, Action, VS Code Extension)
 
 ---
 

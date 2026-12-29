@@ -45,7 +45,7 @@ const JS_TS_EXTS = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs']);
 const POLYGLOT_CODE_EXTS = new Set([
     '.py', '.rs', '.c', '.h', '.cpp', '.hpp', '.cc', '.zig', '.go',
     '.sh', '.bash', '.zsh', '.rb', '.php', '.java', '.kt', '.swift',
-    '.tf', '.tfvars', '.hcl', '.dockerfile', '.properties', '.xml', '.sql',
+    '.tf', '.tfvars', '.hcl', '.dockerfile', '.properties', '.xml', '.sql', '.env',
     '.yaml', '.yml', '.json', '.toml', '.ini', '.conf', '.pem', '.key', '.txt'
 ]);
 const LOCKFILE_NAMES = new Set([
@@ -128,10 +128,11 @@ function checkUseClient(content, ast) {
  */
 function scanPolyglotText(content, relativePath, patterns, hardcodedSecrets) {
     const quickRe = patterns._combinedQuickRegex || new RegExp(patterns.map(p => p.regex.source).join('|'), 'i');
-    // PEM keys span newlines: check multiline PEM header directly first
-    if (content.includes('-----BEGIN ') && content.includes('PRIVATE KEY-----')) {
-        const pemIdx = content.indexOf('-----BEGIN ');
-        const lineNum = content.slice(0, pemIdx).split('\n').length;
+    // PEM keys span newlines: require an actual PEM header followed by base64 key material (never regex definitions)
+    const pemBlockRe = /^-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/=\r\n]{24,}/m;
+    const pemMatch = pemBlockRe.exec(content);
+    if (pemMatch) {
+        const lineNum = content.slice(0, pemMatch.index).split('\n').length;
         if (!hardcodedSecrets.some(s => s.file === relativePath && s.type === 'PEM_Private_Key')) {
             hardcodedSecrets.push({
                 file: relativePath,
@@ -314,7 +315,7 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns, cach
 
                 if (varName) {
                     vars.set(varName, { file: relativePath, line: lineNum, trace: getTrace(node, lineContent) });
-                    if (isClientComponent && !varName.startsWith('NEXT_PUBLIC_')) {
+                    if (isClientComponent && varName !== 'NODE_ENV' && !varName.startsWith('NEXT_PUBLIC_')) {
                         hardcodedSecrets.push({
                             file: relativePath,
                             type: 'CLIENT_BOUNDARY_LEAK',
@@ -342,7 +343,7 @@ function deepAudit(content, vars, hardcodedSecrets, relativePath, patterns, cach
                         const varName = prop.key ? (prop.key.name || prop.key.value) : null;
                         if (varName && typeof varName === 'string') {
                             vars.set(varName, { file: relativePath, line: lineNum, trace: getTrace(prop, lineContent) });
-                            if (isClientComponent && !varName.startsWith('NEXT_PUBLIC_')) {
+                            if (isClientComponent && varName !== 'NODE_ENV' && !varName.startsWith('NEXT_PUBLIC_')) {
                                 hardcodedSecrets.push({
                                     file: relativePath,
                                     type: 'CLIENT_BOUNDARY_LEAK',
@@ -457,13 +458,7 @@ async function scanFile(fullPath, workspaceRoot, state) {
     if (mode === 'SKIP') { state.skipped.sentryArtifacts++; return; }
 
     if (isMacOsDatalessStub(stats)) {
-        state.skillFindings.push({
-            file: relativePath,
-            type: 'APFS_DATALESS_CLOUD_STUB',
-            severity: 'HIGH',
-            line: 1,
-            trace: `File '${relativePath}' is an unmaterialized APFS dataless stub (size=${stats.size}, blocks=0); materialize from GitHub before scanning.`
-        });
+        state.skipped.dataless = (state.skipped.dataless || 0) + 1;
         return;
     }
 

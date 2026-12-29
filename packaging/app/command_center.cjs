@@ -17,7 +17,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { killProcessTree } = require('./platform.cjs');
 
-const UI_FILES = ['index.html', 'cc.css', 'cc.js', 'constellation.js', 'vendor/three.module.min.js', 'vendor/three.LICENSE'];
+const UI_FILES = ['index.html', 'cc.css', 'cc.js', 'constellation.js', 'lab.html', 'lab.css', 'app.js', 'graph3d.js', 'vendor/three.module.min.js', 'vendor/three.LICENSE'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.LICENSE': 'text/plain; charset=utf-8' };
 const LAB_UI = path.resolve(__dirname, '../../lab/ui');
 
@@ -50,6 +50,7 @@ function safeEqual(a, b) {
 
 function createCommandCenter(opts = {}) {
     const cc = require('../../lab/command.cjs');
+    const engine = require('../../lab/engine.cjs');
     const token = crypto.randomBytes(24).toString('hex');
     const home = opts.home || os.homedir();
     const inflight = new Map();
@@ -112,7 +113,19 @@ function createCommandCenter(opts = {}) {
                     label: 'Xoras Sentry Command Center',
                     versions: { 'xoras-sentry': opts.version || 'dev', lab: 'app' },
                     defaultTarget: opts.defaultTarget || home,
+                    rules: engine.rules(),
+                    dart: engine.dartInfo(),
                 });
+            }
+            if (req.method === 'POST' && url.pathname === '/api/scan') {
+                const { target } = await readBody(req);
+                if (!target || !cc.allowedDir(target)) return send(res, 400, { error: 'target must be an existing directory inside your home folder' });
+                return send(res, 200, await engine.runScan(path.resolve(target)));
+            }
+            if (req.method === 'POST' && url.pathname === '/api/dart') {
+                const info = engine.dartInfo();
+                if (!info.present) return send(res, 200, { ok: false, skipped: true, summary: 'DART cage lattice suite is only present in the full SSOT developer repo.' });
+                return send(res, 200, await engine.runDart());
             }
             if (req.method === 'GET' && url.pathname === '/api/dirs') {
                 try { return send(res, 200, cc.listDirs(url.searchParams.get('path') || home)); } catch (e) { return send(res, 400, { error: e.message }); }
@@ -129,7 +142,7 @@ function createCommandCenter(opts = {}) {
             }
             if (req.method === 'POST' && url.pathname === '/api/demo-repo') return send(res, 200, cc.demoRepo());
             if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
-                const rel = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+                const rel = url.pathname === '/' ? 'index.html' : (url.pathname === '/lab' || url.pathname === '/lab/' ? 'lab.html' : url.pathname.replace(/^\/+/, ''));
                 const body = uiFile(rel);
                 if (!body) return send(res, 404, { error: 'not found' });
                 const ext = rel.endsWith('.LICENSE') ? '.LICENSE' : path.extname(rel);

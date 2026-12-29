@@ -11,7 +11,7 @@ const CLI_PATH = path.resolve(__dirname, '../bin/xoras-sentry.cjs');
 test('v2.0.0 CLI fails closed on nonexistent directory and prints non-empty help/version', () => {
     const ver = spawnSync(process.execPath, [CLI_PATH, '--version'], { encoding: 'utf8' });
     assert.equal(ver.status, 0);
-    assert.match(ver.stdout, /xoras-sentry v2\.0\.0/);
+    assert.match(ver.stdout, /xoras-sentry v2\.0\.\d+/);
 
     const help = spawnSync(process.execPath, [CLI_PATH, '--help'], { encoding: 'utf8' });
     assert.equal(help.status, 0);

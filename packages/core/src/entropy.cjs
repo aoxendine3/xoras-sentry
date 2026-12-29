@@ -22,8 +22,10 @@ function calculateEntropy(str) {
  * Constrained by syntax heuristics to avoid false positives on SVGs, CSS classes, and UUIDs.
  */
 function auditEntropy(content, relativePath, hardcodedSecrets) {
-    // Targeted Regex: Only evaluate entropy when string is assigned to or keyed by credential-related tokens
-    const assignmentRegex = /(?:key|secret|token|password|auth|credential|api|private|hash|signature)[\w\s.:='"]{0,30}['"]([a-zA-Z0-9+/=_!@#$%^&*~.-]{24,100})['"]/gi;
+    // Targeted Regex: Only evaluate entropy when string is assigned to credential-related keys (never hashes/digests)
+    const assignmentRegex = /(?:api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|private[_-]?key|password|passwd|credential|bearer)[\w\s.:='"]{0,24}['"]([a-zA-Z0-9+/=_!@#$%^&*~.-]{24,100})['"]/gi;
+    const pureHexHashRe = /^[0-9a-f]{32,128}$/i;
+    const sriHashRe = /^sha(?:256|384|512)-[A-Za-z0-9+/=]{32,}$/;
     let match;
 
     const lines = content.split('\n');
@@ -35,19 +37,21 @@ function auditEntropy(content, relativePath, hardcodedSecrets) {
 
         while ((match = assignmentRegex.exec(line)) !== null) {
             const str = match[1];
-            // Exclude common file paths, URLs, and CSS definitions
+            // Exclude common file paths, URLs, CSS definitions, pure hex digests, and SRI hashes
             if (str.includes('/') || str.includes('\\') || str.includes(' ')) continue;
+            if (pureHexHashRe.test(str) || sriHashRe.test(str)) continue;
 
             const entropy = calculateEntropy(str);
-            
+
             // Threshold: 4.2 bits of Shannon entropy on credential assignments
             if (entropy > 4.2) {
                 if (!hardcodedSecrets.some(s => s.file === relativePath && s.line === i + 1)) {
                     hardcodedSecrets.push({
                         file: relativePath,
-                        type: `POTENTIAL_HIGH_ENTROPY_SECRET (Entropy: ${entropy.toFixed(2)})`,
+                        type: 'Entropy',
+                        entropy: Number(entropy.toFixed(2)),
                         line: i + 1,
-                        trace: `High randomness string detected in credential assignment: ${str.slice(0, 4)}…`
+                        trace: `High randomness string (entropy ${entropy.toFixed(2)}) in credential assignment: ${str.slice(0, 4)}…`
                     });
                 }
             }

@@ -1,6 +1,6 @@
 ![XORAS Sentry v2.0 — Polyglot AST, Supply-Chain, CI Workflow & SKILL.md Gate](docs/assets/xoras-sentry-v2-banner.jpg)
 
-# XORAS Sentry (`v2.0.0`)
+# XORAS Sentry (`v2.0.2`)
 
 **Local-first, zero-dependency static security gate & cross-platform standalone app for secrets, AST environment boundaries, supply-chain manifests, CI workflows, and agent skill files.**
 
@@ -28,7 +28,7 @@ XORAS Sentry is available as a **Standalone Desktop / Click-and-Drop Edition** a
 | **Core CLI (`xoras-sentry`)** | Zero-dependency terminal scanner, git delta/history mode, HTML report generator, and HMAC-signed receipts | macOS, Windows, Linux | Node 18+ | **MIT** | `npx xoras-sentry .` / `npm i -g xoras-sentry` |
 | **Scoped Pre-Commit CLI (`@xorasprime/secret-sentry`)** | Lightweight scoped CLI alias for Next.js / Node pre-commit workflows | macOS, Windows, Linux | Node 18+ | **MIT** | `npx @xorasprime/secret-sentry` |
 | **VS Code / Cursor Extension (`.vsix`)** | Inline real-time squiggles as you type (222 Gitleaks + Sentry Native rules); never displays secret values | VS Code, Cursor, VSCodium, Windsurf | No | **MIT** | `npm run build:vscode` → `code --install-extension` |
-| **Homebrew Formula** | SHA-256 pinned formula for the exact published `xoras-sentry@2.0.0` npm tarball (local tap) | macOS, Linuxbrew | Via formula | **MIT** | `packaging/homebrew/xoras-sentry.rb` |
+| **Homebrew Formula** | SHA-256 pinned formula for the exact published `xoras-sentry@2.0.2` npm tarball (local tap) | macOS, Linuxbrew | Via formula | **MIT** | `packaging/homebrew/xoras-sentry.rb` |
 | **GitHub Action (`aoxendine3/xoras-sentry`)** | Composite SHA-pinned CI workflow gate + optional HMAC boundary certificates | GitHub Runners | Runner built-in | **MIT** | `uses: aoxendine3/xoras-sentry@<40-char-sha>` |
 | **Xoras Sentry Team** *(Separate Product)* | Commercial enterprise suite: 12-view Command Center, Malware Shield, operator-triggered live-key checks, Ed25519 + SHA-256 PDF/JSON audit packs | macOS, Windows, Linux | Bundled / Node 22+ | **Proprietary** *(Coming Soon)* | Separate commercial release (`team/` excluded from MIT bundles) |
 
@@ -50,13 +50,13 @@ Every build emits `dist/standalone/SHA256SUMS` and `dist/standalone/MANIFEST.jso
 
 ### macOS (Apple Silicon — Drag & Drop, Zero Node.js Required)
 
-**Direct Download:** [Xoras-Sentry-2.0.0-macos-arm64.dmg](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/Xoras-Sentry-2.0.0-macos-arm64.dmg) (`49 MB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/SHA256SUMS)
+**Direct Download:** [Xoras-Sentry-2.0.2-macos-arm64.dmg](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.2/Xoras-Sentry-2.0.2-macos-arm64.dmg) (`49 MB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.2/SHA256SUMS)
 
 1. Verify integrity:
    ```bash
    shasum -a 256 -c SHA256SUMS --ignore-missing
    ```
-2. Double-click **`Xoras-Sentry-2.0.0-macos-arm64.dmg`**.
+2. Double-click **`Xoras-Sentry-2.0.2-macos-arm64.dmg`**.
 3. **Drag `Xoras Sentry.app` into `Applications`**.
 4. Open **Xoras Sentry** from Applications.
    - *Note:* Local builds are ad-hoc signed (not yet Apple Developer ID notarized); on first launch right-click **Xoras Sentry.app → Open**.
@@ -64,15 +64,15 @@ Every build emits `dist/standalone/SHA256SUMS` and `dist/standalone/MANIFEST.jso
 
 ### Windows (x64 / arm64 — Click, Drag-and-Drop, or One-Click Installer)
 
-**Direct Download:** [Xoras-Sentry-2.0.0-windows.zip](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/Xoras-Sentry-2.0.0-windows.zip) (`439 KB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/SHA256SUMS)
+**Direct Download:** [Xoras-Sentry-2.0.2-windows.zip](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.2/Xoras-Sentry-2.0.2-windows.zip) (`439 KB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.2/SHA256SUMS)
 
 Prerequisite: [Node.js 18+](https://nodejs.org) (zero `npm install` or internet required after download).
 
 1. Verify integrity:
    ```powershell
-   certutil -hashfile Xoras-Sentry-2.0.0-windows.zip SHA256
+   certutil -hashfile Xoras-Sentry-2.0.2-windows.zip SHA256
    ```
-2. Right-click **`Xoras-Sentry-2.0.0-windows.zip`** → **Extract All**.
+2. Right-click **`Xoras-Sentry-2.0.2-windows.zip`** → **Extract All**.
 3. Pick your workflow:
    - **Click to launch local App UI:** Double-click **`Launch-Xoras-Sentry.bat`** (opens token-authenticated UI on `http://127.0.0.1:<port>`).
    - **Drag-and-drop folder scan:** Drag any project folder directly onto **`Scan-Folder-Drop.bat`** (or `Launch-Xoras-Sentry.bat`) to scan immediately and generate an escaped local `audit-report.html`.
@@ -88,7 +88,7 @@ Prerequisite: [Node.js 18+](https://nodejs.org) (zero `npm install` or internet 
 
 ### Linux (Ubuntu, Debian, Fedora, Arch, WSL2 — Click, Drop & XDG Installer)
 
-**Direct Download:** [Xoras-Sentry-2.0.0-linux.tar.gz](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/Xoras-Sentry-2.0.0-linux.tar.gz) (`411 KB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.1/SHA256SUMS)
+**Direct Download:** [Xoras-Sentry-2.0.2-linux.tar.gz](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.2/Xoras-Sentry-2.0.2-linux.tar.gz) (`411 KB`) · [SHA256SUMS](https://github.com/aoxendine3/xoras-sentry/releases/download/v2.0.2/SHA256SUMS)
 
 Prerequisite: Node.js 18+ (`sudo apt install nodejs` or [nodejs.org](https://nodejs.org)).
 
@@ -98,8 +98,8 @@ Prerequisite: Node.js 18+ (`sudo apt install nodejs` or [nodejs.org](https://nod
    ```
 2. Extract:
    ```bash
-   tar -xzf Xoras-Sentry-2.0.0-linux.tar.gz
-   cd Xoras-Sentry-2.0.0-linux
+   tar -xzf Xoras-Sentry-2.0.2-linux.tar.gz
+   cd Xoras-Sentry-2.0.2-linux
    ```
 3. Pick your workflow:
    - **Run portably (no install):**
@@ -158,8 +158,8 @@ See [packaging/homebrew/README.md](packaging/homebrew/README.md) for the SHA-256
 Pin third-party actions to an immutable 40-character commit SHA:
 
 ```yaml
-- name: XORAS Sentry v2.0.0 Security Gate
-  uses: aoxendine3/xoras-sentry@8cd75ad496783c2af3554848098c76444512c369 # v2.0.1
+- name: XORAS Sentry v2.0.2 Security Gate
+  uses: aoxendine3/xoras-sentry@8cd75ad496783c2af3554848098c76444512c369 # v2.0.2
   with:
     target_path: .
     fail_on_secrets: 'true'
@@ -168,8 +168,8 @@ Pin third-party actions to an immutable 40-character commit SHA:
 Or run via `npx`:
 
 ```yaml
-- name: XORAS Sentry v2.0.0 Security Gate
-  run: npx --yes xoras-sentry@2.0.0 . --secrets-only
+- name: XORAS Sentry v2.0.2 Security Gate
+  run: npx --yes xoras-sentry@2.0.2 . --secrets-only
 ```
 
 For signed boundary certificates (`action/boundary_gate.cjs`), set `XORAS_BOUNDARY_SIGNING_KEY` and `XORAS_PRINCIPAL_SECRET` (minimum 16 characters); both fail closed if unset.
@@ -194,7 +194,7 @@ See [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md) for the complete architectu
 
 | Specification | Verified Value |
 | :--- | :--- |
-| **Version** | `2.0.0` (Standalone build label: `2.0.0-standalone` / `RELEASE=1` for `2.0.0`) |
+| **Version** | `2.0.2` (Standalone build label: `2.0.2-standalone` / `RELEASE=1` for `2.0.2`) |
 | **Runtime Dependencies** | `0` (Acorn & acorn-walk vendored in `packages/core/vendor/`) |
 | **Secret Rule Pack** | `222` Gitleaks v8.30.1 rules (`MIT`, SHA-256 verified) + `20` native patterns + Shannon entropy (`> 4.2` bits) |
 | **AST Size Threshold** | `2,097,152` bytes (2 MiB) per file for full AST parse; larger files still undergo bounded-window line scanning |
@@ -220,7 +220,7 @@ See [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md) for the complete architectu
 - **Supported:** Local static JS/TS AST parsing (including split-token string/template resolution), polyglot regex + Shannon entropy detection, `package.json`/`.npmrc` supply-chain checks, `.github/workflows` 40-char SHA-pinning, `SKILL.md` & APFS `SF_DATALESS` checks, git delta/history scanning, reversible pre-commit hooks, signed receipts, and cross-platform standalone desktop/portable launchers.
 - **Not Supported:** Whole-program inter-procedural taint tracking across aliased environment objects (e.g., `const e = process.env; e.SECRET`), runtime dynamic instrumentation, or cloud-hosted dashboards.
 - **Code Signing Status:** Local macOS `.dmg` builds are ad-hoc signed for local verification; public distribution without Gatekeeper prompts requires Apple Developer ID signing and notarization. Windows `.zip` and Linux `.tar.gz` portable bundles require Node.js 18+ until platform-native SEA binaries are built on native Windows/Linux runners.
-- **Published npm Package vs. Repository:** The npm package (`xoras-sentry@2.0.0`) ships strictly the lean runtime declared in `package.json`'s `files` array. The repository also contains the test suites (`tests/`), standalone packager (`packaging/`), lab (`lab/`), workspace packages (`packages/ui`, `packages/integrations`, `apps/web`), and separate commercial source (`team/`, proprietary).
+- **Published npm Package vs. Repository:** The npm package (`xoras-sentry@2.0.2`) ships strictly the lean runtime declared in `package.json`'s `files` array. The repository also contains the test suites (`tests/`), standalone packager (`packaging/`), lab (`lab/`), workspace packages (`packages/ui`, `packages/integrations`, `apps/web`), and separate commercial source (`team/`, proprietary).
 
 ---
 

@@ -29,13 +29,13 @@ test('polyglot full scan catches secrets across .py, .yml, .tf, .tfvars, .hcl, .
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xoras-polyglot-'));
     try {
         const fixtures = {
-            'app.py': 'AWS_KEY = "AKIAIOSFODNN7EXAMPLE11"\n',
-            'deploy.yml': 'env:\n  AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE22\n',
-            'main.tf': 'variable "aws_key" {\n  default = "AKIAIOSFODNN7EXAMPLE33"\n}\n',
-            'prod.tfvars': 'aws_key = "AKIAIOSFODNN7EXAMPLE44"\n',
-            'stack.hcl': 'secret = "AKIAIOSFODNN7EXAMPLE55"\n',
-            'secrets.json': '{"aws_access_key_id": "AKIAIOSFODNN7EXAMPLE66"}\n',
-            'Dockerfile': 'ENV AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE77\n',
+            'app.py': 'AWS_KEY = "AKIAIOSFODNN7EXMPL11"\n',
+            'deploy.yml': 'env:\n  AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXMPL22\n',
+            'main.tf': 'variable "aws_key" {\n  default = "AKIAIOSFODNN7EXMPL33"\n}\n',
+            'prod.tfvars': 'aws_key = "AKIAIOSFODNN7EXMPL44"\n',
+            'stack.hcl': 'secret = "AKIAIOSFODNN7EXMPL55"\n',
+            'secrets.json': '{"aws_access_key_id": "AKIAIOSFODNN7EXMPL66"}\n',
+            'Dockerfile': 'ENV AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXMPL77\n',
         };
         for (const [name, content] of Object.entries(fixtures)) {
             fs.writeFileSync(path.join(tmp, name), content, 'utf8');
@@ -61,10 +61,10 @@ test('polyglot --delta mode catches staged .py, .yml, .tf, and .json secrets', (
         execFileSync('git', ['commit', '-q', '-m', 'init'], { cwd: tmp });
 
         const staged = {
-            'worker.py': 'KEY = "AKIAIOSFODNN7EXAMPLE81"\n',
-            'ci.yml': 'token: AKIAIOSFODNN7EXAMPLE82\n',
-            'infra.tf': 'default = "AKIAIOSFODNN7EXAMPLE83"\n',
-            'cfg.json': '{"key": "AKIAIOSFODNN7EXAMPLE84"}\n',
+            'worker.py': 'KEY = "AKIAIOSFODNN7EXMPL81"\n',
+            'ci.yml': 'token: AKIAIOSFODNN7EXMPL82\n',
+            'infra.tf': 'default = "AKIAIOSFODNN7EXMPL83"\n',
+            'cfg.json': '{"key": "AKIAIOSFODNN7EXMPL84"}\n',
         };
         for (const [name, content] of Object.entries(staged)) {
             fs.writeFileSync(path.join(tmp, name), content, 'utf8');

@@ -119,17 +119,70 @@ document.addEventListener("pointerdown", e => {
 const sec = (title, ...kids) => h("div", { class: "dsec" }, h("h3", {}, title), ...kids);
 const kv = rows => h("dl", { class: "kv" }, rows.filter(Boolean).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v instanceof Node ? v : String(v ?? "—"))]));
 
+function remediationSteps(f, hist) {
+  const t = String(f.type || "").toLowerCase();
+  if (hist) {
+    return [
+      "1. Rotate and revoke this credential immediately at the provider — removing it from a future commit does not erase git history.",
+      "2. Move the replacement secret into a local .env file (listed in .gitignore) or your CI secrets manager.",
+      "3. If this is an intentional test fixture, add its fingerprint to .gitleaksignore with a short justification."
+    ];
+  }
+  if (/pem|private.?key/.test(t)) {
+    return [
+      "1. Revoke the exposed private key and generate a fresh keypair offline.",
+      "2. Store the new key outside the repository (e.g., ~/.ssh or a secrets vault with 0600 permissions) and add *.pem / *.key to .gitignore.",
+      "3. Re-run Scan to confirm zero private keys remain in the working tree."
+    ];
+  }
+  if (/client_boundary|dynamic_computed_client/.test(t)) {
+    return [
+      "1. Server secrets must never be read inside a 'use client' module — move the secret lookup into a Server Component, Route Handler, or Server Action.",
+      "2. Only non-sensitive public configuration belongs in NEXT_PUBLIC_* variables.",
+      "3. Document expected keys in .sentry-schema.json so future boundary regressions fail closed."
+    ];
+  }
+  if (/workflow|unpinned|pull_request_target/.test(t)) {
+    return [
+      "1. Pin every third-party GitHub Action to an immutable 40-character commit SHA (e.g., uses: owner/repo@<40-char-sha> # vX.Y.Z).",
+      "2. Set explicit least-privilege permissions (permissions: { contents: read }) and avoid pull_request_target with untrusted PR checkouts.",
+      "3. Re-run the CI/CD tab to verify 100% pinned actions."
+    ];
+  }
+  if (/supply|postinstall|preinstall|typosquat/.test(t) || f.cat === "supply") {
+    return [
+      "1. Inspect the flagged script or dependency in package.json / .npmrc immediately — remove any curl|sh pipes or untrusted tarball URLs.",
+      "2. Verify the exact package name on npm and lock versions with a clean lockfile.",
+      "3. Re-run Scan and CI/CD to confirm zero supply-chain findings."
+    ];
+  }
+  if (/entropy|generic/.test(t)) {
+    return [
+      "1. Open the file at the flagged line and check whether the high-entropy string is a live credential or a harmless identifier.",
+      "2. If it is a real secret, rotate it and load it from process.env / OS keychain instead of hardcoding.",
+      "3. If it is a benign non-secret constant, move it to an explicit non-credential variable or document an exception in .gitleaksignore."
+    ];
+  }
+  return [
+    "1. Rotate and revoke this credential at the issuing provider immediately.",
+    "2. Replace the hardcoded value with an environment variable loaded from .env (gitignored) or your deployment secrets vault.",
+    "3. Re-run Scan (and History if already committed) to verify the repository passes with 0 findings."
+  ];
+}
+
 function showFinding(f, from = "scan") {
   const hist = from === "history";
+  const steps = remediationSteps(f, hist);
   openDrawer(hist ? "History finding" : "Finding", f.type, [
     kv([["Severity", sevTag(f.severity)], ["Engine", engTag(f.engine)], ["Category", f.cat], ["File", h("span", { class: "mono" }, f.file)], ["Line", f.line ?? "—"],
       hist && ["Commit", h("span", { class: "mono" }, `${f.commit} · ${day(f.t)}`)], hist && ["How found", VIA[f.via] || f.via], hist && f.subject && ["Commit subject", f.subject],
       f.var && ["Variable", f.var], f.entropy != null && ["Entropy", f.entropy], f.alsoMatchedBy && ["Also matched by", f.alsoMatchedBy.join(", ")], f.tags && ["Tags", f.tags.join(", ")]]),
+    sec("How to fix this (Guided Remediation)", h("div", { class: "note" }, ...steps.map(s => h("p", { style: "margin:4px 0" }, s)))),
     f.description ? sec("Rule", h("div", { class: "note" }, f.description)) : null,
     sec("Context", f.context ? h("div", { class: "ctx" }, f.context) : h("div", { class: "note" }, f.engine === "sentry" && f.cat === "secret"
-      ? "Sentry's native detector can quote the matched value in its trace, so the Command Center never passes that trace on. Open the file at this line to look."
+      ? "Sentry's native detector never exposes raw secret values in the UI. Open the file at this line to inspect and rotate safely."
       : "No context for this finding.")),
-    sec("Severity", h("div", { class: "note" }, "The lab derives severity from the rule name: private keys, cloud, payment, source-host, chat and AI provider keys are critical; other specific rules are high; generic and entropy matches are medium; undocumented environment variables are low. Supply-chain and workflow findings keep the scanner's own severity.")),
+    sec("Severity & Help Tip (?)", h("div", { class: "note" }, "Severity is derived deterministically from the rule: private keys, cloud, payment, source-host, chat and AI keys are critical; other named rules are high; generic/entropy matches are medium; undocumented env vars are low.")),
     h("div", { class: "row gap" },
       !hist && S.scan ? h("button", { class: "btn sm", type: "button", onclick: () => showFile(f.file) }, "All findings in this file") : null,
       hist && S.history ? h("button", { class: "btn sm", type: "button", onclick: () => showCommit(S.history.ring.find(c => c.sha7 === f.commit) || { sha7: f.commit, t: f.t }) }, "Open commit") : null,
@@ -211,8 +264,8 @@ $("runAll").onclick = runAll;
 for (const k of Object.keys(RUNS)) $(RUNS[k].btn).onclick = () => runOne(k);
 
 // ---------- posture strip ----------
-function kpi({ k, v, sub, d, cls, go: g }) {
-  return h("div", { class: `kpi ${cls || ""}`, "data-go": g || null, onclick: g ? () => go(g) : null, title: d || "" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v, sub ? h("small", {}, sub) : null), h("div", { class: "d" }, d || ""));
+function kpi({ k, v, sub, d, cls, go: g, onClick }) {
+  return h("div", { class: `kpi ${cls || ""}`, "data-go": g || null, onclick: onClick || (g ? () => go(g) : null), title: d || "" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v, sub ? h("small", {}, sub) : null), h("div", { class: "d" }, d || ""));
 }
 function renderPosture() {
   const el = $("posture"); el.innerHTML = "";
@@ -221,8 +274,8 @@ function renderPosture() {
   const crit = sc ? sc.totals.bySeverity.critical : null;
   el.append(
     kpi({ k: "Secrets now", v: sc ? n(sc.totals.secrets) : "—", cls: !sc ? "none" : sc.totals.secrets ? "crit" : "good", d: sc ? `${n(sc.totals.findings)} findings in all` : run("scan"), go: "findings" }),
-    kpi({ k: "Critical", v: sc ? n(crit) : "—", cls: !sc ? "none" : crit ? "crit" : "good", d: sc ? `H ${sc.totals.bySeverity.high} · M ${sc.totals.bySeverity.medium} · L ${sc.totals.bySeverity.low}` : run("scan"), go: "findings" }),
-    kpi({ k: "Files read", v: sc ? n(sc.stats.filesScanned) : "—", cls: sc ? "" : "none", d: sc ? `${kb(sc.stats.bytesScanned)} · ${n(sc.stats.directoriesVisited)} folders` : run("scan") }),
+    kpi({ k: "Critical", v: sc ? n(crit) : "—", cls: !sc ? "none" : crit ? "crit" : "good", d: sc ? `H ${sc.totals.bySeverity.high} · M ${sc.totals.bySeverity.medium} · L ${sc.totals.bySeverity.low}` : run("scan"), go: "findings", onClick: () => { F.sev = new Set(["critical"]); go("findings"); } }),
+    kpi({ k: "Files read", v: sc ? n(sc.stats.filesScanned) : "—", cls: sc ? "" : "none", d: sc ? `${kb(sc.stats.bytesScanned)} · ${n(sc.stats.directoriesVisited)} folders` : run("scan"), go: "constellation" }),
     kpi({ k: "Leak rules", v: sc && sc.stats.leakRules ? n(sc.stats.leakRules.rules) : S.rules ? n(S.rules.leak.length) : "—", d: sc && sc.stats.leakRules ? `${sc.stats.leakRules.upstream} · ${n(sc.stats.leakRules.filesRead)} files read` : "gitleaks rule port", go: "rules" }),
     kpi({ k: "History", v: hi ? n(hi.totals.findings) : "—", sub: hi ? "past" : "", cls: !hi ? "none" : hi.totals.findings ? "warn" : "good", d: hi ? `in ${n(hi.meta.commitsTotal)} commits · ${n(hi.meta.refs)} refs` : run("history"), go: "history" }),
     ci && !ci.workflows.length ? kpi({ k: "CI gate", v: "none", cls: "none", d: "no workflows in .github", go: "ci" }) :
@@ -506,7 +559,13 @@ function showRun(r) {
 function renderParity() {
   const p = S.parity; if (!p) return;
   const hero = $("parityHero"); hero.innerHTML = "";
-  if (!p.available) { hero.append(h("div", { class: "hero" }, h("div", { class: "k" }, "Parity"), h("div", { class: "v" }, "n/a"), h("p", {}, "tools/leak_rules_parity/README.md not found"))); return; }
+  if (!p.available) {
+    hero.append(h("div", { class: "hero" }, h("div", { class: "k" }, "Parity"), h("div", { class: "v" }, "n/a"), h("p", {}, "Parity corpus summary unavailable in this build.")));
+    $("parityRows").replaceChildren(h("div", { class: "empty" }, "Parity corpus table not bundled."));
+    if (p.upstream) $("parityPin").replaceWith(Object.assign(kv([["Upstream", `${p.upstream.project} ${p.upstream.tag}`], ["Commit", h("span", { class: "mono" }, p.upstream.commit)], ["Config SHA-256", h("span", { class: "mono" }, p.upstream.sha256)], ["Rules", n(p.upstream.rules)], ["Licence", `${p.upstream.license}`]]), { id: "parityPin" }));
+    $("parityNotes").replaceChildren(h("p", {}, "All 222 pinned gitleaks rules are still active in this build."));
+    return;
+  }
   hero.append(
     h("div", { class: "hero" }, h("div", { class: "k" }, "Different from gitleaks"), h("div", { class: "v zero" }, n(p.totals.different)), h("p", {}, `${n(p.totals.identical)} of ${n(p.totals.fragments)} fragments identical across ${p.rows.length} corpora — same rule, lines, columns, secret and match (compared as SHA-256 digests).`)),
     ...p.rows.slice(0, 3).map(r => h("div", { class: "hero" }, h("div", { class: "k", title: r.corpus }, r.corpus.split(/[(:]/)[0].trim()), h("div", { class: "v" }, n(r.identical)), h("p", {}, `identical · ${n(r.different)} different`))));

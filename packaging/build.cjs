@@ -70,7 +70,7 @@ const exe = path.join(WORK, 'xoras-sentry');
 const seaCfg = path.join(WORK, 'sea.json');
 // Sealed into the executable: the Command Center pages (served by the app itself) and the editor extension.
 const { UI_FILES } = require('./app/command_center.cjs');
-const assets = { 'vscode.vsix': ext.vsix, 'vscode.json': extMeta };
+const assets = { 'vscode.vsix': ext.vsix, 'vscode.json': extMeta, 'parity/README.md': path.join(ROOT, 'tools', 'leak_rules_parity', 'README.md') };
 for (const rel of UI_FILES) assets[`cc/${rel}`] = path.join(ROOT, 'lab', 'ui', rel);
 fs.writeFileSync(seaCfg, JSON.stringify({ main: bundle, output: exe, disableExperimentalSEAWarning: true, useCodeCache: false, assets }));
 sh(node, ['--build-sea', seaCfg], { cwd: WORK });

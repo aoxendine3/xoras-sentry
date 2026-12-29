@@ -365,8 +365,13 @@ function parityReport() {
   const readme = path.join(REPO, 'tools', 'leak_rules_parity', 'README.md');
   const pack = require('../packages/core/src/leak_rules/gitleaks-rules.json');
   const upstream = { project: pack.upstream.project, tag: pack.upstream.tag, commit: pack.upstream.commit, sha256: pack.upstream.sha256, license: pack.upstream.license, rules: pack.rules.length };
-  if (!fs.existsSync(readme)) return { available: false, upstream };
-  const text = fs.readFileSync(readme, 'utf8');
+  let text = null;
+  try {
+    const sea = require('node:sea');
+    if (sea.isSea()) text = sea.getAsset('parity/README.md', 'utf8');
+  } catch (_e) { /* dev mode */ }
+  if (!text && fs.existsSync(readme)) text = fs.readFileSync(readme, 'utf8');
+  if (!text) return { available: false, upstream };
   const sec = text.split(/^## /m).find(s => /^Results/.test(s)) || '';
   const title = (sec.split('\n')[0] || '').trim();
   const rows = [];

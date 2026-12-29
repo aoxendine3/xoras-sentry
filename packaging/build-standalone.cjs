@@ -75,6 +75,7 @@ function stageMitStandalone(stageDir) {
         'NOTICE',
         'SECURITY.md',
         'SECURITY_MODEL.md',
+        'tools/leak_rules_parity/README.md',
     ];
     for (const rel of files) {
         const src = path.join(ROOT, rel);
