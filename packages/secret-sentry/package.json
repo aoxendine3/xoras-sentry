@@ -1,6 +1,6 @@
 {
   "name": "@xorasprime/secret-sentry",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "Pre-commit AST secret scanner for Next.js and Node. Secret Sentry by XORAS.",
   "bin": {
     "secret-sentry": "bin/secret-sentry.cjs"
@@ -37,6 +37,6 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "xoras-sentry": "^2.0.2"
+    "xoras-sentry": "^2.1.0"
   }
 }

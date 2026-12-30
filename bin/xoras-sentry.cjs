@@ -14,7 +14,7 @@ const { generateHtmlReport } = require('../packages/cli/lib/reporter.cjs');
 const { auditHistory } = require('../packages/cli/lib/history.cjs');
 const { scanSystem, buildRecommendations, formatOnboarding } = require('../packages/core/src/onboard.cjs');
 
-const VERSION = '2.0.2';
+const VERSION = '2.1.0';
 
 const colors = {
     reset: '\x1b[0m',

@@ -1,6 +1,6 @@
 {
   "name": "xoras-sentry",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "Self-Contained Polyglot AST Secret, Supply-Chain, GitHub Workflow & SKILL.md Security Gate",
   "bin": {
     "xoras-sentry": "bin/xoras-sentry.cjs",

@@ -451,7 +451,7 @@ export default function Home() {
       {/* FOOTER */}
       <footer className="border-t border-[#1e293b] py-8 text-center font-mono text-xs text-[#64748b]">
         <div className="max-w-6xl mx-auto px-6 flex flex-wrap justify-between items-center gap-4">
-          <div>&copy; 2026 XORAS Systems LLC // Master Engineering Core</div>
+          <div>&copy; 2026 XORAS Systems // Master Engineering Core</div>
           <div className="flex gap-6">
             <a href="https://github.com/aoxendine3/xoras-sentry" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">GitHub Repo</a>
             <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Security Model</a>

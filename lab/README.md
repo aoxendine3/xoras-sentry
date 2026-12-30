@@ -1,6 +1,6 @@
 # Sentry Lab — test build
 
-Local-only test edition of Secret Sentry. **Not a release.** It does not change the published
+Local-only test edition of XORAS Sentry. **Not a release.** It does not change the published
 `xoras-sentry@2.0.0` or `@xorasprime/secret-sentry@1.0.1`, it bumps no version, and it is not in the npm `files` list.
 
 ```bash

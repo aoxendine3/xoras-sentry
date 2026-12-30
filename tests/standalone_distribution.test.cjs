@@ -271,7 +271,7 @@ test('build-standalone.cjs builds verified cross-platform MIT bundles resilient 
                     const installedBin = path.join(h, '.local', 'bin', 'xoras-sentry');
                     const verCheck = spawnSync(installedBin, ['--version'], { encoding: 'utf8' });
                     assert.strictEqual(verCheck.status, 0, `installed CLI failed for ${label}`);
-                    assert.match(verCheck.stdout, /2\.0\.\d+/);
+                    assert.match(verCheck.stdout, /2\.1\.\d+/);
 
                     const uninst = spawnSync('/bin/bash', [path.join(expectedAppDir, 'uninstall-linux.sh')], {
                         env: { ...process.env, HOME: h, XDG_DATA_HOME: path.join(h, '.local', 'share') },
@@ -304,7 +304,7 @@ test('README, TECHNICAL_SPEC, and both landing pages are aligned, tag-rich, and 
     }
     assert.ok(!readme.includes('-test.vsix'), 'README.md must not reference -test.vsix');
 
-    assert.match(techSpec, /v2\.0\.\d+/, 'docs/TECHNICAL_SPEC.md must be updated to v2.0.x');
+    assert.match(techSpec, /v2\.1\.\d+/, 'docs/TECHNICAL_SPEC.md must be updated to v2.1.x');
     assert.ok(!techSpec.includes('[v1.2]'), 'docs/TECHNICAL_SPEC.md still has stale [v1.2] header');
     for (const term of ['222', '127.0.0.1', 'O_NOFOLLOW', 'SF_DATALESS', 'NIST SSDF']) {
         assert.ok(techSpec.includes(term), `docs/TECHNICAL_SPEC.md missing spec item: ${term}`);

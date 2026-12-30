@@ -68,7 +68,7 @@ test('Chaos/Failure: Scanner survives symlink loops, unreadable files, binary NU
 
 // 3. API Contract, Security & Concurrency Chaos Testing
 test('API + Chaos: Command Center enforces 421 Host, 403 Cookie, 415 Content-Type, 400 Traversal, 200 Valid & 8-way concurrent burst', async () => {
-    const cc = createCommandCenter({ version: '2.0.2' });
+    const cc = createCommandCenter({ version: '2.1.0' });
     const url = await cc.listen();
     const base = url.split('?')[0];
     const tok = cc.token;
