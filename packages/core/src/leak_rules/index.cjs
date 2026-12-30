@@ -48,6 +48,32 @@ function shape(f, file, commit) {
     };
 }
 
+const SLICE = 1024 * 1024;
+const SLICE_OVERLAP = 16 * 1024;
+
+/**
+ * One unbroken run of many megabytes (an encrypted vault, a data blob) is more than the regular
+ * expression engine can backtrack over, and it throws. Such a file is read in overlapping slices
+ * instead, so it neither stops the scan nor hides what else is in it.
+ */
+function detectAnySize(cfg, frag) {
+    try { return detect(cfg, frag); } catch (e) {
+        if (!(e instanceof RangeError) || frag.raw.length <= SLICE) throw e;
+    }
+    const raw = Buffer.isBuffer(frag.raw) ? frag.raw : Buffer.from(frag.raw, 'utf8');
+    const seen = new Set();
+    const out = [];
+    let line = frag.startLine;
+    for (let at = 0; ; at += SLICE - SLICE_OVERLAP) {
+        for (const f of detect(cfg, { ...frag, raw: raw.subarray(at, at + SLICE), startLine: line })) {
+            const id = `${f.ruleId}:${f.startLine}:${f.secret}`;
+            if (!seen.has(id)) { seen.add(id); out.push(f); }
+        }
+        if (at + SLICE >= raw.length) return out;
+        for (let i = at; i < at + SLICE - SLICE_OVERLAP; i++) if (raw[i] === 10) line++;
+    }
+}
+
 /**
  * Scan one file's contents (Buffer or string). Pass raw = '' for binary files:
  * path-only rules (for example .p12 / .pfx key stores) still fire.
@@ -55,7 +81,7 @@ function shape(f, file, commit) {
 function scanText(raw, relPath, opts = {}) {
     const { cfg } = rulePack();
     const file = relPath.replace(/\\/g, '/');
-    const found = detect(cfg, { raw, filePath: file, commit: opts.commit, startLine: opts.startLine === undefined ? 1 : opts.startLine });
+    const found = detectAnySize(cfg, { raw, filePath: file, commit: opts.commit, startLine: opts.startLine === undefined ? 1 : opts.startLine });
     const tuned = opts.rawParity ? found : found.filter((f) => {
         if (f.ruleId !== 'generic-api-key') return true;
         return classifyCandidate(f.secret).classification !== 'HUMAN_COMPOUND_IDENTIFIER';
