@@ -99,6 +99,11 @@
   .log li.pending { color: var(--mute); }
   .star { display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
   .star svg { color: var(--amber); }
+  .floater { position: fixed; right: 20px; bottom: 20px; width: min(350px, calc(100vw - 40px)); z-index: 20; padding: 18px; border-color: rgba(52,211,153,.45); box-shadow: 0 16px 48px rgba(0,0,0,.5); }
+  .floater h2 { font-size: 16px; } .floater .btns { margin-top: 12px; } .floater .linkbtn { font-size: inherit; }
+  .small-print { font-size: 12.5px; margin-top: 12px; }
+  details.team summary { display: flex; gap: 14px; cursor: pointer; list-style: none; align-items: flex-start; }
+  details.team summary::-webkit-details-marker { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } dl.facts > div { grid-template-columns: 24px 1fr; } dl.facts dd { grid-column: 2; } .wrap { padding: 24px 20px; } }
 </style>
@@ -141,6 +146,7 @@ function ico(name) {
     dash: '<path d="M5 10h10" stroke-linecap="round"/>',
     box: '<path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/>',
     star: '<path d="m10 2.5 2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z" stroke-linejoin="round"/>',
+    lock: '<rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>',
     grid: '<rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/>',
   }[name] || '';
   return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${p}</svg>`;
@@ -161,24 +167,41 @@ function frame() {
   $('#progress').innerHTML = S.home ? '' : STEPS.map((s, i) => `<li title="${s}" class="${i <= S.step ? 'on' : ''}"></li>`).join('');
   $('#progress').style.display = S.home ? 'none' : '';
 }
+function goHome() {
+  S.home = true; S.step = RESULTS; defaultPicks();
+  if (S.sys.lastScan) { S.results = S.sys.lastScan.results; S.pick.history = S.sys.lastScan.history; for (const r of S.results) S.repos.scan.add(r.target); }
+  frame(); Results(); window.scrollTo(0, 0);
+}
 function go(n) { err(''); S.step = n; S.home = false; render(); window.scrollTo(0, 0); }
 function render() { frame(); [Welcome, YourMac, Needs, Options, Setup, Results][S.step](); }
 
 function Welcome() {
+  const list = (items, icon) => `<ul class="promises">${items.map((t) => `<li>${ico(icon)}<span>${esc(t)}</span></li>`).join('')}</ul>`;
   view.innerHTML = `<section class="card">
     <p class="kicker">Welcome</p>
-    <h1>Find the keys and passwords hiding in your code</h1>
-    <p class="mute">Sentry reads your projects on this Mac and shows you where secrets were left behind, now and in their history. Setup takes about a minute.</p>
-    <ul class="promises">
-      ${['Everything runs on this Mac. Your code is never uploaded, and nothing is sent anywhere.',
-         'Sentry never shows or saves a secret in full. Reports show the first few characters only.',
-         'Scanning reads files and changes nothing. Any change to your setup is your choice, listed, and can be undone.',
-         'Every file is checked with all 222 rules gitleaks uses, plus Sentry’s own checks that understand JavaScript and TypeScript. No limits on files or history.']
-        .map((t) => `<li>${ico('check')}<span>${esc(t)}</span></li>`).join('')}
-    </ul>
-    <div class="btns"><button class="btn pri" id="go">Get started</button></div>
+    <h1>Before we start</h1>
+    <p class="mute">Sentry finds keys and passwords left behind in your code. Here is what it does, what it can't do, and where we stand. It takes a minute to read.</p>
+    <h2 style="margin-top:22px">What you get</h2>
+    ${list(['Every file is checked with all 222 rules gitleaks uses, plus Sentry’s own checks that understand JavaScript and TypeScript. Past versions too, if you ask.',
+      'This free version is complete. No limit on files, projects or scans, and no account.',
+      'Scanning reads files and changes nothing. Any change to your setup is your choice, listed, and can be undone.'], 'check')}
+    <h2 style="margin-top:18px">What not to expect</h2>
+    ${list(['No scanner finds everything. “No secrets found” means these rules found none. It is not a promise that nothing is there.',
+      'Sentry can be wrong about a line. You decide what is real.',
+      'It can’t cancel a key for you. If a real one got out, cancel it with the company that issued it.'], 'dash')}
+    <h2 style="margin-top:18px">Where we stand</h2>
+    ${list(['Your data is yours. Your code and your results stay on this computer, and nobody sees them unless you give them to someone.',
+      'Sentry goes online only for something you press: opening a web page, installing a piece you ticked, reading your own GitHub check results in the Command Center, or starring us through your GitHub sign-in.',
+      'Sentry never shows a secret in full. Reports show the first few characters only.',
+      'We are a small company, and we build with this ourselves. What you are using is what we are using.',
+      'We make money from a paid version, Sentry Team. About once a week this free one shows a small note asking how it went. You can close it, and it never blocks your work.'], 'shield')}
+    <div class="btns"><button class="btn pri" id="go">${S.sys && S.sys.onboarded ? 'I understand' : 'I understand, get started'}</button></div>
   </section>`;
-  $('#go').onclick = () => go(1);
+  $('#go').onclick = async () => {
+    try { await api('/api/welcome', {}); } catch (e) { err(e.message); return; }
+    if (S.sys) S.sys.welcomed = true;
+    if (S.sys && S.sys.onboarded) goHome(); else go(1);
+  };
 }
 
 function YourMac() {
@@ -312,7 +335,7 @@ async function openCC(btn) {
     }
   } catch (e) {
     err(e.message);
-    if (btn) { btn.disabled = false; btn.textContent = 'Open the Command Center'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Open Command Center'; }
   }
 }
 
@@ -500,11 +523,9 @@ function Results() {
   const files = sum((r) => r.files || 0);
   const skipped = R.filter((r) => r.skipped).length;
   const changes = (S.sys && S.sys.changes) || [];
-  const showStar = S.justFinished && S.sys && !S.sys.star;
   view.innerHTML = `<div class="stack">
     <div><p class="kicker">${S.home ? 'Home' : 'Done'}</p><h1>${R.length ? (secrets ? `${secrets} secret${secrets === 1 ? '' : 's'} found` : ok.length ? 'No secrets found' : 'Nothing was scanned') : 'Sentry is set up'}</h1>
       <p class="mute">${R.length ? `${ok.length} project${ok.length === 1 ? '' : 's'} and ${files.toLocaleString()} files read, on this Mac${skipped ? `; ${skipped} skipped` : ''}${S.home && S.sys.lastScan ? `, ${new Date(S.sys.lastScan.at).toLocaleString()}` : ''}.` : 'Scan any time from here.'}</p></div>
-    ${showStar ? starCard() : ''}
     ${ok.length ? `<div class="tiles">
       <div class="tile ${secrets ? 'alert' : 'good'}"><b>${secrets}</b><span>secrets found</span></div>
       <div class="tile ${inHistory ? 'alert' : ''}"><b>${inHistory}</b><span>only in past commits</span></div>
@@ -513,6 +534,9 @@ function Results() {
     ${secrets ? `<div class="note warning">A key found here may still work. For each real one: remove it from the code, then cancel it and make a new one where it came from. Deleting it from the code alone does not help, because it stays in your history and in any copy already shared.</div>` : ''}
     ${R.length ? `<section class="card">${R.map(projRow).join('')}</section>` : ''}
     <section class="card"><div class="row" style="gap:14px;align-items:flex-start"><span class="ico" style="margin-top:3px">${ico('grid')}</span><div style="flex:1"><h2>Command Center</h2><p class="mute" style="font-size:14px">The detailed view: a map of every file and finding, the history timeline, the rules that fired, and your GitHub checks. Opens in your browser, on this Mac only.</p></div><button class="btn small" id="cc">Open</button></div></section>
+    <section class="card"><details class="team"><summary><span class="ico">${ico('lock')}</span><span><b>Sentry Team adds more</b><br><span class="mute" style="font-size:14px">You are on the free version, and it stays free. See what a Team key unlocks.</span></span></summary>
+      <ul class="promises">${((S.sys && S.sys.team) || []).map((t) => `<li>${ico('lock')}<span><b>${esc(t.title)}.</b> <span class="mute">${esc(t.text)}</span></span></li>`).join('')}</ul>
+      <div class="btns" style="margin-top:12px"><button class="btn small" id="team">See Sentry Team</button></div></details></section>
     ${S.setup.length || changes.length ? `<section class="card"><h2>Changes Sentry made</h2><p class="mute" style="font-size:14px">Each one can be undone or removed.</p><ul class="log" id="undo">${(S.sys ? changes : []).map(undoRow).join('') || '<li><span></span><span class="mute">None.</span><span></span></li>'}</ul></section>` : ''}
     <div class="btns"><button class="btn pri" id="again">Scan again</button><button class="btn" id="opts">Change setup</button><button class="btn" id="needs">Add or remove Sentry pieces</button></div>
   </div>`;
@@ -523,31 +547,46 @@ function Results() {
     try { const r = await getJSON('/api/undo', { kind, path: p }); if (r.status !== 'done') err(r.reason); await refresh(); Results(); } catch (e) { err(e.message); el.disabled = false; }
   });
   $('#cc').onclick = () => openCC($('#cc'));
-  if (showStar) wireStar();
+  $('#team').onclick = () => api('/api/open-link', { id: 'team' }).catch((e) => err(e.message));
+  if (S.sys && S.sys.noteDue && (S.justFinished || S.home)) weeklyNote();
   $('#again').onclick = () => { S.fromHome = S.home; S.scanOnly = true; go(SETUP); };
   $('#opts').onclick = () => go(OPTIONS);
   $('#needs').onclick = () => { S.fromHome = true; S.comp = null; S.installed = {}; S.step = NEEDS; S.home = true; frame(); Needs(); window.scrollTo(0, 0); };
 }
 
-function starCard() {
-  return `<section class="card" id="starcard"><div class="star"><span>${ico('star').replace('width="18" height="18"', 'width="30" height="30"')}</span><div>
-    <h2>Like Sentry? Star it on GitHub</h2>
-    <p class="mute" style="margin-top:4px">A star helps other people find Sentry. It is free and takes a second. We will only ask this once.</p>
-    <div id="starbody"><div class="btns" style="margin-top:14px"><button class="btn pri" id="staropen">Open the GitHub page</button>${S.sys.canStar ? '<button class="btn" id="starme">Star it for me…</button>' : ''}<button class="btn" id="starno">No thanks</button></div></div>
-  </div></div></section>`;
-}
-function wireStar() {
-  const done = (text) => { S.justFinished = false; $('#starbody').innerHTML = `<p style="margin-top:12px">${esc(text)}</p>`; };
-  const answer = async (body, text) => { try { const r = await getJSON('/api/star', body); if (r.status !== 'done') { err(r.reason); return; } S.sys.star = r.star; done(text); } catch (e) { err(e.message); } };
-  $('#staropen').onclick = () => answer({ action: 'open' }, 'Opened the GitHub page in your browser. Thank you!');
-  $('#starno').onclick = () => answer({ action: 'dismiss' }, 'No problem. We will not ask again.');
-  const me = $('#starme');
-  if (me) me.onclick = () => {
-    $('#starbody').innerHTML = `<div class="note" style="margin-top:12px;background:var(--raised);border:1px solid var(--line)">This uses your GitHub sign-in on this Mac (the gh command) to star <b>aoxendine3/xoras-sentry</b>, once. Nothing else on your account changes, and you can unstar it on GitHub any time.</div>
-      <div class="btns" style="margin-top:12px"><button class="btn pri" id="staryes">Yes, star it</button><button class="btn" id="starback">Cancel</button></div>`;
-    $('#staryes').onclick = () => { $('#staryes').disabled = true; answer({ action: 'star', consent: 'star aoxendine3/xoras-sentry' }, 'Starred. Thank you!'); };
-    $('#starback').onclick = () => { $('#starbody').innerHTML = `<div class="btns" style="margin-top:14px"><button class="btn pri" id="staropen">Open the GitHub page</button><button class="btn" id="starme">Star it for me…</button><button class="btn" id="starno">No thanks</button></div>`; wireStar(); };
+// The weekly note: one small card in the corner, after a scan, at most once in seven days.
+function weeklyNote() {
+  S.sys.noteDue = false;
+  api('/api/note', {}).catch(() => {});
+  const old = $('#note'); if (old) old.remove();
+  const starred = S.sys.star && ['opened', 'starred'].includes(S.sys.star.answer);
+  const el = document.createElement('section');
+  el.id = 'note'; el.className = 'card floater';
+  el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'A note from Sentry');
+  const close = () => el.remove();
+  const say = (t) => { $('#notebody', el).innerHTML = `<p style="margin-top:8px">${esc(t)}</p>`; };
+  const open = (id, t) => api('/api/open-link', { id }).then(() => say(t)).catch((e) => say(e.message));
+  const star = async (body, t) => { try { const r = await getJSON('/api/star', body); if (r.status !== 'done') { say(r.reason); return; } S.sys.star = r.star; say(t); } catch (e) { say(e.message); } };
+  const first = () => {
+    $('#notebody', el).innerHTML = `<p class="mute" style="margin-top:4px">${starred ? 'Tell us what worked and what didn’t.' : 'Tell us what worked and what didn’t. If it helped, a star on GitHub helps other people find it.'}</p>
+      <div class="btns"><button class="btn small pri" id="nfeed">Tell us</button>${starred ? '' : '<button class="btn small" id="nstar">Star it</button>'}</div>
+      <p class="mute small-print">Your words go on our public GitHub page, so leave out anything private. This note comes about once a week in the free version. <button class="linkbtn" id="nteam">Sentry Team</button> doesn’t have it.</p>`;
+    $('#nfeed', el).onclick = () => open('feedback', 'Opened in your browser. Thank you.');
+    $('#nteam', el).onclick = () => open('team', 'Opened in your browser.');
+    const s = $('#nstar', el);
+    if (s) s.onclick = () => {
+      if (!S.sys.canStar) { star({ action: 'open' }, 'Opened the GitHub page in your browser. Thank you.'); return; }
+      $('#notebody', el).innerHTML = `<p class="mute" style="margin-top:4px">We can star <b>aoxendine3/xoras-sentry</b> once with your GitHub sign-in on this computer. Nothing else on your account changes. Or open the page and do it yourself.</p>
+        <div class="btns"><button class="btn small pri" id="nyes">Yes, star it</button><button class="btn small" id="nopen">Open the page</button><button class="btn small" id="nback">Back</button></div>`;
+      $('#nyes', el).onclick = () => star({ action: 'star', consent: 'star aoxendine3/xoras-sentry' }, 'Starred. Thank you.');
+      $('#nopen', el).onclick = () => star({ action: 'open' }, 'Opened the GitHub page in your browser. Thank you.');
+      $('#nback', el).onclick = first;
+    };
   };
+  el.innerHTML = '<div class="row" style="align-items:flex-start"><h2 style="flex:1">Tried it? Tell us how it went</h2><button class="linkbtn" id="nclose" aria-label="Close">Close</button></div><div id="notebody"></div>';
+  document.body.append(el);
+  $('#nclose', el).onclick = close;
+  first();
 }
 
 function undoRow(c) {
@@ -579,7 +618,7 @@ async function refresh() { S.sys = await getJSON('/api/system'); }
   frame();
   try {
     await refresh();
-    if (S.sys.onboarded) { S.home = true; S.step = RESULTS; defaultPicks(); if (S.sys.lastScan) { S.results = S.sys.lastScan.results; S.pick.history = S.sys.lastScan.history; for (const r of S.results) S.repos.scan.add(r.target); } frame(); Results(); }
+    if (S.sys.onboarded && S.sys.welcomed) goHome();
     else render();
   } catch (e) { err(`Sentry could not check this Mac: ${e.message}`); }
 })();

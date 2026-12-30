@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sentry Command Center — test build</title>
+<title>XORAS Sentry Command Center</title>
 <link rel="stylesheet" href="/cc.css">
 </head>
 <body>
@@ -42,10 +42,13 @@
         <a href="#parity" data-view="parity"><i class="ico ico-check"></i><span>Parity</span><em class="badge ok" id="bParity"></em></a>
         <a href="/lab" data-external="1"><i class="ico ico-flask"></i><span>Lab bench</span></a>
       </div>
+      <div class="navgroup" id="teamNav" hidden><span class="navhead">Team</span>
+        <a href="#team" data-view="team"><i class="ico ico-lock"></i><span>Unlock more</span></a>
+      </div>
     </nav>
 
     <div class="sidefoot">
-      <span class="testtag">TEST BUILD</span>
+      <span class="testtag" id="edition" hidden>FREE</span>
       <span id="footInfo">local only · 127.0.0.1</span>
     </div>
   </aside>
@@ -64,7 +67,7 @@
       </div>
     </header>
 
-    <div class="testbar" role="note">TEST BUILD · local only · not published · not a release of xoras-sentry or @xorasprime/secret-sentry · secret values are never shown</div>
+    <div class="testbar" role="note">Runs on this computer only · secret values are never shown</div>
 
     <section class="posture" id="posture" aria-label="Posture at a glance"></section>
 
@@ -169,6 +172,12 @@
           <article class="card"><header><h2>Rule pack pin</h2></header><dl class="kv" id="parityPin"></dl></article>
           <article class="card"><header><h2>Notes from the parity run</h2></header><div id="parityNotes" class="prose"></div></article>
         </div>
+      </section>
+      <section class="view" data-view="team" id="v-team" hidden>
+        <article class="card"><header><h2>You're on the free version</h2></header>
+          <p class="prose">It is complete and it stays free. A Team key unlocks these in the Sentry Team app.</p>
+          <button type="button" class="btn primary" id="openTeam"><span>See Sentry Team</span></button></article>
+        <div class="grid three" id="teamItems"></div>
       </section>
     </main>
   </div>

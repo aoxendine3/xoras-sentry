@@ -4,7 +4,10 @@ All notable changes to **XORAS Sentry** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [2.1.0] — Unreleased
-- The Command Center is now labelled XORAS Sentry. It said Secret Sentry, the name of the separate npm alias.
+- **First screen.** Before anything else the app says what you get, what not to expect, where your data goes and how we make money. People who already have Sentry see it once.
+- **A note about once a week** asks how it went, after a scan, in the corner. It replaces the one-time star card. Close it and it stays away for a week.
+- **What Sentry Team adds** is listed on the Results screen and in the Command Center, marked as needing a Team key. Nothing that was free has moved.
+- The Command Center is now labelled XORAS Sentry Command Center, and it no longer calls itself a test build when it runs inside the app.
 - `@xorasprime/secret-sentry` runs the current scanner. The published 1.0.1 still installs scanner 1.2.2.
 - One huge unbroken line (about 15 MB in the case found) no longer stops a scan. The file is read in overlapping slices, and keys around it are still reported. Everything else scans as before.
 

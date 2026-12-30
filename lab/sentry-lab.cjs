@@ -93,6 +93,8 @@ function serve({ open = false } = {}) {
         const rel = url.pathname === '/' ? 'index.html' : url.pathname === '/lab' ? 'lab.html' : url.pathname.replace(/^\/+/, '');
         const file = path.resolve(UI, rel);
         if (!file.startsWith(UI + path.sep) || !fs.existsSync(file)) return send(res, 404, { error: 'not found' });
+        // Run from source, the pages say so. The same pages inside the app do not.
+        if (path.extname(file) === '.html') return send(res, 200, fs.readFileSync(file, 'utf8').replace('Runs on this computer only', 'TEST BUILD · not a release · runs on this computer only'), TYPES['.html']);
         return send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
       }
       send(res, 404, { error: 'not found' });

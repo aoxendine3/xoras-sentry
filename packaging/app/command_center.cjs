@@ -16,6 +16,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { killProcessTree } = require('./platform.cjs');
+const { TEAM } = require('./notices.cjs');
 
 const UI_FILES = ['index.html', 'cc.css', 'cc.js', 'constellation.js', 'lab.html', 'lab.css', 'app.js', 'graph3d.js', 'vendor/three.module.min.js', 'vendor/three.LICENSE'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.LICENSE': 'text/plain; charset=utf-8' };
@@ -110,7 +111,9 @@ function createCommandCenter(opts = {}) {
             }
             if (req.method === 'GET' && url.pathname === '/api/info') {
                 return send(res, 200, {
-                    label: 'Xoras Sentry Command Center',
+                    label: 'XORAS Sentry Command Center',
+                    edition: opts.edition === 'team' ? 'team' : 'free',
+                    team: opts.edition === 'team' ? [] : TEAM.items,
                     versions: { 'xoras-sentry': opts.version || 'dev', lab: 'app' },
                     defaultTarget: opts.defaultTarget || home,
                     rules: engine.rules(),
@@ -139,6 +142,11 @@ function createCommandCenter(opts = {}) {
                 const key = kind + '|' + path.resolve(target);
                 if (!inflight.has(key)) inflight.set(key, runWorker(kind, path.resolve(target)).finally(() => inflight.delete(key)));
                 try { return send(res, 200, await inflight.get(key)); } catch (e) { return send(res, 422, { error: String(e.message || e) }); }
+            }
+            if (req.method === 'POST' && url.pathname === '/api/open-team') {
+                if (!opts.openTeam) return send(res, 404, { error: 'not found' });
+                await opts.openTeam();
+                return send(res, 200, { ok: true });
             }
             if (req.method === 'POST' && url.pathname === '/api/demo-repo') return send(res, 200, cc.demoRepo());
             if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {

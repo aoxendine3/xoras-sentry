@@ -19,7 +19,8 @@ const platform = require('./platform.cjs');
 const REPO_URL = 'https://github.com/aoxendine3/xoras-sentry';
 const STAR_REPO = 'aoxendine3/xoras-sentry';
 // The only outside pages the app opens, by name, so a page can never ask it to open anything else.
-const LINKS = { repo: REPO_URL, node: 'https://nodejs.org/en/download', python: 'https://www.python.org/downloads/macos/' };
+const notices = require('./notices.cjs');
+const LINKS = { repo: REPO_URL, team: notices.TEAM.url, feedback: `${REPO_URL}/issues/new?title=Feedback%3A%20`, node: 'https://nodejs.org/en/download', python: 'https://www.python.org/downloads/macos/' };
 
 let UI_HTML;
 try { UI_HTML = require('./ui/index.html'); } catch (_e) { UI_HTML = fs.readFileSync(path.join(__dirname, 'ui', 'index.html'), 'utf8'); }
@@ -256,7 +257,7 @@ function createServer(opts = {}) {
                 json(res, 200, {
                     ...last, plan: system.plan(last), components: components.describe(last, st, { home, version: opts.version }),
                     changes: st.changes || [], onboarded: !!st.onboarded, lastScan: st.lastScan || null, version: opts.version || null,
-                    star: st.star || null, canStar: !!(last.tools.gh.installed && last.tools.gh.signedIn),
+                    star: st.star || null, welcomed: (st.welcome || {}).version === notices.WELCOME_VERSION, noteDue: notices.noteDue(st), team: notices.TEAM.items, canStar: !!(last.tools.gh.installed && last.tools.gh.signedIn),
                 });
                 return;
             }
@@ -383,8 +384,23 @@ function createServer(opts = {}) {
                 json(res, 200, { ok: true });
                 return;
             }
+            if (url.pathname === '/api/welcome') {
+                const st = actions.readState(home);
+                st.welcome = { version: notices.WELCOME_VERSION, at: new Date().toISOString() };
+                actions.writeState(st, home);
+                json(res, 200, { ok: true });
+                return;
+            }
+            if (url.pathname === '/api/note') {
+                // The weekly note went on screen: the next one is a week from now, whatever they pressed.
+                const st = actions.readState(home);
+                st.note = { shownAt: new Date().toISOString() };
+                actions.writeState(st, home);
+                json(res, 200, { ok: true });
+                return;
+            }
             if (url.pathname === '/api/star') {
-                // Shown once. Starring uses the user's own GitHub sign-in, and only after they said yes to exactly that.
+                // Starring uses the user's own GitHub sign-in, and only after they said yes to exactly that.
                 const st = actions.readState(home);
                 if (body.action === 'open') { await openUrl(REPO_URL); st.star = { answer: 'opened', at: new Date().toISOString() }; }
                 else if (body.action === 'dismiss') st.star = { answer: 'dismissed', at: new Date().toISOString() };
@@ -405,7 +421,7 @@ function createServer(opts = {}) {
                     const scanned = ((actions.readState(home).lastScan || {}).results || []).filter((r) => !r.skipped && !r.error);
                     const pick = scanned.find((r) => r.secrets && r.secrets.length) || scanned[0];
                     const defaultTarget = pick ? pick.target : (last && last.repos[0] ? last.repos[0].path : home);
-                    commandCenter = createCommandCenter({ home, version: opts.version, defaultTarget });
+                    commandCenter = createCommandCenter({ home, version: opts.version, defaultTarget, openTeam: () => openUrl(LINKS.team) });
                     commandCenter.url = await commandCenter.listen();
                 }
                 await openUrl(commandCenter.url);
