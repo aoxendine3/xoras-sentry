@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [2.1.0] — Unreleased
 - The Command Center is now labelled XORAS Sentry. It said Secret Sentry, the name of the separate npm alias.
 - `@xorasprime/secret-sentry` runs the current scanner. The published 1.0.1 still installs scanner 1.2.2.
-- Scanning is unchanged.
+- One huge unbroken line (about 15 MB in the case found) no longer stops a scan. The file is read in overlapping slices, and keys around it are still reported. Everything else scans as before.
 
 ## [2.0.2] — 2026-12-29 — Polyglot Full & Delta Coverage, Lab Bench, Parity & Post-Deployment Audit
 
