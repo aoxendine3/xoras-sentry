@@ -587,6 +587,7 @@ const TITLES = {
   history: ["History", () => "Every commit on every ref, merge resolutions included"],
   ci: ["CI/CD", () => "GitHub Actions, the Sentry gate and the supply-chain audits"],
   parity: ["Parity", () => "Sentry's leak-rule engine against gitleaks' own detector"],
+  team: ["Sentry Team", () => "What a Team key unlocks"],
 };
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else route(); }
 function route() {
@@ -604,8 +605,13 @@ function measureChrome() { const t = document.querySelector('.top').offsetHeight
 new ResizeObserver(measureChrome).observe(document.querySelector('.main'));
 function renderView() {
   const [t, sub] = TITLES[S.view]; $("viewTitle").textContent = t; $("viewSub").textContent = sub();
-  ({ overview: renderOverview, findings: renderFindings, rules: renderRules, history: renderHistory, ci: renderCi, parity: renderParity, constellation: renderCstList })[S.view]();
+  ({ overview: renderOverview, findings: renderFindings, rules: renderRules, history: renderHistory, ci: renderCi, parity: renderParity, constellation: renderCstList, team: renderTeam })[S.view]();
 }
+function renderTeam() {
+  $("teamItems").replaceChildren(...((S.info && S.info.team) || []).map(t =>
+    h("article", { class: "card locked" }, h("header", {}, h("h2", {}, t.title), h("span", { class: "hint" }, "Team key")), h("p", { class: "prose" }, t.text))));
+}
+$("openTeam").onclick = () => api("/api/open-team", {}).then(() => toast("Opened in your browser.")).catch(e => toast(e.message, true));
 function renderAll() {
   renderPosture(); feedConstellation(); renderView();
   const sc = S.scan, hi = S.history, ci = S.ci;
@@ -627,9 +633,12 @@ let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() 
     const [info, parity, rules] = await Promise.all([api("/api/info"), api("/api/parity"), api("/api/rules")]);
     S.info = { ...info, home: info.home || "" }; S.parity = parity; S.rules = rules;
     const home = (await api("/api/dirs")).home; S.info.home = home;
-    $("footInfo").textContent = `xoras-sentry ${info.versions["xoras-sentry"]} · lab ${info.versions.lab} · 127.0.0.1`;
+    const free = info.edition === "free";
+    $("edition").hidden = !free; $("teamNav").hidden = !free;
+    if (!free && location.hash === "#team") location.hash = "overview";
+    $("footInfo").textContent = `v${info.versions["xoras-sentry"]} · 127.0.0.1`;
     route();
     setTarget(localStorage.getItem("cc.target") || info.defaultTarget);
     runOne("scan"); runOne("ci");
-  } catch (e) { toast("Could not reach the lab server: " + e.message, true); route(); }
+  } catch (e) { toast("Sentry could not load this page: " + e.message, true); route(); }
 })();

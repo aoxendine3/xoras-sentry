@@ -274,6 +274,53 @@ test('the star prompt never stars without a yes, and remembers the answer', asyn
     } finally { s.server.close(); fs.rmSync(h, { recursive: true, force: true }); }
 });
 
+test('the first screen shows until it is read, and the weekly note waits a week', async () => {
+    const h = home();
+    const notices = require('../packaging/app/notices.cjs');
+    const opened = [];
+    const s = createServer({ home: h, vsix: false, openUrl: async (u) => { opened.push(u); } });
+    const port = Number(new URL(await s.listen()).port);
+    const sys = async () => JSON.parse((await request(port, { path: '/api/system', headers: { 'X-Sentry-Token': s.token } })).body);
+    try {
+        let r = await sys();
+        assert.strictEqual(r.welcomed, false);
+        assert.strictEqual(r.noteDue, false, 'never before a scan');
+        assert.ok(r.team.length >= 3, 'what Team adds is listed');
+        await api(port, s.token, '/api/welcome', {});
+        const st = actions.readState(h); st.lastScan = { at: new Date().toISOString(), results: [] }; actions.writeState(st, h);
+        r = await sys();
+        assert.strictEqual(r.welcomed, true);
+        assert.strictEqual(r.noteDue, true);
+        await api(port, s.token, '/api/note', {});
+        assert.strictEqual((await sys()).noteDue, false);
+        const now = actions.readState(h); const t = Date.parse(now.note.shownAt);
+        assert.strictEqual(notices.noteDue(now, t + 6.9 * 864e5), false);
+        assert.strictEqual(notices.noteDue(now, t + 7.1 * 864e5), true);
+        assert.strictEqual(notices.noteDue({ ...now, note: { shownAt: 'rubbish' } }, t), true, 'a damaged date does not stop it');
+        await api(port, s.token, '/api/open-link', { id: 'team' });
+        assert.deepStrictEqual(opened, [notices.TEAM.url]);
+    } finally { s.server.close(); fs.rmSync(h, { recursive: true, force: true }); }
+});
+
+test('the Command Center shows locked Team features only in the free version', async () => {
+    const { createCommandCenter } = require('../packaging/app/command_center.cjs');
+    for (const [edition, locked] of [[undefined, true], ['team', false]]) {
+        const h = home();
+        let opens = 0;
+        const cc = createCommandCenter({ home: h, version: 'test', edition, openTeam: async () => { opens++; } });
+        const url = new URL(await cc.listen()); const port = Number(url.port);
+        const cookie = 'xs_cc=' + url.searchParams.get('t');
+        try {
+            const info = JSON.parse((await request(port, { path: '/api/info', headers: { Cookie: cookie } })).body);
+            assert.strictEqual(info.label, 'XORAS Sentry Command Center');
+            assert.strictEqual(info.edition, locked ? 'free' : 'team');
+            assert.strictEqual(info.team.length > 0, locked);
+            assert.strictEqual((await request(port, { path: '/api/open-team', method: 'POST', headers: { 'Content-Type': 'application/json' } }, '{}')).code, 403, 'not without the cookie');
+            assert.strictEqual(opens, 0);
+        } finally { cc.close(); fs.rmSync(h, { recursive: true, force: true }); }
+    }
+});
+
 test('install refuses anything not offered, and links go only to the known pages', async () => {
     const h = home();
     const opened = [];
