@@ -24,14 +24,18 @@ Add-Type @"
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class Screen1 {
   delegate bool Each(IntPtr h, IntPtr p);
-  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t);
   [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, Each f, IntPtr p);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
-  public static IntPtr Window(string title) { return FindWindow("#32770", title); }
+  // The installer adds a space to its title after the first screen, so an exact match loses the window.
+  public static IntPtr Window(string title) { var found = IntPtr.Zero;
+    EnumWindows((h, p) => { var c = new StringBuilder(64); GetClassName(h, c, 64); var t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (c.ToString() == "#32770" && IsWindowVisible(h) && t.ToString().Trim() == title) { found = h; return false; } return true; }, IntPtr.Zero);
+    return found; }
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr p);
   public static List<KeyValuePair<string, IntPtr>> Buttons(IntPtr w) {
     var all = new List<KeyValuePair<string, IntPtr>>();
     EnumChildWindows(w, (h, p) => { var c = new StringBuilder(64); GetClassName(h, c, 64);
