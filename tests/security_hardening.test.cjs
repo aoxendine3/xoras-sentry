@@ -66,16 +66,20 @@ test('HTML reporter escapes XSS payloads and handles missing trace', () => {
 
 test('a scan never deletes files, whatever they are called', () => {
     const { spawnSync } = require('child_process');
+    // The two small packages load xoras-sentry as a dependency. Point it at this repo, so the test also runs without npm install.
+    const mods = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-mods-'));
+    fs.symlinkSync(path.join(__dirname, '..'), path.join(mods, 'xoras-sentry'), 'junction');
     const names = ['my-tax-audit.pdf', 'quarterly-report.docx', 'audit-report.json', 'snapshot-1.json', 'report.txt', 'keep.txt'];
     for (const bin of ['bin/xoras-sentry.cjs', 'packages/cli/bin/cli.cjs', 'packages/secret-sentry/bin/secret-sentry.cjs']) {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-no-delete-'));
         try {
             for (const n of names) fs.writeFileSync(path.join(dir, n), 'mine');
-            const r = spawnSync(process.execPath, [path.join(__dirname, '..', bin), '.'], { cwd: dir, encoding: 'utf8' });
+            const r = spawnSync(process.execPath, [path.join(__dirname, '..', bin), '.'], { cwd: dir, encoding: 'utf8', env: { ...process.env, NODE_PATH: mods } });
             assert.match(r.stdout, /Result:/, `${bin} did not finish a scan`);
             for (const n of names) assert.strictEqual(fs.readFileSync(path.join(dir, n), 'utf8'), 'mine', `${bin} changed ${n}`);
         } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     }
+    fs.rmSync(mods, { recursive: true, force: true });
 });
 
 test('policy detects live Stripe keys (sk_live_, rk_live_, whsec_)', () => {
