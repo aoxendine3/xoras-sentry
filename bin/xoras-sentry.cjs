@@ -267,10 +267,12 @@ ${colors.bright}Flags:${colors.reset}
         );
     }
 
+    // Naming a setting that is not in .sentry-schema.json fails the scan only where there is such a file.
+    const blockingVars = stats.schemaKeys ? hallucinations.length : 0;
     const blockingFindingsCount =
         hardcodedSecrets.length +
         schemaViolations.length +
-        hallucinations.length +
+        blockingVars +
         supplyChainFindings.length +
         workflowFindings.length +
         skillFindings.length;
@@ -326,8 +328,7 @@ ${colors.bright}Flags:${colors.reset}
 
     if (isJson) {
         console.log(JSON.stringify(reportPayload, null, 2));
-        process.exit(blockingFindingsCount > 0 && !isWarnOnly ? 1 : 0);
-        return;
+        return finish(blockingFindingsCount > 0 && !isWarnOnly ? 1 : 0);
     }
 
     if (hardcodedSecrets.length > 0) {
@@ -351,7 +352,7 @@ ${colors.bright}Flags:${colors.reset}
         schemaViolations.forEach(v => console.log(`  Variable: ${v.var} [${v.error}]`));
     }
     if (hallucinations.length > 0) {
-        console.log(`${colors.cyan}${colors.bright}LOW: Undocumented Variables (${hallucinations.length})${colors.reset}`);
+        console.log(`${colors.cyan}${colors.bright}LOW: Undocumented Variables (${hallucinations.length})${colors.reset}${blockingVars ? '' : `${colors.dim} for your information, does not fail the scan${colors.reset}`}`);
         hallucinations.forEach(h => console.log(`  Variable: ${h.var} in ${h.file}:${h.line}`));
     }
 
@@ -362,14 +363,20 @@ ${colors.bright}Flags:${colors.reset}
 
     if (blockingFindingsCount > 0 && !isWarnOnly) {
         console.log(`\n${colors.red}${colors.bright}Result: FAILED (${blockingFindingsCount} issue(s) found)${colors.reset}\n`);
-        process.exit(1);
+        return finish(1);
     } else if (blockingFindingsCount > 0) {
         console.log(`\n${colors.yellow}${colors.bright}Result: WARNINGS_ONLY (--warn-only active)${colors.reset}\n`);
-        process.exit(0);
+        return finish(0);
     } else {
         console.log(`\n${colors.green}${colors.bright}Result: PASSED${colors.reset}\n`);
-        process.exit(0);
+        return finish(0);
     }
+}
+
+/** Exit once everything printed has been handed over: a plain exit cuts a long report off at 64 KB in a pipe. */
+function finish(code) {
+    process.exitCode = code;
+    return new Promise(() => process.stdout.write('', () => process.exit(code)));
 }
 
 if (require.main === module) {

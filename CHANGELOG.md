@@ -9,6 +9,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **What Sentry Team adds** is listed on the Results screen and in the Command Center, marked as needing a Team key. Nothing that was free has moved.
 - The Command Center is now labelled XORAS Sentry Command Center, and it no longer calls itself a test build when it runs inside the app.
 - **Fixed in `xoras-sentry-cli` 1.2.4 and `@xorasprime/secret-sentry` 1.0.2:** both now run the current scanner. Older versions installed scanner 1.2.2, which missed many keys, and they deleted files with "audit" or "report" in their name from the top of the scanned folder and emptied `src/data/ledger.json` when it was over 10 MB. Please update.
+- **Finds ordinary passwords in the files people really leak:** `.env`, `.git-credentials`, `.netrc`, `.pgpass`, `.htpasswd` and other password-hash files, database dumps, WordPress, PHP, Django and Rails settings, FTP, mail and database client settings, and `.ini`, `.conf` and `.properties` files. Before, a password with no special shape was missed. Works with `--history` too. Blanks, references, example files and test folders are left alone.
+- **A setting name missing from `.sentry-schema.json` fails the scan only if the project has that file.** Otherwise it is shown for information.
+- **Fixed:** a `--json` report over 64 KB was cut off when passed to another program.
 - One huge unbroken line (about 15 MB in the case found) no longer stops a scan. The file is read in overlapping slices, and keys around it are still reported. Everything else scans as before.
 
 ## [2.0.2] — 2026-12-29 — Polyglot Full & Delta Coverage, Lab Bench, Parity & Post-Deployment Audit
