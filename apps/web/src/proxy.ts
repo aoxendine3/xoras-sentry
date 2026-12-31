@@ -96,7 +96,7 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next({
       request: { headers: requestHeaders },
     });
-  } catch (error) {
+  } catch {
     const response = NextResponse.redirect(new URL('/login', req.url));
     response.cookies.delete('access_token');
     return response;
