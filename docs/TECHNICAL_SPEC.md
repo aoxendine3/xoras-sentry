@@ -6,7 +6,7 @@
 
 ## 1. Architecture Overview
 
-XORAS Sentry is a deterministic, local-first static security gate that executes entirely on the host machine or CI runner with zero outbound network egress. All parsing, rule evaluation, entropy scoring, and cryptographic receipt generation run locally inside Node.js (`>= 18.0.0`) or inside the compiled Node Single Executable Application (SEA) binary on macOS.
+XORAS Sentry is a deterministic, local-first static security gate that scans entirely on the host machine or CI runner. A scan makes no network calls. The desktop app makes network calls to install a tool the user picks, to star the project when the user presses that button, and, when the GitHub command line is installed, to check sign-in status and read GitHub checks through it. All parsing, rule evaluation, entropy scoring, and cryptographic receipt generation run locally inside Node.js (`>= 18.0.0`) or inside the compiled Node Single Executable Application (SEA) binary on macOS.
 
 ### 1.1 Five Deterministic Gates
 

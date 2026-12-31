@@ -8,13 +8,13 @@
 [![License: MIT + BUSL-1.1](https://img.shields.io/badge/License-MIT%20%2B%20BUSL--1.1-blue.svg?style=flat-square)](LICENSE)
 [![Platforms: macOS | Windows | Linux](https://img.shields.io/badge/Platforms-macOS%20%7C%20Windows%20%7C%20Linux-0ea5e9.svg?style=flat-square)](#standalone-edition-click-drag-and-drop--install)
 [![Runtime Dependencies: 0](https://img.shields.io/badge/Runtime%20Dependencies-0-10B981.svg?style=flat-square)](#technical-specifications)
-[![Zero Telemetry](https://img.shields.io/badge/Network%20Egress-Zero%20(Local--First)-10B981.svg?style=flat-square)](#security-invariants)
+[![Scans run on your computer](https://img.shields.io/badge/Scans%20run-on%20your%20computer-10B981.svg?style=flat-square)](#security-invariants)
 
 **Official Channels & Verification:** [Landing Page & Installer (`v2.0.2`)](https://aoxendine3.github.io/xoras-sentry/#install) · [GitHub Release `v2.0.2` & `SHA256SUMS`](https://github.com/aoxendine3/xoras-sentry/releases/tag/v2.0.2) · [All Release Tags](https://github.com/aoxendine3/xoras-sentry/tags) · [npm (`xoras-sentry@2.0.2`)](https://www.npmjs.com/package/xoras-sentry) · [Universal Post-Deployment Audit](https://aoxendine3.github.io/xoras-sentry/audit.html) ([Markdown](docs/UNIVERSAL_POST_DEPLOYMENT_AUDIT.md))
 
 **Discoverability Tags:** `xoras-sentry` · `secret-scanner` · `secrets-detection` · `ast-security` · `static-analysis` · `sast` · `devsecops` · `supply-chain-security` · `github-actions` · `nist-ssdf` · `pre-commit` · `gitleaks` · `local-first` · `zero-telemetry` · `zero-dependency` · `standalone-app` · `nextjs-security` · `polyglot` · `cross-platform` · `agent-security`
 
-XORAS Sentry runs **100% locally** on your machine or CI runner with **zero outbound telemetry** and **zero external runtime dependencies** (Acorn is vendored directly in `packages/core/vendor/` alongside all **222 Gitleaks v8.30.1** MIT rules and **20 native patterns**). When any enabled gate fails, the process exits non-zero (`1`) so commits, pull requests, and releases fail closed.
+XORAS Sentry scans **on your own machine or CI runner**. A scan sends nothing out, and there is **no usage tracking**. The desktop app goes online to install a tool you pick, to star the project if you press that button, and, if you have GitHub's command line, to check your sign-in and show your GitHub checks. It has **zero external runtime dependencies** (Acorn is vendored directly in `packages/core/vendor/` alongside all **222 Gitleaks v8.30.1** MIT rules and **20 native patterns**). When any enabled gate fails, the process exits non-zero (`1`) so commits, pull requests, and releases fail closed.
 
 ✨ If you find this project useful, please consider starring the repository. ⭐️
 
@@ -211,7 +211,7 @@ See [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md) for the complete architectu
 - **Strict Loopback Binding:** The Standalone App and Command Center bind exclusively to `127.0.0.1` on an ephemeral random port.
 - **DNS-Rebinding Defense:** Every request with a mismatched `Host` header is rejected with `HTTP 421`.
 - **Per-Run Session Token:** Every launch mints a fresh 192-bit (`crypto.randomBytes(24)`) token checked via `crypto.timingSafeEqual`.
-- **Strict CSP & Zero Egress:** Standalone UI enforces `default-src 'none'` (app) / `default-src 'self'` (Command Center), `frame-ancestors 'none'`, and never phones home.
+- **Strict CSP, no phoning home:** Standalone UI enforces `default-src 'none'` (app) / `default-src 'self'` (Command Center), `frame-ancestors 'none'`, and never phones home.
 - **Symlink & Overwrite Refusal:** Receipt writing uses `O_NOFOLLOW`; git hooks, workflows, and Linux/Windows installers refuse to overwrite foreign files or follow symlink traps, and every change is undoable.
 - **Zero Secret Disclosure:** Findings report file path, line number, and rule ID — never raw secret values in UI output or logs.
 
