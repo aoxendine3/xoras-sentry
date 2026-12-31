@@ -1,7 +1,12 @@
 #!/usr/bin/env node
+'use strict';
+// A thin wrapper: every scan is done by the xoras-sentry package. In this repository it is three
+// folders up; installed from npm it is a dependency.
 const path = require('path');
-const { runCli } = require(path.resolve(__dirname, '../../../bin/xoras-sentry.cjs'));
-runCli().catch(e => {
-    console.error(`\n\x1b[31m\x1b[1m[FAIL-CLOSED FATAL ERROR] ${e.message}\x1b[0m`);
-    process.exit(1);
-});
+const load = () => {
+    try { return require('xoras-sentry/bin/xoras-sentry.cjs'); } catch (e) {
+        if (e.code !== 'MODULE_NOT_FOUND' || !/xoras-sentry\/bin/.test(e.message)) throw e;
+        return require(path.resolve(__dirname, '../../../bin/xoras-sentry.cjs'));
+    }
+};
+load().runCli();

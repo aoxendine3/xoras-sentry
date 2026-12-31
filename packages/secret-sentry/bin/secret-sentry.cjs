@@ -1,3 +1,4 @@
 #!/usr/bin/env node
-// Secret Sentry by XORAS: alias for the xoras-sentry CLI. Runs it in-process.
-require('xoras-sentry-cli/bin/cli.cjs');
+'use strict';
+// Secret Sentry by XORAS: the xoras-sentry scanner under another name.
+require('xoras-sentry/bin/xoras-sentry.cjs').runCli();
