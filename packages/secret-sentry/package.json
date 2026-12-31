@@ -1,7 +1,7 @@
 {
   "name": "@xorasprime/secret-sentry",
-  "version": "1.0.2",
-  "description": "Pre-commit AST secret scanner for Next.js and Node. Secret Sentry by XORAS.",
+  "version": "1.1.0",
+  "description": "Secret Sentry goes by Xoras Sentry now. Same scanner, still works; install xoras-sentry to get the updates.",
   "bin": {
     "secret-sentry": "bin/secret-sentry.cjs"
   },
@@ -32,7 +32,7 @@
   "bugs": {
     "url": "https://github.com/aoxendine3/xoras-sentry/issues"
   },
-  "homepage": "https://github.com/aoxendine3/xoras-sentry#readme",
+  "homepage": "https://www.npmjs.com/package/xoras-sentry",
   "engines": {
     "node": ">=18.0.0"
   },
