@@ -4,8 +4,8 @@
 class XorasSentry < Formula
   desc "Find leaked keys and passwords in your code and its git history, on your Mac"
   homepage "https://github.com/aoxendine3/xoras-sentry"
-  url "https://registry.npmjs.org/xoras-sentry/-/xoras-sentry-2.0.0.tgz"
-  sha256 "f511f80d79deb4d0af53c31dcfdeb30bd0f1490005219a4477310167a867c040"
+  url "https://registry.npmjs.org/xoras-sentry/-/xoras-sentry-2.1.0.tgz"
+  sha256 "9c9f58da63190d00c5267d19d312f8cf6df4e6dbd2facbac7b73a16b8a3819e5"
   license "MIT"
 
   depends_on "node"

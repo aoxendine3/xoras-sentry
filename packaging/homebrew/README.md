@@ -1,6 +1,6 @@
 # Homebrew formula (local only)
 
-`xoras-sentry.rb` installs the published npm package `xoras-sentry` 2.0.0 through Homebrew.
+`xoras-sentry.rb` installs the published npm package `xoras-sentry` 2.1.0 through Homebrew.
 It is pinned to that one tarball and its sha256; the package has no dependencies.
 
 We have not published a tap. To try it on this Mac:
