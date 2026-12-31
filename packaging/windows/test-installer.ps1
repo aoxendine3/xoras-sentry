@@ -39,11 +39,19 @@ public static class Screen1 {
         all.Add(new KeyValuePair<string, IntPtr>(System.Text.RegularExpressions.Regex.Replace(t.ToString(), "[^A-Za-z ]", "").Trim(), h)); }
       return true; }, IntPtr.Zero);
     return all; }
+  [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr h, int id);
+  // The button that goes forward is always control 1, whatever it says on that screen.
+  public static string Forward(IntPtr w) { var h = GetDlgItem(w, 1); if (h == IntPtr.Zero || !IsWindowEnabled(h)) return ""; var t = new StringBuilder(128); GetWindowText(h, t, 128); return t.ToString().Replace("&", ""); }
+  public static void Go(IntPtr w) { Click(GetDlgItem(w, 1)); }
   public static void Click(IntPtr h) { PostMessage(h, 0x00F5, IntPtr.Zero, IntPtr.Zero); }
 }
 "@
-function Button($name) { $w = [Screen1]::Window('Xoras Sentry Setup'); if ($w -ne [IntPtr]::Zero) { [Screen1]::Buttons($w) | Where-Object { $_.Key -eq $name } | Select-Object -First 1 } }
-function Press($name) { $b = Wait-For "button $name" { Button $name } 180; [Screen1]::Click($b.Value); Start-Sleep -Milliseconds 500 }
+$script:last = ''
+function Button($name) { $w = [Screen1]::Window('Xoras Sentry Setup'); if ($w -ne [IntPtr]::Zero) { $script:last = [Screen1]::Forward($w); if ($script:last -like "*$name*") { return $w } } }
+function Press($name) {
+  try { $w = Wait-For "button $name" { Button $name } 60 } catch { Write-Host "The forward button says [$script:last]"; throw }
+  [Screen1]::Go($w); Start-Sleep -Milliseconds 500
+}
 $Dir = "$env:LOCALAPPDATA\Programs\Xoras Sentry"
 $Key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XorasSentry'
 function Ours { Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$Dir\node.exe" } }
@@ -55,7 +63,7 @@ if (Get-Command node -ErrorAction SilentlyContinue) { throw 'Node is still on th
 Start-Process $Setup
 Wait-For 'the installer window' { Button 'Next' } | Out-Null
 Shot '1-welcome';  Press 'Next'
-Shot '2-licence';  Press 'I Agree'
+Shot '2-licence';  Press 'Agree'
 Shot '3-choices';  Press 'Next'
 Shot '4-folder';   Press 'Install'
 Wait-For 'the finish screen' { Button 'Finish' } 180 | Out-Null
