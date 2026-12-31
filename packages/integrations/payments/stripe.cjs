@@ -65,7 +65,7 @@ async function processStripeEvent(event, handler) {
 
         return { status: 'SUCCESS', id: event.id, result };
     } catch (e) {
-        console.error(`[REVENUE_GUARD] Fulfillment Failed for ${event.id}:`, e.message);
+        console.error("[REVENUE_GUARD] Fulfillment Failed for %s: %s", event.id, e.message);
         throw e;
     }
 }
