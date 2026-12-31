@@ -46,11 +46,10 @@ npx xoras-sentry . --html
 
 ## 💎 Tiers & Licensing
 
-| Tier | Features | Price |
+| Edition | What you get | Cost |
 | :--- | :--- | :--- |
-| **Open Source** | CLI, AST Scans, Local Reports | **Free** |
-| **Indie Bundle** | CLI Wrapper, Rule Builder, Pre-commit Hook | **$49 (One-time)** |
-| **Team Pro** | CI/CD Integration, GHA Template, Dashboard UI | **$9/mo** or **$79/yr** |
+| **XORAS Sentry** | The full scanner, command line, desktop app, Command Center, reports, pre-commit hook, CI workflow and git history audit. No limit on files, projects or scans, and no account. | **Free** (MIT) |
+| **XORAS Sentry Team** | A separate app that adds many projects in one list, finding owners, signed evidence, project rules, Malware Shield and optional live key checks. | Paid. In private preview, not on sale yet |
 
 ---
 
@@ -62,7 +61,7 @@ npx xoras-sentry . --html
 | `npx xoras-sentry . --html` | Generate interactive HTML report. |
 | `npx xoras-sentry --delta` | Scan changed files (Fast Mode). |
 | `npx xoras-sentry --sign` | Generate a verifiable audit report. |
-| `npx xoras-sentry --history` | (Pro) Deep git history audit. |
+| `npx xoras-sentry --history` | Full git history audit. |
 
 ---
 **Standardized. Verified. Operational.**

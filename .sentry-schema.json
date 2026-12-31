@@ -39,14 +39,6 @@
       "minLength": 32,
       "description": "apps/web edge proxy HS256 session-token secret; required in production (proxy fails closed)"
     },
-    "STRIPE_WEBHOOK_SECRET": {
-      "prefix": "whsec_",
-      "description": "apps/web Stripe webhook signing secret; webhook route errors if unset"
-    },
-    "RESEND_API_KEY": {
-      "prefix": "re_",
-      "description": "apps/web Resend email API key for post-purchase emails (optional)"
-    },
     "UPSTASH_REDIS_REST_URL": {
       "prefix": "https://",
       "description": "apps/web Upstash Redis REST URL for edge rate limiting (optional; limiter off when unset)"
