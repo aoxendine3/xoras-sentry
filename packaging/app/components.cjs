@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Xoras Sentry app: the pieces of the Sentry family, what each one is in plain words,
- * whether this Mac already has it, and a sealed install for the ones the user ticks.
+ * whether this computer already has it, and a sealed install for the ones the user ticks.
  *
  * Sealed in, locked in, scoped in:
  *  - every download is pinned to one exact version and checked against a hash written
@@ -117,13 +117,13 @@ function describe(d, state, opts = {}) {
         source: cliInfo ? cliInfo.from : null,
         ours: !!cliOurs,
         offer: cliPath || cliOurs ? null : (npmOk
-            ? { how: 'npm', label: `Install version ${PINS.cli.version} from npm`, detail: `One pinned download (about 1 MB), checked against its published sha512 fingerprint, installed into our own folder. Uses the Node.js already on this Mac.` }
+            ? { how: 'npm', label: `Install version ${PINS.cli.version} from npm`, detail: `One pinned download (about 1 MB), checked against its published sha512 fingerprint, installed into our own folder. Uses the Node.js already on this computer.` }
             : { how: 'app', label: 'Use the copy inside this app', detail: 'No download. Links the scanner this app already carries, so it updates when the app does.' }),
         fits: true,
         recommended: !cliPath && !cliOurs && d.tools.git.installed,
         why: cliOurs ? `Installed by Sentry${cliOurs.version ? `, version ${cliOurs.version}` : ''}. Remove it from the Results screen any time.` : cliPath
             ? `Already here${cliInfo && cliInfo.version ? `, version ${cliInfo.version}` : ''}${cliInfo && cliInfo.from === 'npm' ? ' (from npm)' : cliInfo && cliInfo.from === 'app' ? ' (linked to the Sentry app)' : ''}. Nothing to do.`
-            : npmOk ? 'Handy for scripts and for scanning before you share code.' : 'Node.js is not on this Mac, so we can link the copy inside this app instead of downloading.',
+            : npmOk ? 'Handy for scripts and for scanning before you share code.' : 'Node.js is not on this computer, so we can link the copy inside this app instead of downloading.',
     });
 
     // 2. The Command Center
@@ -131,7 +131,7 @@ function describe(d, state, opts = {}) {
         id: 'command-center',
         group: 'sentry',
         name: 'Command Center',
-        what: 'A bigger screen for people who want the details: a map of every file and finding, the full history timeline, which rules fired, and your GitHub checks. Opens in your web browser, on this Mac only.',
+        what: 'A bigger screen for people who want the details: a map of every file and finding, the full history timeline, which rules fired, and your GitHub checks. Opens in your web browser, on this computer only.',
         have: true,
         included: true,
         version: appVersion,
@@ -156,12 +156,12 @@ function describe(d, state, opts = {}) {
         version: agentsOurs ? PINS.agents.version : pipV || null,
         where: agentsOurs ? agentsOurs.path : pipV ? `Python ${py.version}` : agentsCmd,
         ours: !!agentsOurs,
-        offer: agentsOurs || pipV ? null : { how: 'pip', label: `Install version ${PINS.agents.version} from PyPI`, detail: `Five pinned packages (about 9 MB), each checked against its published fingerprint (pip --require-hashes), installed into a private Python folder of ours so nothing else on this Mac changes.` },
+        offer: agentsOurs || pipV ? null : { how: 'pip', label: `Install version ${PINS.agents.version} from PyPI`, detail: `Five pinned packages (about 9 MB), each checked against its published fingerprint (pip --require-hashes), installed into a private Python folder of ours so nothing else on this computer changes.` },
         fits: !!(py.installed && py.fitsAgents),
         recommended: false,
         why: agentsOurs ? `Installed by Sentry, version ${PINS.agents.version}, in its own Python folder. Remove it from the Results screen any time.` : pipV ? `Already here, version ${pipV}.`
-            : !py.installed ? 'Needs Python 3.11 or newer, which is not on this Mac.'
-                : !py.fitsAgents ? `Needs Python 3.11 or newer; this Mac has ${py.version}.`
+            : !py.installed ? 'Needs Python 3.11 or newer, which is not on this computer.'
+                : !py.fitsAgents ? `Needs Python 3.11 or newer; this computer has ${py.version}.`
                     : 'Optional. Only if you build agents in Python.',
     });
 

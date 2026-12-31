@@ -1,0 +1,1 @@
+const api = process.env.HALLUCINATED_API_KEY;

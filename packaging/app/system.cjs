@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Xoras Sentry app: what this Mac has, and which setup options fit it.
+ * Xoras Sentry app: what this computer has, and which setup options fit it.
  * Reads only. Never sends anything anywhere.
  */
 const fs = require('fs');
@@ -147,7 +147,7 @@ function findEditor(home) {
     return null;
 }
 
-/** The newest python3 this Mac has, and whether it is new enough for the agent framework (3.11+). */
+/** The newest python3 this computer has, and whether it is new enough for the agent framework (3.11+). */
 function pythonInfo(lp) {
     const seen = new Set();
     let best = null;
@@ -224,7 +224,7 @@ function loginPathFind(lp, name) {
 }
 
 /**
- * The options, in the order they are offered, each with whether it fits this Mac,
+ * The options, in the order they are offered, each with whether it fits this computer,
  * whether we recommend it, and why, in plain words.
  */
 function plan(d) {
@@ -239,7 +239,7 @@ function plan(d) {
             what: 'Reads every file in the projects you pick and lists any passwords, keys or tokens left in them. Nothing is changed or uploaded.',
             fits: true,
             recommended: true,
-            why: repos.length ? `We found ${repos.length} project${repos.length === 1 ? '' : 's'} on this Mac.` : 'Pick any folder to scan.',
+            why: repos.length ? `We found ${repos.length} project${repos.length === 1 ? '' : 's'} on this computer.` : 'Pick any folder to scan.',
         },
         {
             id: 'history',
@@ -247,7 +247,7 @@ function plan(d) {
             what: 'Looks through every past commit on every branch, because a key deleted from the code is still in its history.',
             fits: d.tools.git.installed,
             recommended: d.tools.git.installed && repos.length > 0,
-            why: d.tools.git.installed ? 'Your projects use git, so old commits can still hold keys.' : 'This needs git, which is not on this Mac.',
+            why: d.tools.git.installed ? 'Your projects use git, so old commits can still hold keys.' : 'This needs git, which is not on this computer.',
         },
         {
             id: 'hooks',
@@ -275,10 +275,10 @@ function plan(d) {
             what: 'Adds the Xoras Sentry extension to your editor. It underlines keys and passwords as you type, and never shows or sends their values. You can remove it from the app or the editor any time.',
             fits: !!(d.tools.editor.installed && d.tools.editor.cli && d.extension),
             recommended: !!(d.tools.editor.installed && d.tools.editor.cli && d.extension),
-            why: !d.tools.editor.installed ? 'No VS Code-style editor is on this Mac.'
+            why: !d.tools.editor.installed ? 'No VS Code-style editor is on this computer.'
                 : !d.tools.editor.cli ? `We could not find ${d.tools.editor.name}’s command for adding extensions.`
                     : !d.extension ? 'This build of the app does not carry the extension.'
-                        : `${d.tools.editor.name} is on this Mac.`,
+                        : `${d.tools.editor.name} is on this computer.`,
         },
     ];
     const notes = [];

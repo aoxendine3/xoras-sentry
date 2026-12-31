@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xoras Sentry</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23141c26%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080d12%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%227%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M16%206%208%209.3V15c0%205%203.5%209.5%208%2011%204.500-1.500%208-6%208-11V9.300Z%22%20fill%3D%22%2333d499%22%20fill-opacity%3D%22.18%22%20stroke%3D%22%2333d499%22%20stroke-width%3D%221.400%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22m12.300%2016%202.700%202.800%205-6%22%20fill%3D%22none%22%20stroke%3D%22%2333d499%22%20stroke-width%3D%221.800%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #0b0f14; --panel: #121820; --raised: #19212c; --line: #243040;
@@ -116,14 +117,14 @@
     <span class="stepname" id="stepname"></span>
   </header>
   <ol class="progress" id="progress" aria-label="Setup progress"></ol>
-  <main id="view" aria-live="polite"><p class="mute">Checking this Mac…</p></main>
+  <main id="view" aria-live="polite"><p class="mute">Checking this computer…</p></main>
   <p class="err" id="err" role="alert"></p>
 </div>
 <script>
 'use strict';
 const TOKEN = new URLSearchParams(location.search).get('t');
 history.replaceState(null, '', '/');
-const STEPS = ['Welcome', 'Your Mac', 'What Sentry needs', 'Your options', 'Set up', 'Results'];
+const STEPS = ['Welcome', 'Your computer', 'What Sentry needs', 'Your options', 'Set up', 'Results'];
 const NEEDS = 2, OPTIONS = 3, SETUP = 4, RESULTS = 5;
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -206,22 +207,22 @@ function Welcome() {
 
 function YourMac() {
   const d = S.sys;
-  if (!d) { view.innerHTML = '<p class="mute">Checking this Mac…</p>'; return; }
+  if (!d) { view.innerHTML = '<p class="mute">Checking this computer…</p>'; return; }
   const t = d.tools;
-  const yes = (b, s) => b ? esc(s) : '<span class="mute">not on this Mac</span>';
+  const yes = (b, s) => b ? esc(s) : '<span class="mute">not on this computer</span>';
   const rows = [
     ['chip', 'System', `${esc(d.system.chip)} · macOS ${esc(d.system.version || '')} · ${d.system.memoryGb} GB memory`],
     ['disk', 'Free disk space', d.system.diskFreeGb == null ? 'unknown' : `${d.system.diskFreeGb} GB`],
     ['git', 'git', yes(t.git.installed, t.git.version)],
-    ['gh', 'GitHub', t.gh.installed ? (t.gh.signedIn ? 'GitHub command line, signed in' : 'GitHub command line, not signed in') : '<span class="mute">GitHub command line not on this Mac</span>'],
+    ['gh', 'GitHub', t.gh.installed ? (t.gh.signedIn ? 'GitHub command line, signed in' : 'GitHub command line, not signed in') : '<span class="mute">GitHub command line not on this computer</span>'],
     ['term', 'Terminal command', d.terminal.existingCli ? `xoras-sentry is already installed <span class="where">${esc(d.terminal.existingCli)}</span>` : 'not installed yet'],
     ['folder', 'Projects found', d.repos.length ? `${d.repos.length} git project${d.repos.length === 1 ? '' : 's'}` : 'none in the usual folders (you can add any folder)'],
     ['cloud', 'iCloud', d.icloud.desktop || d.icloud.documents ? `syncs your ${[d.icloud.desktop && 'Desktop', d.icloud.documents && 'Documents'].filter(Boolean).join(' and ')}` : 'not syncing Desktop or Documents'],
   ];
   view.innerHTML = `<section class="card">
     <p class="kicker">Check</p>
-    <h1>Here's what this Mac has</h1>
-    <p class="mute">Checked just now, on this Mac.${d.tools.gh.installed ? ' GitHub’s command line asked GitHub whether you are signed in. Nothing else was sent.' : ' Nothing was sent anywhere.'}</p>
+    <h1>Here's what this computer has</h1>
+    <p class="mute">Checked just now, on this computer.${d.tools.gh.installed ? ' GitHub’s command line asked GitHub whether you are signed in. Nothing else was sent.' : ' Nothing was sent anywhere.'}</p>
     <dl class="facts">${rows.map(([i, k, v]) => `<div><span class="ico">${ico(i)}</span><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     ${d.plan.notes.map((n) => `<div class="note ${n.kind}" style="margin-top:16px">${esc(n.text)}${n.repos ? `<div class="where" style="margin-top:6px">${n.repos.map(esc).join('<br>')}</div>` : ''}</div>`).join('')}
     <div class="btns"><button class="btn pri" id="go">See what Sentry needs</button><button class="btn" id="back">Back</button></div>
@@ -254,7 +255,7 @@ function Needs() {
     return `<section class="card optcard ${t && S.comp[c.id] ? 'sel' : ''}"><div class="comp">
       ${t ? `<input type="checkbox" data-comp="${c.id}" ${S.comp[c.id] ? 'checked' : ''} ${busy ? 'disabled' : ''} aria-label="Install ${esc(c.name)}" style="width:18px;height:18px;margin-top:3px;accent-color:var(--pri)">` : `<span class="ico" style="margin-top:2px;${c.have || c.included ? '' : 'color:var(--mute)'}">${ico(c.have || c.included ? 'check' : 'box')}</span>`}
       <div>
-        <div class="row" style="flex-wrap:wrap;gap:8px"><h2>${esc(c.name)}</h2>${c.command ? `<code class="mute">${esc(c.command)}</code>` : ''}${c.recommended && t ? '<span class="chip rec">Recommended for this Mac</span>' : ''}</div>
+        <div class="row" style="flex-wrap:wrap;gap:8px"><h2>${esc(c.name)}</h2>${c.command ? `<code class="mute">${esc(c.command)}</code>` : ''}${c.recommended && t ? '<span class="chip rec">Recommended for this computer</span>' : ''}</div>
         <p class="mute" style="margin-top:4px">${esc(c.what)}</p>
         <p style="margin-top:6px;font-size:14px">${esc(c.why)}</p>
         ${c.where && (c.have || c.ours) ? `<p class="where" style="margin-top:4px">${esc(c.where.replace(/^\/Users\/[^/]+/, '~'))}</p>` : ''}
@@ -267,9 +268,9 @@ function Needs() {
     </div></section>`;
   };
   view.innerHTML = `<div class="stack">
-    <div><p class="kicker">What Sentry needs</p><h1>Here’s what Sentry uses, and what this Mac already has</h1>
+    <div><p class="kicker">What Sentry needs</p><h1>Here’s what Sentry uses, and what this computer already has</h1>
       <p class="mute">Sentry is a few pieces. You may have some already; others you may not need at all. We only install what you tick. Each download is one exact version, checked against its published fingerprint, and kept in Sentry’s own folder so it can be removed cleanly from the Results screen.</p>
-      <p style="margin-top:10px">${have} of ${comps.length} ${have === 1 ? 'is' : 'are'} already here.${recs ? ` We recommend ${recs} more for this Mac.` : ' Nothing else is needed to use Sentry.'}</p></div>
+      <p style="margin-top:10px">${have} of ${comps.length} ${have === 1 ? 'is' : 'are'} already here.${recs ? ` We recommend ${recs} more for this computer.` : ' Nothing else is needed to use Sentry.'}</p></div>
     ${GROUPS.map(([g, title]) => { const list = comps.filter((c) => c.group === g); return list.length ? `<p class="grp">${title}</p>${list.map(card).join('')}` : ''; }).join('')}
     <div class="btns">
       ${ticked.length && !busy ? `<button class="btn pri" id="inst">Install ${ticked.length} ticked piece${ticked.length === 1 ? '' : 's'}</button><button class="btn" id="go">Skip for now</button>`
@@ -370,7 +371,7 @@ function Options() {
         <input type="checkbox" data-opt="${o.id}" ${on ? 'checked' : ''} ${o.fits ? '' : 'disabled'}>
         <div style="flex:1">
           <div class="row" style="flex-wrap:wrap;gap:8px"><h2>${esc(o.title)}</h2>
-            ${o.recommended && o.fits ? '<span class="chip rec">Recommended for this Mac</span>' : ''}
+            ${o.recommended && o.fits ? '<span class="chip rec">Recommended for this computer</span>' : ''}
             ${!o.fits ? (o.already ? '<span class="chip rec">Already set up</span>' : '<span class="chip no">Not available</span>') : ''}</div>
           <p class="mute" style="margin-top:4px">${esc(o.what)}</p>
           <p style="margin-top:6px;font-size:14px">${esc(o.why)}</p>
@@ -382,7 +383,7 @@ function Options() {
   }).join('');
   view.innerHTML = `<div class="stack">
     <div><p class="kicker">Your choice</p><h1>What should Sentry do?</h1>
-      <p class="mute">We picked what fits this Mac. Change anything you like; nothing happens until you press Set up.</p></div>
+      <p class="mute">We picked what fits this computer. Change anything you like; nothing happens until you press Set up.</p></div>
     ${cards}
     <div class="btns"><button class="btn pri" id="go">Set up</button><button class="btn" id="back">Back</button></div>
   </div>`;
@@ -450,7 +451,7 @@ async function checkICloud(list) {
   box.innerHTML = `<section class="card note warning" style="padding:20px">
     <h2>${hit.length} project${hit.length === 1 ? ' is' : 's are'} partly stored only in iCloud</h2>
     <p style="margin-top:6px">iCloud moved some of ${hit.length === 1 ? 'its' : 'their'} files off this Mac to save space. Reading them makes the scan wait for iCloud to download each one, which can take a very long time or never finish.</p>
-    <ul class="log" style="margin-top:10px">${hit.map((x) => `<li><span class="ico" style="color:var(--amber)">${ico('cloud')}</span><span><b>${esc(name(x.target))}</b> <span class="where">${esc(x.target.replace(/^\/Users\/[^/]+/, '~'))}</span><br><span class="mute">${x.dataless.toLocaleString()}${x.partial ? '+' : ''} file${x.dataless === 1 ? '' : 's'} not on this Mac, for example ${x.sample.map(esc).join(', ')}</span></span><span></span></li>`).join('')}</ul>
+    <ul class="log" style="margin-top:10px">${hit.map((x) => `<li><span class="ico" style="color:var(--amber)">${ico('cloud')}</span><span><b>${esc(name(x.target))}</b> <span class="where">${esc(x.target.replace(/^\/Users\/[^/]+/, '~'))}</span><br><span class="mute">${x.dataless.toLocaleString()}${x.partial ? '+' : ''} file${x.dataless === 1 ? '' : 's'} not on this computer, for example ${x.sample.map(esc).join(', ')}</span></span><span></span></li>`).join('')}</ul>
     <p class="mute" style="margin-top:10px;font-size:14px">To scan ${hit.length === 1 ? 'it' : 'them'} fully: in Finder, right-click the folder, choose <b>Download Now</b>, wait for it to finish, then scan again. Or move the project to ~/Developer, which iCloud does not touch.</p>
     <div class="btns" style="margin-top:14px"><button class="btn pri" id="skipcloud">Skip ${hit.length === 1 ? 'it' : 'these'}, scan the rest</button><button class="btn" id="scancloud">Scan ${hit.length === 1 ? 'it' : 'them'} anyway</button></div>
   </section>`;
@@ -525,7 +526,7 @@ function Results() {
   const changes = (S.sys && S.sys.changes) || [];
   view.innerHTML = `<div class="stack">
     <div><p class="kicker">${S.home ? 'Home' : 'Done'}</p><h1>${R.length ? (secrets ? `${secrets} secret${secrets === 1 ? '' : 's'} found` : ok.length ? 'No secrets found' : 'Nothing was scanned') : 'Sentry is set up'}</h1>
-      <p class="mute">${R.length ? `${ok.length} project${ok.length === 1 ? '' : 's'} and ${files.toLocaleString()} files read, on this Mac${skipped ? `; ${skipped} skipped` : ''}${S.home && S.sys.lastScan ? `, ${new Date(S.sys.lastScan.at).toLocaleString()}` : ''}.` : 'Scan any time from here.'}</p></div>
+      <p class="mute">${R.length ? `${ok.length} project${ok.length === 1 ? '' : 's'} and ${files.toLocaleString()} files read, on this computer${skipped ? `; ${skipped} skipped` : ''}${S.home && S.sys.lastScan ? `, ${new Date(S.sys.lastScan.at).toLocaleString()}` : ''}.` : 'Scan any time from here.'}</p></div>
     ${ok.length ? `<div class="tiles">
       <div class="tile ${secrets ? 'alert' : 'good'}"><b>${secrets}</b><span>secrets found</span></div>
       <div class="tile ${inHistory ? 'alert' : ''}"><b>${inHistory}</b><span>only in past commits</span></div>
@@ -533,7 +534,7 @@ function Results() {
       <div class="tile"><b>${files.toLocaleString()}</b><span>files read</span></div></div>` : ''}
     ${secrets ? `<div class="note warning">A key found here may still work. For each real one: remove it from the code, then cancel it and make a new one where it came from. Deleting it from the code alone does not help, because it stays in your history and in any copy already shared.</div>` : ''}
     ${R.length ? `<section class="card">${R.map(projRow).join('')}</section>` : ''}
-    <section class="card"><div class="row" style="gap:14px;align-items:flex-start"><span class="ico" style="margin-top:3px">${ico('grid')}</span><div style="flex:1"><h2>Command Center</h2><p class="mute" style="font-size:14px">The detailed view: a map of every file and finding, the history timeline, the rules that fired, and your GitHub checks. Opens in your browser, on this Mac only.</p></div><button class="btn small" id="cc">Open</button></div></section>
+    <section class="card"><div class="row" style="gap:14px;align-items:flex-start"><span class="ico" style="margin-top:3px">${ico('grid')}</span><div style="flex:1"><h2>Command Center</h2><p class="mute" style="font-size:14px">The detailed view: a map of every file and finding, the history timeline, the rules that fired, and your GitHub checks. Opens in your browser, on this computer only.</p></div><button class="btn small" id="cc">Open</button></div></section>
     <section class="card"><details class="team"><summary><span class="ico">${ico('lock')}</span><span><b>Sentry Team adds more</b><br><span class="mute" style="font-size:14px">You are on the free version, and it stays free. See what a Team key unlocks.</span></span></summary>
       <ul class="promises">${((S.sys && S.sys.team) || []).map((t) => `<li>${ico('lock')}<span><b>${esc(t.title)}.</b> <span class="mute">${esc(t.text)}</span></span></li>`).join('')}</ul>
       <div class="btns" style="margin-top:12px"><button class="btn small" id="team">See Sentry Team</button></div></details></section>
@@ -620,7 +621,7 @@ async function refresh() { S.sys = await getJSON('/api/system'); }
     await refresh();
     if (S.sys.onboarded && S.sys.welcomed) goHome();
     else render();
-  } catch (e) { err(`Sentry could not check this Mac: ${e.message}`); }
+  } catch (e) { err(`Sentry could not check this computer: ${e.message}`); }
 })();
 </script>
 </body>

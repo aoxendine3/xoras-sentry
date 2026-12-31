@@ -76,7 +76,7 @@ Shot '5-finish';   Press 'Finish'
 $node = Wait-For 'the app to start by itself' { Ours | Select-Object -First 1 }
 $port = Wait-For 'the app to answer' { (Get-NetTCPConnection -OwningProcess $node.Id -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).LocalPort }
 $edge = Wait-For 'its own window' { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -match "--app=http://127\.0\.0\.1:$port/" -and $_.CommandLine -notmatch '--type=' } | Select-Object -First 1 }
-Start-Sleep 6; Shot '6-app-open'
+Start-Sleep 25; Shot '6-app-open'
 $url = [regex]::Match($edge.CommandLine, '--app=(\S+?)"?\s').Groups[1].Value
 $page = Invoke-WebRequest -UseBasicParsing $url
 if ($page.StatusCode -ne 200 -or $page.Content -notmatch 'Xoras Sentry') { throw 'The app page did not load.' }
