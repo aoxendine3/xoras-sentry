@@ -3,7 +3,9 @@
 All notable changes to **XORAS Sentry** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.0] — Unreleased
+## [2.1.0] — 2026-12-31
+- **Secret Sentry is now Xoras Sentry.** `@xorasprime/secret-sentry` was our first scanner. Version 1.1.0 still works and runs this scanner, prints one line pointing here, and is marked on npm as moved to `xoras-sentry`.
+- New npm keywords, so people looking for workflow, AST, supply-chain and AI-agent (`SKILL.md`) checks can find us.
 - **First screen.** Before anything else the app says what you get, what not to expect, where your data goes and how we make money. People who already have Sentry see it once.
 - **A note about once a week** asks how it went, after a scan, in the corner. It replaces the one-time star card. Close it and it stays away for a week.
 - **What Sentry Team adds** is listed on the Results screen and in the Command Center, marked as needing a Team key. Nothing that was free has moved.
