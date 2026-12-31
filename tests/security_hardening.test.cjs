@@ -6,7 +6,6 @@ const path = require('node:path');
 
 const PrincipalSigner = require('../action/src/lib/signer.cjs');
 const { escapeHtml, generateHtmlReport } = require('../packages/cli/lib/reporter.cjs');
-const { runJanitor } = require('../packages/cli/lib/janitor.cjs');
 const { getSecretPatterns } = require('../packages/core/src/policy.cjs');
 
 test('PrincipalSigner fails closed when secret is missing and verifies HS256 timing-safely', () => {
@@ -65,19 +64,18 @@ test('HTML reporter escapes XSS payloads and handles missing trace', () => {
   }
 });
 
-test('runJanitor preserves user audit files and only removes sentry snapshots', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xoras-jan-'));
-  try {
-    fs.writeFileSync(path.join(tmp, 'audit-results.json'), '{}');
-    fs.writeFileSync(path.join(tmp, 'report.txt'), 'keep');
-    fs.writeFileSync(path.join(tmp, 'snapshot-12345.json'), '{}');
-    await runJanitor(tmp);
-    assert.equal(fs.existsSync(path.join(tmp, 'audit-results.json')), true);
-    assert.equal(fs.existsSync(path.join(tmp, 'report.txt')), true);
-    assert.equal(fs.existsSync(path.join(tmp, 'snapshot-12345.json')), false);
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
+test('a scan never deletes files, whatever they are called', () => {
+    const { spawnSync } = require('child_process');
+    const names = ['my-tax-audit.pdf', 'quarterly-report.docx', 'audit-report.json', 'snapshot-1.json', 'report.txt', 'keep.txt'];
+    for (const bin of ['bin/xoras-sentry.cjs', 'packages/cli/bin/cli.cjs', 'packages/secret-sentry/bin/secret-sentry.cjs']) {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentry-no-delete-'));
+        try {
+            for (const n of names) fs.writeFileSync(path.join(dir, n), 'mine');
+            const r = spawnSync(process.execPath, [path.join(__dirname, '..', bin), '.'], { cwd: dir, encoding: 'utf8' });
+            assert.match(r.stdout, /Result:/, `${bin} did not finish a scan`);
+            for (const n of names) assert.strictEqual(fs.readFileSync(path.join(dir, n), 'utf8'), 'mine', `${bin} changed ${n}`);
+        } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    }
 });
 
 test('policy detects live Stripe keys (sk_live_, rk_live_, whsec_)', () => {
