@@ -142,7 +142,7 @@
         <span class="pill sky">STANDALONE FOR MACOS · WINDOWS · LINUX</span>
         <span class="pill">0 RUNTIME DEPENDENCIES</span>
         <span class="pill">222 GITLEAKS + 20 NATIVE RULES</span>
-        <span class="pill">100% LOCAL · ZERO EGRESS</span>
+        <span class="pill">SCANS RUN ON YOUR COMPUTER</span>
       </div>
       <h1>Click, drag-and-drop, or run in CI.<br />Catch leaked secrets locally.</h1>
       <p class="lead">
@@ -275,7 +275,7 @@ open Xoras-Sentry-2.0.2-macos-arm64.dmg</div>
 
     <section id="gates">
       <h2>Five Deterministic Security Gates</h2>
-      <p class="sub">Every edition shares the same deterministic core scanner with zero outbound network calls.</p>
+      <p class="sub">Every edition shares the same scanner. A scan reads your files on your own computer and sends nothing out. The desktop app goes online to install a tool you pick, to star the project if you press that button, and, if you have GitHub's command line, to check your sign-in and show your GitHub checks.</p>
       <div class="grid">
         <div class="card">
           <h3>01 · AST Env Boundary</h3>
@@ -417,7 +417,7 @@ open Xoras-Sentry-2.0.2-macos-arm64.dmg</div>
             'Install directly into VS Code, Cursor, VSCodium, or Windsurf — underlines secrets as you type using all 222 Gitleaks + Sentry Native rules without ever displaying key values.'
           ],
           cmd: 'code --install-extension xoras-sentry-vscode-0.1.0.vsix',
-          note: 'Works in untrusted workspaces; 100% offline with zero telemetry.'
+          note: 'Works in untrusted workspaces; scans run offline, with no usage tracking.'
         },
         gha: {
           title: 'GitHub Actions Composite Gate (SHA-Pinned)',

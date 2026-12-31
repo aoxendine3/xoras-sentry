@@ -191,7 +191,7 @@ function Welcome() {
       'It can’t cancel a key for you. If a real one got out, cancel it with the company that issued it.'], 'dash')}
     <h2 style="margin-top:18px">Where we stand</h2>
     ${list(['Your data is yours. Your code and your results stay on this computer, and nobody sees them unless you give them to someone.',
-      'Sentry goes online only for something you press: opening a web page, installing a piece you ticked, reading your own GitHub check results in the Command Center, or starring us through your GitHub sign-in.',
+      'Sentry goes online only for something you press: opening a web page, installing a piece you ticked, reading your own GitHub check results in the Command Center, or starring us through your GitHub sign-in. One exception: if you have GitHub’s command line, it asks GitHub whether you are signed in.',
       'Sentry never shows a secret in full. Reports show the first few characters only.',
       'We are a small company, and we build with this ourselves. What you are using is what we are using.',
       'We make money from a paid version, Sentry Team. About once a week this free one shows a small note asking how it went. You can close it, and it never blocks your work.'], 'shield')}
@@ -221,7 +221,7 @@ function YourMac() {
   view.innerHTML = `<section class="card">
     <p class="kicker">Check</p>
     <h1>Here's what this Mac has</h1>
-    <p class="mute">Checked just now, on this Mac. Nothing was sent anywhere.</p>
+    <p class="mute">Checked just now, on this Mac.${d.tools.gh.installed ? ' GitHub’s command line asked GitHub whether you are signed in. Nothing else was sent.' : ' Nothing was sent anywhere.'}</p>
     <dl class="facts">${rows.map(([i, k, v]) => `<div><span class="ico">${ico(i)}</span><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     ${d.plan.notes.map((n) => `<div class="note ${n.kind}" style="margin-top:16px">${esc(n.text)}${n.repos ? `<div class="where" style="margin-top:6px">${n.repos.map(esc).join('<br>')}</div>` : ''}</div>`).join('')}
     <div class="btns"><button class="btn pri" id="go">See what Sentry needs</button><button class="btn" id="back">Back</button></div>
