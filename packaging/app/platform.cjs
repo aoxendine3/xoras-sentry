@@ -6,7 +6,8 @@
  */
 const os = require('os');
 const path = require('path');
-const { execFile } = require('child_process');
+const fs = require('fs');
+const { execFile, spawn } = require('child_process');
 
 const LITERAL_LOOPBACK_RE = /^http:\/\/127\.0\.0\.1(?::(\d{1,5}))?(?:\/|\?|$)/;
 
@@ -85,6 +86,36 @@ function openBrowser(url, plat = process.platform) {
     });
 }
 
+function edgePath(env = process.env, exists = fs.existsSync) {
+    return [env['ProgramFiles(x86)'], env.ProgramFiles, env.LOCALAPPDATA].filter(Boolean)
+        .map((d) => path.win32.join(d, 'Microsoft', 'Edge', 'Application', 'msedge.exe')).find((f) => exists(f)) || null;
+}
+
+/**
+ * Shows the app in a window of its own. Windows 10 and 11 come with Edge, which can show one page with no tabs or
+ * address bar. A fresh profile folder keeps it apart from the person's own browsing, and lets us see it close.
+ * Resolves true when that window has been closed, or false if the page opened in the ordinary browser instead.
+ */
+function openWindow(url, plat = process.platform, env = process.env, run = spawn, minMs = 4000) {
+    const safe = parseSafeOpenUrl(url);
+    const edge = plat === 'win32' && safe ? edgePath(env) : null;
+    if (!edge) return openBrowser(url, plat).then(() => false);
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'xoras-sentry-window-'));
+    const started = Date.now();
+    return new Promise((resolve) => {
+        const done = (failed) => {
+            try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (_e) { /* Windows clears its temp folder */ }
+            if (failed || Date.now() - started < minMs) openBrowser(url, plat).then(() => resolve(false));
+            else resolve(true);
+        };
+        const child = run(edge, [`--app=${safe}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-background-mode', '--disable-sync', '--window-size=1200,860'], { stdio: 'ignore' });
+        let over = false;
+        const once = (failed) => { if (!over) { over = true; done(failed); } };
+        child.on('error', () => once(true));
+        child.on('exit', () => once(false));
+    });
+}
+
 function revealPath(targetPath, plat = process.platform) {
     if (typeof targetPath !== 'string' || !path.isAbsolute(targetPath)) {
         return Promise.resolve(false);
@@ -148,6 +179,8 @@ module.exports = {
     platformLabel,
     appDataDir,
     openBrowser,
+    openWindow,
+    edgePath,
     revealPath,
     pickFolder,
     killProcessTree,

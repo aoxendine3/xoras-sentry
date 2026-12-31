@@ -7,12 +7,13 @@
 const args = process.argv.slice(2);
 if (args[0] === '--app') {
     const { createServer } = require('./server.cjs');
-    const { openBrowser } = require('./platform.cjs');
+    const { openBrowser, openWindow } = require('./platform.cjs');
     const { VERSION } = require('../../bin/xoras-sentry.cjs');
     const s = createServer({ version: VERSION });
     s.listen().then((url) => {
         // The window shell reads this line; in a browser, open it yourself.
         process.stdout.write(`XORAS_SENTRY_URL ${url}\n`);
+        if (args.includes('--window')) openWindow(url).then((closed) => { if (closed) quit(); else quitWhenIdle(); });
         if (args.includes('--open') && process.env.XORAS_SENTRY_NO_OPEN !== '1') openBrowser(url);
     });
     // Quitting stops every scan and report still running (each runs in its own process group),
@@ -24,11 +25,17 @@ if (args[0] === '--app') {
         s.stopAll();
         setTimeout(() => process.exit(0), 300);
     };
+    // Shown in the ordinary browser there is no window to watch, so stop after two quiet hours.
+    const quitWhenIdle = () => {
+        let last = Date.now();
+        s.server.on('request', () => { last = Date.now(); });
+        setInterval(() => { if (Date.now() - last > 7200000) quit(); }, 60000);
+    };
     // When hosted inside the macOS Swift WKWebView wrapper (no --open flag), stdin is kept
     // open by the parent window so EOF signals window close. Under standalone --open launches
     // (Linux .desktop Terminal=false, Windows shortcuts), stdin may be /dev/null and must not
     // immediately terminate the server.
-    if (!args.includes('--open')) {
+    if (!args.includes('--open') && !args.includes('--window')) {
         process.stdin.on('end', quit);
         process.stdin.on('error', quit);
         process.stdin.resume();

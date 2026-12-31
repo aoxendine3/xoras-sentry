@@ -23,15 +23,26 @@ function runScan(target, extraArgs) {
     const resolved = path.resolve(target);
     if (!fs.existsSync(resolved)) {
         console.error(`[FAIL-CLOSED] Target path does not exist: ${resolved}`);
-        process.exit(2);
+        leave(2);
+        return;
     }
     const res = spawnSync(process.execPath, [BIN, resolved, '--secrets-only', ...extraArgs], {
         stdio: 'inherit',
     });
-    process.exit(res.status === null ? 1 : res.status);
+    leave(res.status === null ? 1 : res.status);
 }
 
-const args = process.argv.slice(2);
+// Opened from an icon, the window would close before anyone could read it.
+function leave(code) {
+    if (!pause) process.exit(code);
+    console.log(`\n${code === 0 ? 'Nothing was found.' : code === 1 ? 'Something needs a look. See the list above.' : 'The scan could not finish.'}`);
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.on('close', () => process.exit(code));
+    rl.question('Press Enter to close this window. ', () => rl.close());
+}
+
+const args = process.argv.slice(2).filter((a) => a !== '--pause');
+const pause = process.argv.includes('--pause');
 const extra = [];
 let target = '';
 for (const a of args) {
