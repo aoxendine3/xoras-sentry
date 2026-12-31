@@ -30,10 +30,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path("/Users/ajoxendine68/Desktop/SSOT_Agentic_Brain")
-RAW_PATH = ROOT / "scratch" / "pasted_omega_bridge_submission.py"
-HARDENED_PATH = ROOT / "workspaces" / "xoras-sentry" / "scripts" / "omega_bridge.py"
-UI_PATH = ROOT / "workspaces" / "xoras-sentry" / "scripts" / "omega_bridge_ui.html"
+REPO = Path(__file__).resolve().parents[1]
+# The archived raw submissions are private and live outside this repo. Set
+# XORAS_SSOT_ROOT to point at them; their proofs are skipped when absent.
+SSOT_ROOT = Path(os.environ.get("XORAS_SSOT_ROOT") or Path.home() / "Desktop" / "SSOT_Agentic_Brain")
+RAW_PATH = SSOT_ROOT / "scratch" / "pasted_omega_bridge_submission.py"
+HARDENED_PATH = REPO / "scripts" / "omega_bridge.py"
+UI_PATH = REPO / "scripts" / "omega_bridge_ui.html"
 
 
 def load_mod(name: str, path: Path):
@@ -44,6 +47,7 @@ def load_mod(name: str, path: Path):
     return mod
 
 
+@unittest.skipUnless(RAW_PATH.is_file(), "archived raw submission is private and not in this repo")
 class TestForensicExploitsOnRawOmegaBridge(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="xoras-raw-omega-"))

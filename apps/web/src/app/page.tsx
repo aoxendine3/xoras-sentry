@@ -455,7 +455,6 @@ export default function Home() {
           <div className="flex gap-6">
             <a href="https://github.com/aoxendine3/xoras-sentry" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">GitHub Repo</a>
             <a href="https://github.com/aoxendine3/xoras-sentry/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Security Model</a>
-            <a href="file:///Users/ajoxendine68/Desktop/SSOT_Agentic_Brain/docs/standards/EMPIRICAL_ENGINEERING_LANGUAGE_STANDARD.md" className="hover:text-white transition-colors">Language Standard</a>
           </div>
         </div>
       </footer>

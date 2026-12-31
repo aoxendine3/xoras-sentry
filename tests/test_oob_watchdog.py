@@ -17,9 +17,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path("/Users/ajoxendine68/Desktop/SSOT_Agentic_Brain")
-RAW_SUBMISSION = ROOT / "scratch" / "pasted_oob_watchdog_submission.py"
-HARDENED_PATH = ROOT / "workspaces" / "xoras-sentry" / "scripts" / "oob_watchdog.py"
+REPO = Path(__file__).resolve().parents[1]
+# The archived raw submissions are private and live outside this repo. Set
+# XORAS_SSOT_ROOT to point at them; their proofs are skipped when absent.
+SSOT_ROOT = Path(os.environ.get("XORAS_SSOT_ROOT") or Path.home() / "Desktop" / "SSOT_Agentic_Brain")
+RAW_SUBMISSION = SSOT_ROOT / "scratch" / "pasted_oob_watchdog_submission.py"
+HARDENED_PATH = REPO / "scripts" / "oob_watchdog.py"
 
 
 def load_module(name: str, path: Path):
@@ -34,6 +37,7 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+@unittest.skipUnless(RAW_SUBMISSION.is_file(), "archived raw submission is private and not in this repo")
 class TestForensicExploitProofsOnRawSubmission(unittest.TestCase):
     """Empirically proves all 7 defects in the raw pasted script so zero claims are guessed."""
 
