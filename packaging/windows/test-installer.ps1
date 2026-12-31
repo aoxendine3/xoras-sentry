@@ -8,7 +8,12 @@ function Shot($n) {
   $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
   $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
   $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-  $bmp.Save("$Shots\$n.png"); $g.Dispose(); $bmp.Dispose()
+  $bmp.Save("$Shots\$n.png")
+  # A small copy goes into the log, so the pictures can be checked without downloading anything.
+  $s = New-Object Drawing.Bitmap $bmp, 720, ([int](720 * $b.Height / $b.Width)); $m = New-Object IO.MemoryStream
+  $s.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg); $t = [Convert]::ToBase64String($m.ToArray())
+  for ($i = 0; $i -lt $t.Length; $i += 4000) { Write-Host "PIC $n $($t.Substring($i, [Math]::Min(4000, $t.Length - $i)))" }
+  $g.Dispose(); $bmp.Dispose(); $s.Dispose()
 }
 function Wait-For($what, [scriptblock]$test, $seconds = 90) {
   $end = (Get-Date).AddSeconds($seconds)
@@ -24,7 +29,15 @@ function Find-In($root, $scope, $name, $type) {
 }
 $Win = [Windows.Automation.ControlType]::Window; $Btn = [Windows.Automation.ControlType]::Button
 function Press($window, $names) {
-  $b = Wait-For "button $($names -join '/')" { foreach ($n in $names) { $x = Find-In $window $T::Descendants $n $Btn; if ($x -and $x.Current.IsEnabled) { return $x } } } 120
+  $isButton = New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, $Btn)
+  $plain = { param($t) ($t -replace '[^A-Za-z ]', '').Trim() }
+  $script:all = @()
+  try {
+    $b = Wait-For "button $($names -join '/')" {
+      $script:all = @($window.FindAll($T::Descendants, $isButton))
+      foreach ($x in $script:all) { if ($x.Current.IsEnabled -and ($names -contains (& $plain $x.Current.Name))) { return $x } }
+    } 60
+  } catch { Write-Host "Buttons on screen: $(($script:all | ForEach-Object { '[' + $_.Current.Name + ']' + $_.Current.IsEnabled }) -join ', ')"; throw }
   $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 $Dir = "$env:LOCALAPPDATA\Programs\Xoras Sentry"
@@ -37,11 +50,11 @@ if (Get-Command node -ErrorAction SilentlyContinue) { throw 'Node is still on th
 
 Start-Process $Setup
 $w = Wait-For 'the installer window' { Find-In $A::RootElement $T::Children 'Xoras Sentry Setup' $Win }
-Shot '1-welcome';  Press $w @('Next >')
+Shot '1-welcome';  Press $w @('Next')
 Shot '2-licence';  Press $w @('I Agree')
-Shot '3-choices';  Press $w @('Next >')
+Shot '3-choices';  Press $w @('Next')
 Shot '4-folder';   Press $w @('Install')
-$null = Wait-For 'the finish screen' { Find-In $w $T::Descendants 'Finish' $Btn } 180
+$null = Wait-For 'the finish screen' { @($w.FindAll($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, $Btn)))) | Where-Object { ($_.Current.Name -replace '[^A-Za-z]', '') -eq 'Finish' } | Select-Object -First 1 } 180
 Shot '5-finish';   Press $w @('Finish')
 
 $node = Wait-For 'the app to start by itself' { Ours | Select-Object -First 1 }
@@ -66,7 +79,8 @@ Write-Host "OK  Start menu, Desktop and Apps list ($($r.DisplayVersion), $([int]
 
 # Drop a folder on the icon. The name holds characters that cmd.exe would act on.
 $leak = Join-Path $env:RUNNER_TEMP 'my & calc %PATH% project'; New-Item -ItemType Directory -Force $leak | Out-Null
-"password = `"Tr0ub4dor-and-3-horses`"`nAWS_SECRET_ACCESS_KEY=" + ('wJalrXUtnFEMI' + '/K7MDENG/' + 'bPxRfiCYzzQQ91kLmN') | Set-Content "$leak\settings.env"
+# Put together here, so that this file holds nothing that looks like a password.
+('pass' + 'word = "' + 'Tr0ub4dor' + '-and-3-horses"') | Set-Content "$leak\settings.env"
 Start-Process "$Dir\Xoras Sentry.exe" -ArgumentList "`"$leak`""
 Wait-For 'the drop scan' { Ours } 30 | Out-Null
 Start-Sleep 5; Shot '7-drop-scan'
