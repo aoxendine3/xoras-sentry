@@ -3,6 +3,19 @@ import crypto from 'crypto';
 import { db, licenses } from '@xoras/db';
 import { Resend } from 'resend';
 
+// Only the event fields this handler reads.
+type StripeWebhookEvent = {
+  type: string;
+  data: {
+    object: {
+      id: string;
+      customer: string;
+      customer_email?: string | null;
+      customer_details?: { email?: string | null } | null;
+    };
+  };
+};
+
 const resend = new Resend(process.env.RESEND_API_KEY || 'fallback-key-to-pass-builds');
 
 export async function POST(req: Request) {
@@ -23,7 +36,7 @@ export async function POST(req: Request) {
     const event = JSON.parse(body);
 
     // Fulfillment Handler
-    await processStripeEvent(event, async (ev: any) => {
+    await processStripeEvent(event, async (ev: StripeWebhookEvent) => {
       if (ev.type === 'checkout.session.completed') {
         const session = ev.data.object;
         console.log('💳 Checkout completed for session', session.id);
@@ -42,7 +55,7 @@ export async function POST(req: Request) {
             stripeCustomerId: session.customer,
             tier: 'INSTITUTIONAL'
           });
-          console.log(`✅ License ${licenseKey} provisioned for ${customerEmail}`);
+          console.log('✅ License provisioned for session', session.id);
 
           // 2. Dispatch Email Delivery via Resend
           if (process.env.RESEND_API_KEY) {
