@@ -292,7 +292,9 @@ def verify_handshake(
     payload_sha = hashlib.sha256(bytes(payload_bytes)).hexdigest()
     receipt_core = {
         "schema": "xoras.omega_bridge.receipt.v2",
-        "ts_ns": time.time_ns(),
+        # Whole microseconds: browsers parse JSON numbers as doubles, so a full-precision
+        # nanosecond value is rounded and the receipt MAC no longer verifies in JavaScript.
+        "ts_ns": time.time_ns() // 1000 * 1000,
         "taint_transition": f"{TAINT_UNVERIFIED}->{TAINT_CERTIFIED}",
         "taint_state": TAINT_CERTIFIED,
         "nonce": nonce,
