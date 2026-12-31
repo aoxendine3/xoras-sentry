@@ -1,6 +1,6 @@
-# XORAS SENTRY // TECHNICAL SPECIFICATION (`v2.1.0`)
+# XORAS SENTRY // TECHNICAL SPECIFICATION (`v2.0.2`)
 
-**Status:** Production Baseline (`v2.1.0`) · **Runtime Dependencies:** `0` · **License:** MIT (Core, CLI, Standalone, Action, VS Code Extension)
+**Status:** Production Baseline (`v2.0.2`) · **Runtime Dependencies:** `0` · **License:** MIT (Core, CLI, Standalone, Action, VS Code Extension)
 
 ---
 
@@ -77,4 +77,4 @@ The Standalone Edition runs a local-only HTTP server (`server.cjs`) and optional
 - Static single-file AST + polyglot regex/entropy; does not perform whole-program inter-procedural alias taint tracking across dynamic object aliases.
 - Local macOS `.dmg` builds are ad-hoc signed (`codesign --sign -`); distribution across third-party Macs without Gatekeeper override requires Apple Developer ID signing and notarization.
 - Windows `.zip` and Linux `.tar.gz` portable bundles require Node.js 18+ on the target host.
-- See [UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](UNIVERSAL_POST_DEPLOYMENT_AUDIT.md) for verified `v2.1.0` release hashes, channel parity, and empirical test metrics.
+- See [UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](UNIVERSAL_POST_DEPLOYMENT_AUDIT.md) for verified `v2.0.2` release hashes, channel parity, and empirical test metrics.

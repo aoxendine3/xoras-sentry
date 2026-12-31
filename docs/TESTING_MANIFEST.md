@@ -1,7 +1,7 @@
-# TESTING MANIFEST: XORAS Sentry (`v2.1.0`)
+# TESTING MANIFEST: XORAS Sentry (`v2.0.2`)
 
 ## 1. Overview
-`xoras-sentry` (`v2.1.0`) is validated across 66 deterministic unit, integration, adversarial, polyglot, ReDoS, packaging, and UI security tests (`npm test`), plus post-deployment smoke and 15-run stability checks documented in [UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](UNIVERSAL_POST_DEPLOYMENT_AUDIT.md).
+`xoras-sentry` (`v2.0.2`) is validated across 66 deterministic unit, integration, adversarial, polyglot, ReDoS, packaging, and UI security tests (`npm test`), plus post-deployment smoke and 15-run stability checks documented in [UNIVERSAL_POST_DEPLOYMENT_AUDIT.md](UNIVERSAL_POST_DEPLOYMENT_AUDIT.md).
 
 ## 2. Active Test Suites
 
