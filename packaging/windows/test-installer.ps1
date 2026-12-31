@@ -2,7 +2,7 @@
 param([string]$Setup, [string]$Shots)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Shots | Out-Null
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($n) {
   Start-Sleep -Milliseconds 900
   $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -20,26 +20,30 @@ function Wait-For($what, [scriptblock]$test, $seconds = 90) {
   while ((Get-Date) -lt $end) { $r = & $test; if ($r) { return $r }; Start-Sleep -Milliseconds 400 }
   Shot 'failed'; throw "Waited $seconds seconds for: $what"
 }
-$A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
-function Find-In($root, $scope, $name, $type) {
-  $c = New-Object Windows.Automation.AndCondition(
-    (New-Object Windows.Automation.PropertyCondition($A::NameProperty, $name)),
-    (New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, $type)))
-  $root.FindFirst($scope, $c)
+Add-Type @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class Screen1 {
+  delegate bool Each(IntPtr h, IntPtr p);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, Each f, IntPtr p);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static IntPtr Window(string title) { return FindWindow("#32770", title); }
+  public static List<KeyValuePair<string, IntPtr>> Buttons(IntPtr w) {
+    var all = new List<KeyValuePair<string, IntPtr>>();
+    EnumChildWindows(w, (h, p) => { var c = new StringBuilder(64); GetClassName(h, c, 64);
+      if (c.ToString() == "Button" && IsWindowVisible(h) && IsWindowEnabled(h)) { var t = new StringBuilder(128); GetWindowText(h, t, 128);
+        all.Add(new KeyValuePair<string, IntPtr>(System.Text.RegularExpressions.Regex.Replace(t.ToString(), "[^A-Za-z ]", "").Trim(), h)); }
+      return true; }, IntPtr.Zero);
+    return all; }
+  public static void Click(IntPtr h) { PostMessage(h, 0x00F5, IntPtr.Zero, IntPtr.Zero); }
 }
-$Win = [Windows.Automation.ControlType]::Window; $Btn = [Windows.Automation.ControlType]::Button
-function Press($window, $names) {
-  $isButton = New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, $Btn)
-  $plain = { param($t) ($t -replace '[^A-Za-z ]', '').Trim() }
-  $script:all = @()
-  try {
-    $b = Wait-For "button $($names -join '/')" {
-      $script:all = @($window.FindAll($T::Descendants, $isButton))
-      foreach ($x in $script:all) { if ($x.Current.IsEnabled -and ($names -contains (& $plain $x.Current.Name))) { return $x } }
-    } 60
-  } catch { Write-Host "Buttons on screen: $(($script:all | ForEach-Object { '[' + $_.Current.Name + ']' + $_.Current.IsEnabled }) -join ', ')"; throw }
-  $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-}
+"@
+function Button($name) { $w = [Screen1]::Window('Xoras Sentry Setup'); if ($w -ne [IntPtr]::Zero) { [Screen1]::Buttons($w) | Where-Object { $_.Key -eq $name } | Select-Object -First 1 } }
+function Press($name) { $b = Wait-For "button $name" { Button $name } 180; [Screen1]::Click($b.Value); Start-Sleep -Milliseconds 500 }
 $Dir = "$env:LOCALAPPDATA\Programs\Xoras Sentry"
 $Key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XorasSentry'
 function Ours { Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$Dir\node.exe" } }
@@ -49,13 +53,13 @@ $env:Path = ($env:Path -split ';' | Where-Object { $_ -and -not (Test-Path (Join
 if (Get-Command node -ErrorAction SilentlyContinue) { throw 'Node is still on the PATH, so this test would prove nothing.' }
 
 Start-Process $Setup
-$w = Wait-For 'the installer window' { Find-In $A::RootElement $T::Children 'Xoras Sentry Setup' $Win }
-Shot '1-welcome';  Press $w @('Next')
-Shot '2-licence';  Press $w @('I Agree')
-Shot '3-choices';  Press $w @('Next')
-Shot '4-folder';   Press $w @('Install')
-$null = Wait-For 'the finish screen' { @($w.FindAll($T::Descendants, (New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty, $Btn)))) | Where-Object { ($_.Current.Name -replace '[^A-Za-z]', '') -eq 'Finish' } | Select-Object -First 1 } 180
-Shot '5-finish';   Press $w @('Finish')
+Wait-For 'the installer window' { Button 'Next' } | Out-Null
+Shot '1-welcome';  Press 'Next'
+Shot '2-licence';  Press 'I Agree'
+Shot '3-choices';  Press 'Next'
+Shot '4-folder';   Press 'Install'
+Wait-For 'the finish screen' { Button 'Finish' } 180 | Out-Null
+Shot '5-finish';   Press 'Finish'
 
 $node = Wait-For 'the app to start by itself' { Ours | Select-Object -First 1 }
 $port = Wait-For 'the app to answer' { (Get-NetTCPConnection -OwningProcess $node.Id -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).LocalPort }

@@ -12,6 +12,7 @@ OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Xoras Sentry"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user
+ManifestDPIAware true
 BrandingText "XORAS Systems"
 VIProductVersion "${VER}.0"
 VIAddVersionKey "ProductName" "Xoras Sentry"
@@ -24,6 +25,13 @@ VIAddVersionKey "LegalCopyright" "MIT License"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${ART}/side.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP_STRETCH AspectFitHeight
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "${ART}/side.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${ART}/head.bmp"
+!define MUI_HEADERIMAGE_BITMAP_STRETCH AspectFitHeight
 !define MUI_WELCOMEPAGE_TITLE "Install Xoras Sentry"
 !define MUI_WELCOMEPAGE_TEXT "Xoras Sentry checks your project folders for passwords, keys and risky code before you share them.$\r$\n$\r$\nYour data is yours. Scans run on this computer, and your files are not uploaded.$\r$\n$\r$\nNothing else is needed. It takes about a minute.$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_TITLE "Xoras Sentry is ready"

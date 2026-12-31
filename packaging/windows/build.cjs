@@ -32,7 +32,7 @@ function build(nodeDir, outDir) {
         const setup = path.join(path.resolve(outDir), `Xoras-Sentry-Setup-${VERSION}.exe`);
         const nsis = (script, defs) => execFileSync(process.env.MAKENSIS || 'makensis', ['-V2', '-WX', '-INPUTCHARSET', 'UTF8', ...Object.entries(defs).map(([k, v]) => `-D${k}=${v}`), path.join(HERE, script)], { stdio: 'inherit' });
         nsis('launcher.nsi', { OUT: path.join(stage, 'Xoras Sentry.exe'), ICON: icon, VER: VERSION });
-        nsis('installer.nsi', { OUT: setup, ICON: icon, VER: VERSION, STAGE: stage });
+        nsis('installer.nsi', { OUT: setup, ICON: icon, VER: VERSION, STAGE: stage, ART: HERE });
         const sha = crypto.createHash('sha256').update(fs.readFileSync(setup)).digest('hex');
         fs.writeFileSync(`${setup}.sha256`, `${sha}  ${path.basename(setup)}\n`);
         console.log(`BUILT ${setup} ${fs.statSync(setup).size} ${sha}`);
