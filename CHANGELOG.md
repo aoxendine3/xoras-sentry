@@ -8,7 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **A note about once a week** asks how it went, after a scan, in the corner. It replaces the one-time star card. Close it and it stays away for a week.
 - **What Sentry Team adds** is listed on the Results screen and in the Command Center, marked as needing a Team key. Nothing that was free has moved.
 - The Command Center is now labelled XORAS Sentry Command Center, and it no longer calls itself a test build when it runs inside the app.
-- `@xorasprime/secret-sentry` runs the current scanner. The published 1.0.1 still installs scanner 1.2.2.
+- **Fixed in `xoras-sentry-cli` 1.2.4 and `@xorasprime/secret-sentry` 1.0.2:** both now run the current scanner. Older versions installed scanner 1.2.2, which missed many keys, and they deleted files with "audit" or "report" in their name from the top of the scanned folder and emptied `src/data/ledger.json` when it was over 10 MB. Please update.
 - One huge unbroken line (about 15 MB in the case found) no longer stops a scan. The file is read in overlapping slices, and keys around it are still reported. Everything else scans as before.
 
 ## [2.0.2] — 2026-12-29 — Polyglot Full & Delta Coverage, Lab Bench, Parity & Post-Deployment Audit

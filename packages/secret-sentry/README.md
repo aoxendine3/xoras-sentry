@@ -1,8 +1,11 @@
 # Secret Sentry
 
-Pre-commit AST secret scanner for Next.js and Node projects, by [XORAS](https://xoras.live).
-This package is an alias for [`xoras-sentry-cli`](https://www.npmjs.com/package/xoras-sentry-cli).
+Finds keys and passwords left in your code before you commit it. By [XORAS](https://xoras.live).
+It runs the [`xoras-sentry`](https://www.npmjs.com/package/xoras-sentry) scanner.
 
 ```bash
-npx secret-sentry .
+npx @xorasprime/secret-sentry .
 ```
+
+Update from 1.0.1 or older: those installed an old scanner that missed many keys, and that deleted
+files with "audit" or "report" in their name from the folder it scanned.

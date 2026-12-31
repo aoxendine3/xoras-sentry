@@ -1,13 +1,12 @@
 {
   "name": "xoras-sentry-cli",
-  "version": "2.0.0",
-  "description": "Self-Contained CLI Wrapper for XORAS Sentry v2.0.0",
+  "version": "1.2.4",
+  "description": "Command-line wrapper for the XORAS Sentry scanner",
   "bin": {
     "xoras-sentry": "bin/cli.cjs"
   },
   "files": [
     "bin/",
-    "lib/",
     "README.md",
     "LICENSE"
   ],
@@ -40,5 +39,7 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "dependencies": {}
+  "dependencies": {
+    "xoras-sentry": "^2.0.2"
+  }
 }
