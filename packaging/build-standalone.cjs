@@ -108,7 +108,7 @@ function writeWindowsScripts(winStage) {
         'where node >nul 2>nul',
         'if errorlevel 1 goto :no_node',
         'if not "%~1"=="" goto :scan_drop',
-        'echo [XORAS SENTRY] Starting local-only app on 127.0.0.1 (zero cloud egress)...',
+        'echo [XORAS SENTRY] Starting app on this computer at 127.0.0.1...',
         'node "%~dp0packaging\\app\\main.cjs" --app --open',
         'exit /b %errorlevel%',
         '',
@@ -283,7 +283,7 @@ function writeWindowsScripts(winStage) {
     const readmeWin = [
         `XORAS SENTRY STANDALONE v${CODE_VERSION} — WINDOWS`,
         '==================================================',
-        'License: MIT | Runtime Dependencies: 0 | Network Egress: 0',
+        'License: MIT | Runtime Dependencies: 0 | Scans send nothing out',
         '',
         'PREREQUISITE:',
         '  Node.js 18+ (https://nodejs.org) — no npm install or internet required after download.',
@@ -477,7 +477,7 @@ echo "[VERIFIED] Uninstalled Xoras Sentry Standalone cleanly."
 
     const readmeLin = `XORAS SENTRY STANDALONE v${CODE_VERSION} — LINUX (Ubuntu / Debian / Fedora / Arch / WSL2)
 ================================================================================
-License: MIT | Runtime Dependencies: 0 | Network Egress: 0
+License: MIT | Runtime Dependencies: 0 | Scans send nothing out
 
 PREREQUISITE:
   Node.js 18+ (https://nodejs.org or your distribution package manager).
@@ -602,7 +602,7 @@ function build() {
         // 5. Write INSTALL-STANDALONE.md
         const installMd = `# Xoras Sentry Standalone (${VERSION}) — Cross-Platform Click/Drop & Install Guide
 
-**License:** MIT · **Runtime Dependencies:** 0 (Acorn vendored) · **Network Egress:** 0 (100% local-first)
+**License:** MIT · **Runtime Dependencies:** 0 (Acorn vendored) · **Scans:** run on your computer and send nothing out
 
 ## macOS (Apple Silicon — Zero Node.js Required)
 1. Verify checksum: \`shasum -a 256 -c SHA256SUMS --ignore-missing\`
