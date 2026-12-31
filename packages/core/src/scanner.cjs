@@ -32,6 +32,7 @@ const {
     auditSkillMarkdown,
 } = require('./supply_chain.cjs');
 const leakRules = require('./leak_rules/index.cjs');
+const { scanCredentialFile, mergeCredentialFiles } = require('./credential_files.cjs');
 const { loadGitleaksIgnore, applyGitleaksIgnore } = require('./leak_rules/gitleaksignore.cjs');
 
 // No file-count, depth or size caps: every file under the target is scanned. Files larger than
@@ -493,6 +494,9 @@ async function scanFile(fullPath, workspaceRoot, state) {
     // Every text file, whatever its type or size: gitleaks' full rule pack, comments included.
     state.counters.leakRuleFiles++;
     state.counters.leakRuleFindings += leakRules.mergeFindings(state.hardcodedSecrets, leakRules.scanText(rawBuf, normRel));
+
+    // Ordinary passwords, which have no telltale shape, in the files that exist to hold them.
+    mergeCredentialFiles(state.hardcodedSecrets, scanCredentialFile(content, normRel));
 }
 
 function nativeScan(content, rawBuf, mode, relativePath, workspaceRoot, state) {
@@ -738,6 +742,7 @@ async function scanSource(dirOrFiles, vars = new Map(), hardcodedSecrets = [], d
             },
             skipped: state.skipped,
             gitleaksIgnore,
+            schemaKeys: Object.keys(schemaDefs).length,
             contentMerkleSha256: state.computeDigest
                 ? crypto.createHash('sha256').update(state.fileDigests.slice().sort().join('\n')).digest('hex')
                 : undefined,

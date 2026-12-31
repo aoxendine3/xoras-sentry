@@ -1,5 +1,6 @@
 const { spawn, spawnSync } = require('child_process');
 const leakRules = require('./leak_rules/index.cjs');
+const { scanCredentialFile } = require('./credential_files.cjs');
 const { loadGitleaksIgnore, applyGitleaksIgnore } = require('./leak_rules/gitleaksignore.cjs');
 
 const JS_TS_RE = /\.(?:js|jsx|ts|tsx|mjs|cjs)$/i;
@@ -146,6 +147,12 @@ async function auditHistory(targetDir, patterns, options = {}) {
                 const leaks = leakRules.scanText(Buffer.from(hunkRaw, 'latin1'), Buffer.from(file, 'latin1').toString('utf8'),
                     { commit, startLine: hunkStart });
                 leakRules.mergeFindings(findings, leaks);
+                const name = Buffer.from(file, 'latin1').toString('utf8');
+                for (const c of scanCredentialFile(Buffer.from(hunkRaw, 'latin1').toString('utf8'), name)) {
+                    const line = c.line + hunkStart - 1;
+                    if (findings.some((x) => x.commitSha === commit && x.file === name && x.line === line)) continue;
+                    findings.push({ ...c, line, commit: commit.slice(0, 7), commitSha: commit });
+                }
             }
             inHunk = false; hunkRaw = ''; lastWasAdd = false; addedSoFar = 0;
         };
