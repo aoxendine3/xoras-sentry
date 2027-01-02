@@ -32,7 +32,7 @@ XORAS Sentry is available as a **Standalone Desktop / Click-and-Drop Edition** a
 | **VS Code / Cursor Extension (`.vsix`)** | Inline real-time squiggles as you type (222 Gitleaks + Sentry Native rules); never displays secret values | VS Code, Cursor, VSCodium, Windsurf | No | **MIT** | `npm run build:vscode` → `code --install-extension` |
 | **Homebrew Formula** | SHA-256 pinned formula for the exact published `xoras-sentry@2.1.1` npm tarball (local tap) | macOS, Linuxbrew | Via formula | **MIT** | `packaging/homebrew/xoras-sentry.rb` |
 | **GitHub Action (`aoxendine3/xoras-sentry`)** | Composite SHA-pinned CI workflow gate + optional HMAC boundary certificates | GitHub Runners | Runner built-in | **MIT** | `uses: aoxendine3/xoras-sentry@<40-char-sha>` |
-| **Xoras Sentry Team** *(Separate Product)* | Commercial enterprise suite: 12-view Command Center, Malware Shield, operator-triggered live-key checks, Ed25519 + SHA-256 PDF/JSON audit packs | macOS, Windows, Linux | Bundled / Node 22+ | **Proprietary** *(Coming Soon)* | Separate commercial release (`team/` excluded from MIT bundles) |
+| **Xoras Sentry Team** *(Separate Product)* | Commercial enterprise suite: 12-view Command Center, Malware Shield, operator-triggered live-key checks, Ed25519 + SHA-256 PDF/JSON audit packs | macOS, Windows, Linux | Bundled / Node 22+ | **Proprietary** *(Coming Soon)* | Separate commercial release; its source is not in this repository |
 
 ---
 
@@ -48,7 +48,7 @@ npm run build:standalone
 npm run build:mac
 ```
 
-Every build emits `dist/standalone/SHA256SUMS` and `dist/standalone/MANIFEST.json`. Proprietary `team/` modules are **strictly excluded** from all MIT standalone archives.
+Every build emits `dist/standalone/SHA256SUMS` and `dist/standalone/MANIFEST.json`. Xoras Sentry Team is a separate proprietary product; its source is kept outside this repository and is not part of any MIT standalone archive.
 
 ### macOS (Apple Silicon — Drag & Drop, Zero Node.js Required)
 
@@ -222,7 +222,7 @@ See [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md) for the complete architectu
 - **Supported:** Local static JS/TS AST parsing (including split-token string/template resolution), polyglot regex + Shannon entropy detection, `package.json`/`.npmrc` supply-chain checks, `.github/workflows` 40-char SHA-pinning, `SKILL.md` & APFS `SF_DATALESS` checks, git delta/history scanning, reversible pre-commit hooks, signed receipts, and cross-platform standalone desktop/portable launchers.
 - **Not Supported:** Whole-program inter-procedural taint tracking across aliased environment objects (e.g., `const e = process.env; e.SECRET`), runtime dynamic instrumentation, or cloud-hosted dashboards.
 - **Code Signing Status:** Local macOS `.dmg` builds are ad-hoc signed for local verification; public distribution without Gatekeeper prompts requires Apple Developer ID signing and notarization. Windows `.zip` and Linux `.tar.gz` portable bundles require Node.js 18+ until platform-native SEA binaries are built on native Windows/Linux runners.
-- **Published npm Package vs. Repository:** The npm package (`xoras-sentry@2.1.1`) ships strictly the lean runtime declared in `package.json`'s `files` array. The repository also contains the test suites (`tests/`), standalone packager (`packaging/`), lab (`lab/`), workspace packages (`packages/ui`, `packages/integrations`, `apps/web`), and separate commercial source (`team/`, proprietary).
+- **Published npm Package vs. Repository:** The npm package (`xoras-sentry@2.1.1`) ships strictly the lean runtime declared in `package.json`'s `files` array. The repository also contains the test suites (`tests/`), standalone packager (`packaging/`), lab (`lab/`), workspace packages (`packages/ui`, `packages/integrations`, `apps/web`), The proprietary Xoras Sentry Team source is not in this repository.
 
 ---
 
@@ -264,7 +264,6 @@ xoras-sentry/
 ├── docs/                       # GitHub Pages landing page (docs/index.html), TECHNICAL_SPEC.md, assets
 ├── scripts/                    # Pre-commit hook installer, ignore builder & GitHub topic sync script
 ├── tests/                      # Unit, fuzz, forensic v2, app, and standalone distribution suites
-└── team/                       # Separate proprietary commercial product (Xoras Sentry Team — excluded from MIT bundles)
 ```
 
 ---
@@ -273,5 +272,5 @@ xoras-sentry/
 
 - **MIT License:** Root package, `packages/core`, `packages/cli`, `packages/secret-sentry`, `packaging/` (Standalone Edition & VS Code extension), `action/`, `rules/`, `lab/`. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 - **BUSL-1.1 License:** `packages/ui`, `packages/integrations` (see individual `LICENSE` files).
-- **Proprietary (All Rights Reserved):** `team/` (Xoras Sentry Team — separate commercial product; strictly excluded from all MIT npm and Standalone releases).
+- **Proprietary (All Rights Reserved):** Xoras Sentry Team is a separate commercial product. Its source is not held in this repository and is not part of any MIT npm or Standalone release.
 - **Security Policy:** See [SECURITY.md](SECURITY.md) and [SECURITY_MODEL.md](SECURITY_MODEL.md) for responsible disclosure and verification procedures.
