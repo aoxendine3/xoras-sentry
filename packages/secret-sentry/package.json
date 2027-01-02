@@ -37,6 +37,6 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "xoras-sentry": "^2.0.2"
+    "xoras-sentry": "^2.1.1"
   }
 }

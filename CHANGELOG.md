@@ -3,6 +3,12 @@
 All notable changes to **XORAS Sentry** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2027-01-01
+
+### Fixed
+- Synchronized npm package README, GitHub README, GitHub Pages landing pages (`index.html`, `docs/index.html`), Homebrew docs, and workspace version metadata to `2.1.1` so npm and GitHub display identical, zero-drift version headers.
+- Preserved direct standalone desktop installer links (`v2.0.2` `.dmg`/`.zip`/`.tar.gz`) with zero broken downloads.
+
 ## [2.1.0] — 2026-12-31
 - **Secret Sentry is now Xoras Sentry.** `@xorasprime/secret-sentry` was our first scanner. Version 1.1.0 still works and runs this scanner, prints one line pointing here, and is marked on npm as moved to `xoras-sentry`.
 - New npm keywords, so people looking for workflow, AST, supply-chain and AI-agent (`SKILL.md`) checks can find us.
